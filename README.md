@@ -44,7 +44,7 @@ Run the install command after every update: it applies the plugin's database mig
 
 "Mail week PDF" on the week page opens a dialog with recipient, subject and text. Both come from the engagement's template ("Mail template and automatic sending") and can be changed before sending. Placeholders: `{name}`, `{project}`, `{customer}`, `{role}`, `{period}`, `{from}`, `{to}`, `{week}`, `{month}`, `{year}`. Kimai's mail settings apply; the mail is sent in the user's name, replies go to the user.
 
-Automatic sending: every week on a weekday, or every month on the 1st, at an hour of the user's timezone. Weekly sends the week of the day before (Monday morning = last week), monthly the previous month. Nothing is sent for a period without film days.
+Automatic sending: every week on a weekday, or every month on the 1st, at an hour of the user's timezone. Weekly sends the week of the day before (Monday morning = last week), monthly the previous month. Nothing is sent for a period without film days. After the engagement's end the automatic mails stop with the period that holds its last day.
 
 Without a cron job the due mails go out with the first Kimai request after the send time (checked at most every 10 minutes). For punctual mails add a cron job:
 

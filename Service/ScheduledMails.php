@@ -13,12 +13,13 @@ use Psr\Log\LoggerInterface;
  *   cron: bin/console drehzettel:mail:due ──┐
  *   web request end (ScheduledMailSubscriber)├──► sendDue() ──► claim slot ──► PDF + mail
  *
- * A period without film days is skipped. A failed send is retried by the next run,
+ * A period without film days is skipped, one after the engagement's end is no event at all. A failed send is retried by the next run,
  * for at most a day after its send time. Each outcome goes to the MailHistory.
  */
 class ScheduledMails
 {
     private const RETRY_FOR = '+1 day';
+    private const DATE_KEY = 'Y-m-d';
 
     public function __construct(
         private readonly MailRecipientRepository $recipients,
@@ -54,12 +55,18 @@ class ScheduledMails
             return false;
         }
 
+        // Period after the contract: nothing to send and nothing to log. The last one still goes out.
+        $period = $schedule->period($slot);
+        $end = $engagement->getValidTo();
+        if ($end !== null && $period->from->format(self::DATE_KEY) > $end->format(self::DATE_KEY)) {
+            return false;
+        }
+
         $previous = $this->recipients->claim($settings, $slot);
         if ($previous === false) {
             return false;
         }
 
-        $period = $schedule->period($slot);
         if ($this->days->build($engagement, $period->from, $period->endExclusive()) === []) {
             $this->logger->info('Drehzettel: automatic mail of engagement {id} skipped, no entries from {from} to {to}', ['id' => $engagement->getId(), 'from' => $period->from->format('Y-m-d'), 'to' => $period->to->format('Y-m-d')]);
             $this->history->automatic($engagement, $slot, $period, $settings->getEmail(), MailStatus::SKIPPED);
