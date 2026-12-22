@@ -73,6 +73,7 @@ class WeekPageBuilder
             'film' => $this->filmValues($engagement, $period, $drafts),
             'sums' => $this->sums(PeriodSums::ofWeek($result, $period, $rules), $hasPay),
             'weekly' => $rules->weeklyTiers === [] ? null : $this->weekly($result, $rules->weeklyTiers),
+            'filled' => $hasPay && $result->fillMinutes > 0 ? ['seconds' => self::seconds($result->fillMinutes), 'pay' => Units::amount($result->fillCents)] : null,
             'default_break' => $rules->defaultBreakMinutes,
             'has_pay' => $hasPay,
             'warnings' => $this->compliance->check($result, $this->weeks->lastDayBefore($engagement, $period->from)),

@@ -17,6 +17,7 @@ The month next to the week, hours and pay so far for every engagement, a week pa
 - Week page: more room per day, fields in a row below the day with "Save" and "Cancel", and no sideways scrolling on a phone or laptop.
 - The browser asks before unsaved input on the week page is lost.
 - An unknown activity gets the API error code `unknown_activity` instead of a general 404 page.
+- A week of five working days pays at least the weekly gage, also below 50 hours (TV FFS TZ 5.3.1): the week page and the PDF name the hours filled up.
 #### Fixed
 - Saving a day's note made Kimai calculate the entry anew and could change an amount or a duration that was imported or set by hand. Times and amounts now stay as they are.
 - The switch "Film day" in Kimai's entry form had no effect. Turned off, the entry now counts nowhere: not in week, month, PDF, mail, AZV or API.
@@ -27,6 +28,7 @@ The month next to the week, hours and pay so far for every engagement, a week pa
 - The day's note has 500 characters everywhere; the week page took 10,000 before. Longer descriptions already in Kimai stay whole until you edit the note.
 - Entries whose film day switch was turned off before 0.4.0 still count: it was not stored. Turn it off once more.
 - No new tables: after updating, `bin/console kimai:reload -n` is enough.
+- Pay shown for past weeks with five working days and fewer hours than the weekly gage covers goes up. PDFs already sent stay as they are.
 
 All changes: https://github.com/shrippen/kimai-drehzettel-bundle/compare/v0.3.0...v0.4.0
 
@@ -42,6 +44,7 @@ Der Monat neben der Woche, Stunden und Gage bis heute je Engagement, eine Wochen
 - Wochenseite: mehr Platz je Tag, Eingabefelder in einer Zeile unter dem Tag mit „Speichern“ und „Abbrechen“, kein seitliches Scrollen auf Handy und Laptop.
 - Der Browser fragt nach, bevor ungespeicherte Eingaben der Wochenseite verloren gehen.
 - Eine unbekannte Tätigkeit bekommt in der API den Fehlercode `unknown_activity` statt einer allgemeinen 404-Seite.
+- Eine Woche mit fünf Arbeitstagen zeigt mindestens die Wochengage, auch unter 50 Stunden (TV FFS TZ 5.3.1): Wochenseite und PDF nennen die aufgefüllten Stunden.
 #### Behoben
 - Beim Speichern einer Tagesnotiz rechnete Kimai den Eintrag neu und konnte einen importierten oder von Hand gesetzten Betrag oder eine Dauer ändern. Zeiten und Beträge bleiben jetzt, wie sie sind.
 - Der Schalter „Drehtag“ in Kimais Eintragsformular hatte keine Wirkung. Ist er aus, zählt der Eintrag jetzt nirgends: nicht in Woche, Monat, PDF, Mail, AZV und API.
@@ -52,6 +55,7 @@ Der Monat neben der Woche, Stunden und Gage bis heute je Engagement, eine Wochen
 - Die Tagesnotiz hat überall 500 Zeichen; die Wochenseite nahm vorher 10.000. Längere Beschreibungen, die schon in Kimai stehen, bleiben ganz, bis du die Notiz bearbeitest.
 - Einträge, deren Schalter „Drehtag“ vor 0.4.0 ausgeschaltet wurde, zählen weiter, denn das wurde nicht gespeichert. Bitte noch einmal ausschalten.
 - Keine neuen Tabellen: Nach dem Update genügt `bin/console kimai:reload -n`.
+- Angezeigte Gagen früherer Wochen mit fünf Arbeitstagen und weniger Stunden, als die Wochengage abdeckt, steigen. Schon verschickte PDFs bleiben, wie sie sind.
 
 Alle Änderungen: https://github.com/shrippen/kimai-drehzettel-bundle/compare/v0.3.0...v0.4.0
 

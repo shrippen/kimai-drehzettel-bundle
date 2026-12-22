@@ -298,12 +298,12 @@ Q1 erneut im Wortlaut gelesen.
   meist vor dem vollen Guthaben (20. Drehtag); 5 Drehtage (2:30 h) und ein Tag genommen: −7:30 h.
 - **[offen, gefragt]** wie der Tag eingetragen wird, ob mit Vorgriff, ob mit 1/5 der Wochengage in der Woche.
 
-**Wochengage unter 50 Stunden (Bestand)**
+**Wochengage unter 50 Stunden**
 
 - **[Fakt]** TZ 5.3.1: „so dass mit der Wochengage bis zu 50 Arbeitsstunden pro Kalenderwoche abgegolten sind“; A.1 (2): die
   Wochengage gilt 40 h „einschließlich von bis zu 10 weiteren Arbeitsstunden“ ab.
-- Das Plugin zahlt nur gearbeitete Stunden: 5 × 8 h bei 1500 sind 1200,00, nach diesem Wortlaut 1500,00.
-  **[offen, gefragt]**
+- **[Entscheidung Eigentümer, 22.12.2026]** Fünf Arbeitstage zeigen mindestens die Wochengage: 5 × 8 h bei 1500 sind
+  1500,00 (vorher 1200,00). Die 12. Tagesstunde füllt nicht auf (TZ 5.3.1 S. 3), der 6. Tag zählt zu den 50 h.
 
 Ein Entwurf des Codes (Regelwerk 80 %, Zeitkonto, Abzug) liegt auf dem Branch `tariff-draft`. Er entscheidet die offenen
 Fälle noch nicht richtig und gehört erst mit den Antworten in `main`.

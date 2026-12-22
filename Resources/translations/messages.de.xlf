@@ -903,6 +903,14 @@ Viele Grüße
         <source>drehzettel.settings.update_check_help</source>
         <target>Zeigt System-Admins in der Übersicht einen Hinweis, wenn es eine neuere Version gibt. Dafür ruft ihr Browser https://shrippen.github.io/versions.json ab und merkt sich die Antwort einen Tag.</target>
       </trans-unit>
+      <trans-unit id="dz.week.filled" resname="drehzettel.week.filled">
+        <source>drehzettel.week.filled</source>
+        <target>Auf die volle Wochengage aufgefüllt: %time% h, %amount%</target>
+      </trans-unit>
+      <trans-unit id="dz.week.filled_help" resname="drehzettel.week.filled_help">
+        <source>drehzettel.week.filled_help</source>
+        <target>Die Wochengage deckt eine Woche mit fünf Arbeitstagen ab, auch mit weniger Stunden (TV FFS TZ 5.3.1).</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

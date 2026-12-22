@@ -2,9 +2,11 @@
 
 require_once dirname(__DIR__) . '/support.php';
 
+use KimaiPlugin\DrehzettelBundle\Domain\DayInput;
 use KimaiPlugin\DrehzettelBundle\Domain\PayTerms;
 use KimaiPlugin\DrehzettelBundle\Domain\Rulesets;
 use KimaiPlugin\DrehzettelBundle\Enum\DayCategory;
+use KimaiPlugin\DrehzettelBundle\Enum\DayType;
 use KimaiPlugin\DrehzettelBundle\Enum\PayKind;
 
 $tv = Rulesets::tvFfs2024();
@@ -44,6 +46,36 @@ check('daily overtime not in weekly base', 0, $r->weeklyPoolMinutes);
 $terms = new PayTerms(PayKind::WEEKLY, 158100, 0);
 $r = weekCalc()->calc([...$week, $saturday], $tv, $terms);
 check('tv weekly cents', 8696, $r->weeklyCents);
+
+// TZ 5.3.1: the weekly gage covers a five-day week with up to 50 h. Gage 1500, an hour is 30.
+$gage = new PayTerms(PayKind::WEEKLY, 150000);
+$hours = static function (array $perDay, DayType $first = DayType::WORKDAY): array {
+    $days = [];
+    foreach ($perDay as $i => $worked) {
+        $begin = new DateTimeImmutable('2025-06-16 08:00 +' . $i . ' days');
+        $category = $i === 5 ? DayCategory::SATURDAY : DayCategory::WORKDAY;
+        $days[] = new DayInput($begin, $begin->modify("+$worked hours"), $category, breakMinutes: 0, type: $i === 0 ? $first : DayType::WORKDAY);
+    }
+
+    return $days;
+};
+$full = static function (array $days, ?PayTerms $terms = null) use ($tv, $gage): array {
+    $r = weekCalc()->calc($days, $tv, $terms ?? $gage);
+
+    return [$r->fillMinutes, $r->totalCents];
+};
+// 40 h worked, 10 h filled up.
+check('full gage: 5 x 8 h', [600, 150000], $full($hours([8, 8, 8, 8, 8])));
+check('full gage: 5 x 10 h', [0, 150000], $full($hours([10, 10, 10, 10, 10])));
+check('full gage: four days pay worked time', [0, 96000], $full($hours([8, 8, 8, 8])));
+// "Die 12. Tagesarbeitsstunde ist mit Minderstunden [...] nicht verrechenbar": 11 + 4 x 8 = 43, 7 h
+// filled up. 51 x 30 + 25 % and 50 % of an hour.
+check('full gage: the 12th hour comes on top', [420, 155250], $full($hours([12, 8, 8, 8, 8])));
+// 48 h worked, 2 h filled up: 1500 + 6th day 5 h at 25 %, 3 h at 50 % + Saturday 8 h at 25 %.
+check('full gage: the 6th day counts for the 50 h', [120, 164250], $full($hours([8, 8, 8, 8, 8, 8])));
+// Travel is no working time (TZ 12.1): four working days.
+check('full gage: a travel day is no working day', [0, 120000], $full($hours([8, 8, 8, 8, 8], DayType::TRAVEL)));
+check('full gage: not for a daily gage', [0, 150000], $full($hours([8, 8, 8, 8, 8]), new PayTerms(PayKind::DAILY, 30000)));
 
 // Errors.
 try {

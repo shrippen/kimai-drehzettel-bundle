@@ -180,13 +180,18 @@
             </tfoot>
         </table>
     </div>
-    {% if v.weekly is not null %}
+    {% if v.weekly is not null or v.has_pay %}
         <div class="card-footer text-secondary small" data-dz-live="weekly">
-            {%- set parts = [] -%}
-            {%- for part in v.weekly -%}
-                {%- set parts = parts|merge(['drehzettel.pdf.weekly_part'|trans({'%time%': part.seconds|duration, '%percent%': part.percent|amount ~ ' %'})]) -%}
-            {%- endfor -%}
-            {{ 'drehzettel.pdf.weekly_overtime'|trans({'%parts%': parts|join(', ')}) }}
+            {%- if v.weekly is not null -%}
+                {%- set parts = [] -%}
+                {%- for part in v.weekly -%}
+                    {%- set parts = parts|merge(['drehzettel.pdf.weekly_part'|trans({'%time%': part.seconds|duration, '%percent%': part.percent|amount ~ ' %'})]) -%}
+                {%- endfor -%}
+                <div>{{ 'drehzettel.pdf.weekly_overtime'|trans({'%parts%': parts|join(', ')}) }}</div>
+            {%- endif -%}
+            {%- if v.filled -%}
+                <div title="{{ 'drehzettel.week.filled_help'|trans }}">{{ 'drehzettel.week.filled'|trans({'%time%': v.filled.seconds|duration, '%amount%': v.filled.pay|money(currency)}) }}</div>
+            {%- endif -%}
         </div>
     {% endif %}
 </div>

@@ -7,7 +7,8 @@ use KimaiPlugin\DrehzettelBundle\Enum\Catering;
 /**
  * Sums of calculated days inside a period, in minutes and cents.
  *
- * Weekly overtime comes from a whole calendar week. Its minutes and pay count
+ * Weekly overtime comes from a whole calendar week, so does the pay that fills
+ * a short week up to the weekly gage. Minutes and pay of both count
  * only in the period that holds the week's last worked day, so the sums of
  * two neighbouring months add up to those of their weeks:
  *
@@ -48,7 +49,7 @@ final class PeriodSums
             return $sums;
         }
 
-        return $sums->plus(new self(0, 0, [], 0, 0, 0, self::minutes($week->weeklyShares), $week->weeklyCents ?? 0));
+        return $sums->plus(new self(0, 0, [], 0, 0, 0, self::minutes($week->weeklyShares), ($week->weeklyCents ?? 0) + $week->fillCents));
     }
 
     /**

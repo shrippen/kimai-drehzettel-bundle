@@ -10,6 +10,7 @@ use KimaiPlugin\DrehzettelBundle\Domain\Share;
 use KimaiPlugin\DrehzettelBundle\Domain\Tiers;
 use KimaiPlugin\DrehzettelBundle\Domain\Units;
 use KimaiPlugin\DrehzettelBundle\Domain\WeekResult;
+use KimaiPlugin\DrehzettelBundle\Enum\PayKind;
 
 /**
  * One calendar week: days plus weekly overtime.
@@ -31,11 +32,19 @@ use KimaiPlugin\DrehzettelBundle\Domain\WeekResult;
  *   Mon travel, Tue-Sun shooting -> Mon = day 1 ... Sun = day 7
  *
  * The pool runs through the weekly tiers: TV FFS 25 % for 5 h, then 50 %.
+ *
+ * A weekly gage covers a five-day week whatever its hours (TV FFS 5.3.1), so
+ * a short one is filled up to the gage's hours:
+ *
+ *   5 x 8 h, gage for 50 h -> 40 h worked + 10 h filled
  */
 class WeekCalculator
 {
     private const DATE_FORMAT = 'Y-m-d';
     private const WEEK_FORMAT = 'o-W';
+
+    // TZ 5.3.1: "Die 12. Tagesarbeitsstunde ist mit Minderstunden [...] nicht verrechenbar."
+    private const OFFSET_LIMIT_MINUTES = 11 * Units::MINUTES_PER_HOUR;
 
     public function __construct(
         private readonly DayCalculator $days,
@@ -63,6 +72,9 @@ class WeekCalculator
         $shares = $this->weeklyShares($pool, $rules);
         $weeklyCents = $terms === null ? null : $this->weeklyCents($shares, $terms, $rules);
 
+        $fill = $terms === null ? 0 : $this->fillMinutes($days, $terms, $rules);
+        $fillCents = $fill === 0 ? 0 : $this->pay->timeCents($fill, $terms, $rules);
+
         return new WeekResult(
             days: $days,
             weeklyShares: $shares,
@@ -70,7 +82,9 @@ class WeekCalculator
             workMinutes: array_sum(array_map(static fn (DayResult $d): int => $d->workMinutes, $days)),
             nightMinutes: array_sum(array_map(static fn (DayResult $d): int => $d->nightMinutes, $days)),
             weeklyCents: $weeklyCents,
-            totalCents: $terms === null ? null : $weeklyCents + $this->dayCents($days),
+            totalCents: $terms === null ? null : $weeklyCents + $fillCents + $this->dayCents($days),
+            fillMinutes: $fill,
+            fillCents: $fillCents,
         );
     }
 
@@ -121,6 +135,23 @@ class WeekCalculator
         }
 
         return max(0, $regular - $rules->weeklyTiers[0]->afterMinutes) + $pooled;
+    }
+
+    /**
+     * Minutes missing to the weekly gage's hours in a week of five or more working days.
+     *
+     * @param list<DayResult> $days
+     */
+    private function fillMinutes(array $days, PayTerms $terms, Ruleset $rules): int
+    {
+        $working = array_filter($days, static fn (DayResult $d): bool => $rules->countsAsDay($d->dayType));
+        if ($terms->kind !== PayKind::WEEKLY || \count($working) < Units::WEEK_WORKDAYS) {
+            return 0;
+        }
+
+        $offset = array_sum(array_map(static fn (DayResult $d): int => min($d->workMinutes, self::OFFSET_LIMIT_MINUTES), $working));
+
+        return max(0, $rules->weeklyGageHours * Units::MINUTES_PER_HOUR - $offset);
     }
 
     /**

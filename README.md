@@ -36,7 +36,7 @@ Everything is in Kimai's menu under **Drehzettel**. Every user sees their own en
 
 1. **New engagement:** user, project, crew role, ruleset, weekly or daily gage, first day and, if known, the last. The ruleset is copied: "Edit rules" changes it for this engagement only.
 2. **Track the day:** a normal Kimai entry on the project. The form then shows the film fields (break, catering, category, extra pay). A travel day is set on the week page. Switch "Film day" off for an entry that is none (office, sick leave): it stays in Kimai but does not count in week, month, PDF, mail, AZV and API.
-3. **Week page:** the pencil opens a day's fields below it, "Save" or the check mark stores the week, "Cancel" takes the day's input back. Figures follow while you type; leaving with unsaved input asks first.
+3. **Week page:** the pencil opens a day's fields below it, "Save" or the check mark stores the week, "Cancel" takes the day's input back. Figures follow while you type; leaving with unsaved input asks first. With a weekly gage, five working days pay at least the full gage (TV FFS TZ 5.3.1); the hours filled up stand below the table.
 4. **Month page:** hours, surcharges and pay per calendar week and for the month, to compare with the production's monthly statement. A week across the turn of the month is split; its weekly overtime counts in the month of its last working day, as in the month PDF.
 5. **Overview:** hours, surcharges and pay of each engagement so far: the sum of its weeks up to this one.
 6. **Signature:** upload once, it is printed on every PDF of your own engagements.

@@ -76,11 +76,12 @@ class WeekCommand extends Command
         $io->title(sprintf('%s, KW %02d/%d (%s)', $engagement->getRole(), $week, $year, $engagement->getRulesetName()));
         $io->table(['Date', 'Begin', 'End', 'Break', 'Work', 'Tiers', 'Night', 'Cat.', 'Cents'], $rows);
         $io->writeln(sprintf(
-            'Work %s, night %s, weekly pool %s, weekly %s, total %s',
+            'Work %s, night %s, weekly pool %s, weekly %s, filled %s, total %s',
             $this->hm($result->workMinutes),
             $this->hm($result->nightMinutes),
             $this->hm($result->weeklyPoolMinutes),
             $result->weeklyCents ?? '-',
+            $this->hm($result->fillMinutes),
             $result->totalCents ?? '-',
         ));
 

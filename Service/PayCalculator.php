@@ -47,7 +47,13 @@ class PayCalculator
         return $this->weighted(0, $shares, $terms, $rules);
     }
 
-    // A daily gage pays at least a full day, a weekly gage pays worked time.
+    // Time at the hourly rate, without surcharges.
+    public function timeCents(int $minutes, PayTerms $terms, Ruleset $rules): int
+    {
+        return $this->weighted($minutes, [], $terms, $rules);
+    }
+
+    // A daily gage pays at least a full day, a weekly gage worked time (WeekCalculator fills a full week).
     private function paidMinutes(int $workMinutes, PayTerms $terms, Ruleset $rules): int
     {
         if ($terms->kind === PayKind::WEEKLY) {

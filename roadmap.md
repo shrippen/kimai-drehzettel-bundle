@@ -316,7 +316,7 @@ session, and `php tests/run.php` (261 checks, unaffected) — not just `php -l`.
 - Under-time (`Unterstunden`): assumed to be the work time missing to 8 h on a shooting day. The source's info text could not be read, and no sample sheet has a day under 8 h with that column.
 - Unverified against real PDFs (no example with these cases): weekly overtime above 50 h, 6th/7th day, Sunday/holiday pay, Saturday pay. Invented weeks worked out from the tariff text match (`tests/fixtures/production_weeks.json`); the owner compares settled weeks as `tests/fixtures/ABGLEICH.md` says. The "Quarter-Hour Ruleset" preset copies the reference source's settings, but assumes: 6th/7th day surcharges stack with Saturday/Sunday surcharges; Sunday/holiday use the day rate.
 - Half-cent ties: the reference source shows 578.125 as 578.12; the plugin rounds half up (578.13). Tests allow 1 cent there.
-- Daily gage pays at least a full day (7:15 h -> 400.00 EUR in the daily-gage example). Weekly gage pays worked time; TZ 5.3.1 reads as if it covers a five-day week up to 50 h (asked of the owner).
+- Daily gage pays at least a full day (7:15 h -> 400.00 EUR in the daily-gage example). Weekly gage pays worked time; from five working days on it is filled up to the gage's hours (TZ 5.3.1, owner 2026-12-22). The 12th hour of a day does not fill, travel days are no working days, a 6th day counts towards the 50 h.
 - Timesheet entries of one date are merged into one span (earliest begin to latest end). Gaps between entries are not treated as break.
 - **UX question raised while reworking the week/rules pages (see `research/ux-flows-film-day-data.md`,
   2026-09-22) — decided and built (Phase 6, 2026-09-23; new-entry live re-check added Phase 6 follow-up

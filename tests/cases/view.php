@@ -2,6 +2,7 @@
 
 require_once dirname(__DIR__) . '/support.php';
 
+use KimaiPlugin\DrehzettelBundle\Domain\DayInput;
 use KimaiPlugin\DrehzettelBundle\Domain\Format;
 use KimaiPlugin\DrehzettelBundle\Domain\PdfOptions;
 use KimaiPlugin\DrehzettelBundle\Domain\Period;
@@ -97,6 +98,13 @@ $dayCents = array_map(static fn ($d): int => $d->amountCents, $splitWeek->days);
 check('view: split week has weekly pay', true, $splitWeek->weeklyCents > 0);
 check('view: split week march without weekly', [null, Format::money($dayCents[0] + $dayCents[1], 'de')], [$march['weeks'][0]['weekly'], $march['weeks'][0]['sums']['pay']]);
 check('view: split week april with weekly', [true, Format::money(array_sum(array_slice($dayCents, 2)) + $splitWeek->weeklyCents, 'de')], [$april['weeks'][0]['weekly'] !== null, $april['weeks'][0]['sums']['pay']]);
+
+// 5 x 8 h with a weekly gage: the line names the 10 h filled up, only where pay is shown.
+$fives = array_map(static fn (int $d): DayInput => shift("2026-03-0$d", '08:00', '16:45', 45), [2, 3, 4, 5, 6]);
+$fiveWeek = weekCalc()->calc($fives, $rules, new KimaiPlugin\DrehzettelBundle\Domain\PayTerms(KimaiPlugin\DrehzettelBundle\Enum\PayKind::WEEKLY, 150000));
+$filled = $builder->build($payMeta, $period, [$fiveWeek], $rules, new PdfOptions([PdfOption::PAY]))['weeks'][0];
+check('view: filled up to the weekly gage', ['drehzettel.week.filled(%time%=10:00,%amount%=300,00 €)', '1.500,00 €'], [$filled['weekly'], $filled['sums']['pay']]);
+check('view: not without pay', null, $builder->build($meta, $period, [$fiveWeek], $rules, new PdfOptions([]))['weeks'][0]['weekly']);
 
 // Helpers.
 check('options round trip', ['break', 'pay'], PdfOptions::fromKeys(['break', 'pay', 'bogus'])->toKeys());

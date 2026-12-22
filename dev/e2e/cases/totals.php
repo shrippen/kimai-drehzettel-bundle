@@ -91,4 +91,12 @@ return [
         $form = $world->browser('kim')->get("/de/drehzettel/engagement/$broken/rules")['body'];
         same(1, preg_match('/<input(?=[^>]*weeklyGageHours)[^>]*min="1"/', $form), 'least gage hours');
     },
+    'five short days show the full weekly gage' => static function (World $world): void {
+        foreach (range(2, 6) as $day) {
+            $world->entry('mia', "2026-03-0$day 08:00", "2026-03-0$day 16:45");
+        }
+        $page = $world->browser('mia')->get('/de/drehzettel/' . $world->engagement('mia') . '/week/2026/10')['body'];
+        same(150000, centsOf(textAt($page, '//tfoot//td[last()]')), 'pay of the week');
+        same(1, preg_match('/aufgefüllt: 10:00 h, 300,00\s€/u', $page), 'hours filled up');
+    },
 ];

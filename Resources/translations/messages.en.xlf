@@ -903,6 +903,14 @@ Best regards
         <source>drehzettel.settings.update_check_help</source>
         <target>Shows system administrators a hint on the overview when a newer release exists. Their browser fetches https://shrippen.github.io/versions.json for it and keeps the answer for a day.</target>
       </trans-unit>
+      <trans-unit id="dz.week.filled" resname="drehzettel.week.filled">
+        <source>drehzettel.week.filled</source>
+        <target>Filled up to the full weekly gage: %time% h, %amount%</target>
+      </trans-unit>
+      <trans-unit id="dz.week.filled_help" resname="drehzettel.week.filled_help">
+        <source>drehzettel.week.filled_help</source>
+        <target>The weekly gage covers a week of five working days, also with fewer hours (TV FFS TZ 5.3.1).</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

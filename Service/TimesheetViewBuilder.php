@@ -142,11 +142,13 @@ class TimesheetViewBuilder
             $rows[] = $day === null ? ['empty' => true, 'key' => $date->format(self::DATE_KEY), 'date' => $this->dateLabel($date, $locale)] : $this->row($day, $rules, $locale, $showPay);
         }
 
-        $showWeekly = $options->has(PdfOption::WEEKLY_OVERTIME) && PeriodSums::ownsWeekly($week, $period);
+        $owns = PeriodSums::ownsWeekly($week, $period);
+        $weekly = $owns && $options->has(PdfOption::WEEKLY_OVERTIME) ? $this->weeklyLine($week, $rules, $locale) : null;
+        $filled = $owns && $showPay ? $this->filledLine($week, $locale) : null;
 
         return [
             'rows' => $rows,
-            'weekly' => $showWeekly ? $this->weeklyLine($week, $rules, $locale) : null,
+            'weekly' => implode(' · ', array_filter([$weekly, $filled])) ?: null,
             'sums' => $this->formatSums(PeriodSums::ofWeek($week, $period, $rules), $locale, $showPay),
         ];
     }
@@ -212,6 +214,19 @@ class TimesheetViewBuilder
             'catering' => $sums->catering . 'x',
             'pay' => $showPay ? Format::money($sums->cents, $locale, $this->currency) : '',
         ];
+    }
+
+    // "Auf die volle Wochengage aufgefüllt: 10:00 h, 300,00 EUR"
+    private function filledLine(WeekResult $week, string $locale): ?string
+    {
+        if ($week->fillMinutes === 0) {
+            return null;
+        }
+
+        return $this->labels->t('drehzettel.week.filled', $locale, [
+            '%time%' => Format::hm($week->fillMinutes),
+            '%amount%' => Format::money($week->fillCents, $locale, $this->currency),
+        ]);
     }
 
     private function weeklyLine(WeekResult $week, Ruleset $rules, string $locale): ?string
