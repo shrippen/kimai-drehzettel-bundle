@@ -16,6 +16,7 @@ The month next to the week, hours and pay so far for every engagement, a week pa
 - Ruleset "TV FFS 2024 (80 %)" for contracts with a reduced weekly gage (TZ 5.3.3): +25 % from the 9th hour of a day and the 41st of a week, +50 % from the 12th hour of a day, an hour is 1/40 of the gage. Enter the reduced gage in the engagement.
 - Overtime time account (TV FFS, annex Zeitkonto) for engagements with a TV FFS ruleset and a weekly gage: hours over 50 a week and the overtime surcharges as time, with their value, on the week page, in the overview and in the PDF. It is a second view and does not change the pay.
 - AZV days can be taken: a button on an empty Monday to Friday of the week page. The day pays 1/5 of the weekly gage and costs 10 h of AZV credit, also ahead of it (TV FFS TZ 6.2, 6.3).
+- API: AZV days taken (`azvDay`, `takenDays`, `balanceMinutes`, feature `azvDays`). `payCents` and `weeklyOvertimeMinutes` count short days as the pay does.
 #### Improved
 - Week page: more room per day, fields in a row below the day with "Save" and "Cancel", and no sideways scrolling on a phone or laptop.
 - The browser asks before unsaved input on the week page is lost.
@@ -31,9 +32,9 @@ The month next to the week, hours and pay so far for every engagement, a week pa
 #### Note
 - The day's note has 500 characters everywhere; the week page took 10,000 before. Longer descriptions already in Kimai stay whole until you edit the note.
 - Entries whose film day switch was turned off before 0.4.0 still count: it was not stored. Turn it off once more.
-- One new table (AZV days): after updating, run `bin/console kimai:bundle:drehzettel:install` and `bin/console kimai:reload -n`.
+- One new table (AZV days): after updating, run `bin/console kimai:reload -n`, then `bin/console kimai:bundle:drehzettel:install`.
 - Pay shown for past weeks goes up where a week of five working or travel days has fewer hours than the weekly gage covers, or where a working day was under 8 hours. PDFs already sent stay as they are.
-- Own rulesets keep paying short days as worked. For the tariff's 8 hours choose "Pay the minimum day" at the ruleset and in "Edit rules" of the engagement.
+- Own rulesets keep paying a single short day as worked; a week of five days pays the full weekly gage there too. For the tariff's 8 hours choose "Pay the minimum day" at the ruleset and in "Edit rules" of the engagement.
 
 All changes: https://github.com/shrippen/kimai-drehzettel-bundle/compare/v0.3.0...v0.4.0
 
@@ -48,6 +49,7 @@ Der Monat neben der Woche, Stunden und Gage bis heute je Engagement, eine Wochen
 - Regelwerk „TV FFS 2024 (80 %)“ für Verträge mit verminderter Wochengage (TZ 5.3.3): +25 % ab der 9. Tages- und der 41. Wochenstunde, +50 % ab der 12. Tagesstunde, eine Stunde ist 1/40 der Gage. Im Engagement die verminderte Gage eintragen.
 - Überstunden-Zeitkonto (TV FFS, Anlage Zeitkonto) für Engagements mit TV-FFS-Regelwerk und Wochengage: Stunden über 50 je Woche und die Mehrarbeitszuschläge als Zeit, mit ihrem Wert, auf der Wochenseite, in der Übersicht und im PDF. Es ist eine zweite Sicht und ändert die Gage nicht.
 - AZV-Tage lassen sich nehmen: ein Knopf auf leeren Tagen von Montag bis Freitag der Wochenseite. Der Tag bringt 1/5 der Wochengage und kostet 10 h AZV-Guthaben, auch im Voraus (TV FFS TZ 6.2, 6.3).
+- API: genommene AZV-Tage (`azvDay`, `takenDays`, `balanceMinutes`, Feature `azvDays`). `payCents` und `weeklyOvertimeMinutes` zählen kurze Tage wie die Gage.
 #### Verbessert
 - Wochenseite: mehr Platz je Tag, Eingabefelder in einer Zeile unter dem Tag mit „Speichern“ und „Abbrechen“, kein seitliches Scrollen auf Handy und Laptop.
 - Der Browser fragt nach, bevor ungespeicherte Eingaben der Wochenseite verloren gehen.
@@ -63,9 +65,9 @@ Der Monat neben der Woche, Stunden und Gage bis heute je Engagement, eine Wochen
 #### Hinweis
 - Die Tagesnotiz hat überall 500 Zeichen; die Wochenseite nahm vorher 10.000. Längere Beschreibungen, die schon in Kimai stehen, bleiben ganz, bis du die Notiz bearbeitest.
 - Einträge, deren Schalter „Drehtag“ vor 0.4.0 ausgeschaltet wurde, zählen weiter, denn das wurde nicht gespeichert. Bitte noch einmal ausschalten.
-- Eine neue Tabelle (AZV-Tage): Nach dem Update `bin/console kimai:bundle:drehzettel:install` und `bin/console kimai:reload -n` ausführen.
+- Eine neue Tabelle (AZV-Tage): Nach dem Update `bin/console kimai:reload -n`, dann `bin/console kimai:bundle:drehzettel:install` ausführen.
 - Angezeigte Gagen früherer Wochen steigen, wo fünf Arbeits- oder Reisetage weniger Stunden haben, als die Wochengage abdeckt, oder ein Arbeitstag unter 8 Stunden lag. Schon verschickte PDFs bleiben, wie sie sind.
-- Eigene Regelwerke zahlen kurze Tage weiter wie gearbeitet. Für die 8 Stunden des Tarifs im Regelwerk und unter „Regeln bearbeiten“ des Engagements „Mindest-Tagesstunden bezahlen“ wählen.
+- Eigene Regelwerke zahlen einen kurzen Tag weiter wie gearbeitet; eine Woche mit fünf Tagen zeigt auch dort die volle Wochengage. Für die 8 Stunden des Tarifs im Regelwerk und unter „Regeln bearbeiten“ des Engagements „Mindest-Tagesstunden bezahlen“ wählen.
 
 Alle Änderungen: https://github.com/shrippen/kimai-drehzettel-bundle/compare/v0.3.0...v0.4.0
 
