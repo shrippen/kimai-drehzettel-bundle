@@ -772,7 +772,7 @@
       </trans-unit>
       <trans-unit id="dz.mail.rhythm_help" resname="drehzettel.mail.rhythm_help">
         <source>drehzettel.mail.rhythm_help</source>
-        <target>Wöchentlich: die Woche des Vortags (Montag früh = letzte Woche). Monatlich: der Vormonat. Ohne Drehtage wird nichts gesendet.</target>
+        <target>Wöchentlich: die Woche des Vortags (Montag früh = letzte Woche). Monatlich: der Vormonat. Ohne Dreh- und AZV-Tage wird nichts gesendet.</target>
       </trans-unit>
       <trans-unit id="dz.mail.weekday" resname="drehzettel.mail.weekday">
         <source>drehzettel.mail.weekday</source>

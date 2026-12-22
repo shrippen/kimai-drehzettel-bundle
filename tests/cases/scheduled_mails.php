@@ -79,7 +79,7 @@ function scheduledRecipients(array $scheduled, MailRun $run): MailRecipientRepos
  * @param list<MailRecipient> $scheduled
  * @param Closure(string): array<mixed> $days days of an engagement by its recipient; may throw
  */
-function sendDue(array $scheduled, string $now, Closure $days): MailRun
+function sendDue(array $scheduled, string $now, Closure $days, string ...$azvDays): MailRun
 {
     $run = new MailRun();
 
@@ -139,7 +139,7 @@ function sendDue(array $scheduled, string $now, Closure $days): MailRun
         }
     };
 
-    (new ScheduledMails(scheduledRecipients($scheduled, $run), $composer, $pdf, $mailer, $inputs, $history, $logger))->sendDue(new DateTimeImmutable($now, new DateTimeZone('Europe/Berlin')));
+    (new ScheduledMails(scheduledRecipients($scheduled, $run), $composer, $pdf, $mailer, $inputs, azvDays(...$azvDays), $history, $logger))->sendDue(new DateTimeImmutable($now, new DateTimeZone('Europe/Berlin')));
 
     return $run;
 }
@@ -151,6 +151,9 @@ $run = sendDue([mailSettings('a@example.test')], '2026-03-16 08:00', $worked);
 check('due mail sent and logged', [['a@example.test'], ['a@example.test sent']], [$run->sent, $run->log]);
 $run = sendDue([mailSettings('a@example.test')], '2026-03-16 08:00', $nothing);
 check('week without entries skipped', [[], ['a@example.test skipped']], [$run->sent, $run->log]);
+// An AZV day is paid, so the week has a timesheet.
+$run = sendDue([mailSettings('a@example.test')], '2026-03-16 08:00', $nothing, '2026-03-10');
+check('week with an AZV day only is sent', [['a@example.test'], ['a@example.test sent']], [$run->sent, $run->log]);
 
 // Contract until Wed 2026-03-11: its last week (9-15 March) still goes out, the next one is no event.
 $ended = static fn (): array => [mailSettings('a@example.test', '2026-03-11')];
