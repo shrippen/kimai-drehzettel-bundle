@@ -41,6 +41,17 @@ module.exports = {
         same('12', await field(page, 'shooting_day').inputValue(), 'stored');
     },
 
+    'week edit mode opens the day whose input keeps it from being saved': async ({same, week, signIn}) => {
+        const page = await signIn('mia');
+        await page.goto(week);
+        await open(page);
+        await field(page, 'break').fill('900');
+        await page.click('tr.dz-day:not(.dz-editing) .dz-edit-toggle');
+        same(false, await page.locator(FIELDS).isVisible(), 'closed with a wrong value');
+        await page.locator('.dz-edit-row:visible button[type=submit]').click();
+        same(true, await page.locator(FIELDS).isVisible(), 'opened, the browser can show its message');
+    },
+
     'week fits a phone and a laptop': async ({same, week, signIn}) => {
         const page = await signIn('mia');
         for (const width of [390, 1280]) {

@@ -249,7 +249,7 @@ Exported reference timesheets were the source. The PDFs stay local (`reference/`
         auto-computation. Week grid (badge next to the date), timesheet form, PDF (below the
         date), film day API, day summary, ping feature `shootingDayNumber`.
 - [x] Week view filter on the toggle state (`Service/FilmTime`, stored as an invisible custom field
-      of the entry, only when off) and an edit mode for the week view (Variante C's other half,
+      of the entry, once turned off) and an edit mode for the week view (Variante C's other half,
       `_week_day_edit.html.twig`), see `research/ux-flows-film-day-data.md`.
 
 ### Phase 6 follow-up — UI polish, requested 2026-09-23

@@ -83,6 +83,16 @@
             });
         };
 
+        // A wrong value in a closed day keeps the browser from saving, and it cannot show its
+        // message on a hidden field: open the first such day. ("invalid" does not bubble.)
+        live.addEventListener('invalid', (event) => {
+            const fields = event.target.closest('.dz-edit-row');
+            const first = form.querySelector('.dz-field:invalid');
+            if (fields && event.target === first) {
+                openDay(fields.previousElementSibling);
+            }
+        }, true);
+
         // Check mark and "Save" store the whole week (the only save there is).
         live.addEventListener('click', (event) => {
             const toggle = event.target.closest('.dz-edit-toggle');

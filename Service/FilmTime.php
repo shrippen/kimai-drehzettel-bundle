@@ -11,8 +11,8 @@ use KimaiPlugin\DrehzettelBundle\Entity\Engagement;
  * Which entries of an engagement count: those of its activities, except entries whose
  * switch "Shooting day" was turned off in Kimai's form (a day in the office, sick leave).
  *
- * The switch is stored with the entry as an invisible custom field, and only when it is
- * off: entries without it count, as they always did.
+ * The switch is stored with the entry as an invisible custom field once it was turned
+ * off. Entries without the field count, as they always did.
  */
 final class FilmTime
 {
