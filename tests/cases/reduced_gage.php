@@ -45,16 +45,19 @@ check('reduced: 5 x 9 h', [5, 0, 120250], $paid($week($monday, 9, 9, 9, 9, 9)));
 check('reduced: hours 41 to 50', [10, 0, 136500], $paid($week($monday, 10, 10, 10, 10, 10)));
 // Owner: the 11th and 12th hour like TZ 5.4.3.2. 44 x 26 + 3 x 6.50 + 13
 check('reduced: a day of 12 h', [3, 1, 117650], $paid($week($monday, 12, 8, 8, 8, 8)));
-// Owner: over 8 h a day also below the 41st hour. 38 h filled up to 40 (TZ 5.3.1): 1040 + 2 x 6.50
-check('reduced: a long day in a short week', [2, 0, 105300], $paid($week($monday, 10, 7, 7, 7, 7)));
+// Owner: over 8 h a day also below the 41st hour. Such hours are paid on top of the gage (TZ 5.4.4.2),
+// they do not make up for the short days: 1040 + 2 x 26 + 2 x 6.50
+check('reduced: a long day in a short week', [2, 0, 110500], $paid($week($monday, 10, 7, 7, 7, 7)));
 // Owner: 25 % flat on the 6th day. 48 x 26 + 8 x 6.50 + Saturday 8 x 6.50
 check('reduced: the 6th day', [8, 0, 135200], $paid($week($monday, 8, 8, 8, 8, 8, 8)));
+// Asked: the 12th hour of a day has 50 % on the 6th day too. 52 x 26 + 11 x 6.50 + 13 + Saturday 12 x 6.50
+check('reduced: 12 h on the 6th day', [11, 1, 151450], $paid($week($monday, 8, 8, 8, 8, 8, 12)));
 // Tuesday to Saturday: the 5th day is a Saturday. 50 x 26 + 10 x 6.50 + Saturday 10 x 6.50
 check('reduced: Saturday as the 5th day', [10, 0, 143000], $paid($week('2026-03-03', 10, 10, 10, 10, 10)));
 // Seven days of 10 h: daily 7 x 2 h, weekly 16 h, all at 25 %. 70 x 26 + 30 x 6.50 + Saturday 65 + Sunday 75 % of 208
 check('reduced: seven days', [30, 0, 223600], $paid($week($monday, 10, 10, 10, 10, 10, 10, 10)));
 // Open question: a begun hour counts whole, like in the full contract (editable in the rules).
-check('reduced: a begun hour', [1, 0, 105300 - 650], $paid($week($monday, 8.25, 7, 7, 7, 7)));
+check('reduced: a begun hour', [1, 0, 104000 + 650 + 650], $paid($week($monday, 8.25, 7, 7, 7, 7)));
 
 // TZ 5.7.1: a daily gage of a reduced contract is 1/8 per hour.
 $day = weekCalc()->calc([new DayInput(new DateTimeImmutable('2026-03-02 08:00'), new DateTimeImmutable('2026-03-02 17:00'), breakMinutes: 0)], $reduced, new PayTerms(PayKind::DAILY, 20800));

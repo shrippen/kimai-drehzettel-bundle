@@ -704,7 +704,7 @@
       </trans-unit>
       <trans-unit id="dz.rules.travel_days_help" resname="drehzettel.rules.travel_days_help">
         <source>drehzettel.rules.travel_days_help</source>
-        <target>TV FFS TZ 12.1: Reisezeit wird wie normale Arbeitszeit ohne Zuschläge vergütet, ein Reisetag ist daher kein Arbeitstag für den 6./7. Tag und die 50-Stunden-Woche. Mitzählen ist eine abweichende Vereinbarung.</target>
+        <target>TV FFS TZ 12.1: Reisezeit wird wie normale Arbeitszeit ohne Zuschläge vergütet, ein Reisetag ist daher kein Arbeitstag für den 6./7. Tag und die Wochenmehrarbeit. Mitzählen ist eine abweichende Vereinbarung.</target>
       </trans-unit>
       <trans-unit id="dz.rules.travel_days.excluded" resname="drehzettel.rules.travel_days.excluded">
         <source>drehzettel.rules.travel_days.excluded</source>

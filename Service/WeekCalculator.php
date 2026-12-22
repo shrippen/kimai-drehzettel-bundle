@@ -48,6 +48,10 @@ class WeekCalculator
     // TZ 5.3.1: "Die 12. Tagesarbeitsstunde ist mit Minderstunden [...] nicht verrechenbar."
     private const OFFSET_LIMIT_MINUTES = 11 * Units::MINUTES_PER_HOUR;
 
+    // A gage for 40 h holds no further hours: those over 8 a day come on top (TZ 5.4.4.1, 5.4.4.2).
+    private const REGULAR_WEEK_HOURS = 40;
+    private const REGULAR_DAY_MINUTES = 8 * Units::MINUTES_PER_HOUR;
+
     public function __construct(
         private readonly DayCalculator $days,
         private readonly PayCalculator $pay,
@@ -152,7 +156,8 @@ class WeekCalculator
             return 0;
         }
 
-        $offset = array_sum(array_map(static fn (DayResult $d): int => min($d->workMinutes, self::OFFSET_LIMIT_MINUTES), $working));
+        $limit = $rules->weeklyGageHours > self::REGULAR_WEEK_HOURS ? self::OFFSET_LIMIT_MINUTES : self::REGULAR_DAY_MINUTES;
+        $offset = array_sum(array_map(static fn (DayResult $d): int => min($d->workMinutes, $limit), $working));
 
         return max(0, $rules->weeklyGageHours * Units::MINUTES_PER_HOUR - $offset);
     }

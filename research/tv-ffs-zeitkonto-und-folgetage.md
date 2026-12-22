@@ -262,9 +262,11 @@ Q1 erneut im Wortlaut gelesen.
 - **[Entscheidungen Eigentümer, 22.12.2026]** Regelwerk „TV FFS 2024 (80 %)“:
   - Tage über 10 h wie TZ 5.4.3.2: 12 h und 4 × 8 h sind 3 h zu 25 %, 1 h zu 50 %.
   - Über 8 h am Tag 25 % auch in einer Woche unter 41 h (TZ 5.4.4.1): 10 h und 4 × 7 h sind 2 h zu 25 %.
+    Diese Stunden gleichen kurze Tage nicht aus („zusätzlich zur zeitanteiligen Gage“, TZ 5.4.4.2): bei 1040 sind das 1105,00.
   - 6./7. Tag und Samstag flach 25 % (wie A.1.2), Samstags- und Sonntagszuschlag dazu.
 - **[offen, gefragt]** „angefangene Stunde“ steht nur in TZ 5.4.3.2/5.4.3.3, nicht in 5.4.4.2: der Code rundet auf wie im
   vollen Vertrag (8:15 h: 1 h zu 25 %). 6. Tag in einer Woche unter 41 h: der Code gibt 25 % auf alle Stunden (TZ 5.4.4.1).
+  12. Stunde am 6. oder 7. Tag: der Code gibt 50 % wie an jedem Tag, flach wären es 25 %.
   Tage unter 8 h (TZ 5.2.4): der Code zahlt gearbeitete Zeit, wie im vollen Vertrag.
 
 **Zeitkonto**
