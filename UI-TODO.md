@@ -65,5 +65,5 @@ Umsetzung von [kimai-plugin-ui GUIDELINES.md](https://github.com/shrippen/Kante/
 ## Offen / bewusste Abweichungen
 - [x] Eigene Monatsansicht (`month.html.twig`), Segment Woche/Monat
 - [ ] Gage beim Anlegen ohne Währungssymbol: Projekt und damit Kundenwährung stehen erst nach der Auswahl fest
-- [ ] Unterschrift-Vorschau mit `bg-white`: schwarze Tinte bliebe im Dunkelmodus unsichtbar
+- [x] Unterschrift-Vorschau über `kit.ink`: im Dunkelmodus umgekehrt statt auf weißer Fläche
 - [ ] PDF-Dauern bleiben „08:45 h“ (Druckformat für Produktionsbüros)
