@@ -34,10 +34,10 @@ The folder name must stay `DrehzettelBundle`. In the official Docker image use `
 
 Everything is in Kimai's menu under **Drehzettel**. Every user sees their own engagements; creating and editing engagements and rulesets needs the permission `drehzettel_manage` (administrators have it).
 
-1. **New engagement:** user, project, ruleset, weekly or daily gage, first and last day. The ruleset is copied: "Edit rules" changes it for this engagement only.
-2. **Track the day:** a normal Kimai entry on the project. The form then shows the film fields (break, catering, day type, extra pay).
+1. **New engagement:** user, project, crew role, ruleset, weekly or daily gage, first day and, if known, the last. The ruleset is copied: "Edit rules" changes it for this engagement only.
+2. **Track the day:** a normal Kimai entry on the project. The form then shows the film fields (break, catering, category, extra pay). A travel day is set on the week page.
 3. **Week page:** the pencil opens a day, the check mark saves the week. Figures follow while you type; leaving with unsaved input asks first.
-4. **Signature:** upload once, it is printed on every PDF.
+4. **Signature:** upload once, it is printed on every PDF of your own engagements.
 5. **Week PDF**, **Month PDF** or **Mail week PDF** from the week page's actions.
 
 On the command line, `bin/console drehzettel:week USER PROJECT-ID YEAR WEEK` prints a calculated week.
@@ -175,7 +175,7 @@ php tests/run.php                                   # unit tests, no Kimai neede
 docker compose -f dev/compose.yaml up -d            # local Kimai 2.67 on http://localhost:8091
 dev/reset.sh                                        # fresh database with invented people
 dev/e2e.sh                                          # tests inside that Kimai
-node dev/e2e/browser.cjs                            # the same in a headless browser (Playwright)
+node dev/e2e/browser.cjs                            # browser tests (Playwright, headless)
 ```
 
 See [`roadmap.md`](roadmap.md) for the dev workflow, phases and open questions, [`Design.md`](Design.md) for the visual identity. Pages inside Kimai follow the [kimai-plugin-ui guidelines](https://github.com/shrippen/Kante/blob/main/kimai/kit/GUIDELINES.md).
