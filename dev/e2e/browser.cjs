@@ -7,6 +7,7 @@ const {chromium} = require('playwright');
 
 const ROOT = path.resolve(__dirname, '../..');
 const BASE = 'http://127.0.0.1:8091';
+const TIMEOUT = 10000; // ms
 
 function php(...args) {
     return execFileSync('docker', ['compose', '-f', `${ROOT}/dev/compose.yaml`, 'exec', '-T', '--user', 'www-data', 'kimai',
@@ -15,6 +16,7 @@ function php(...args) {
 
 async function signIn(browser, person, password, options = {}) {
     const page = await (await browser.newContext(options)).newPage();
+    page.setDefaultTimeout(TIMEOUT);
     await page.goto(`${BASE}/de/login`);
     await page.fill('input[name=_username]', `e2e_${person}`);
     await page.fill('input[name=_password]', password);

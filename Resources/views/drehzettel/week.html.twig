@@ -112,7 +112,8 @@
 
         let saving = false;
         form.addEventListener('submit', () => { saving = true; });
-        // Back from the page cache after saving: ask again.
+        // Still here (loading stopped) or back from the page cache: ask again.
+        live.addEventListener('input', () => { saving = false; });
         window.addEventListener('pageshow', () => { saving = false; });
         window.addEventListener('beforeunload', (event) => {
             if (!saving && [...live.querySelectorAll('.dz-field')].some(changed)) {

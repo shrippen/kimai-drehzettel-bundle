@@ -28,7 +28,7 @@ for, as a page, a PDF, a mail and an API for other programs.
 | `Resources/views/` | Templates: pages (`drehzettel/`), PDF (`pdf/`), mail (`mail/`). `_kit/` is the vendored Kimai plugin kit, never edited here. |
 | `Resources/translations/` | All texts, German and English. |
 | `DrehzettelBundle.php`, `DependencyInjection/`, `Resources/config/` | Registration in Kimai: services (`services.yaml`) and routes, web and `/api` apart (`routes.yaml`). |
-| `tests/` | Dependency-free tests (`php tests/run.php`), one file per topic in `cases/`. `dev/e2e/` tests the plugin inside a running Kimai (`dev/e2e.sh`). |
+| `tests/` | Dependency-free tests (`php tests/run.php`), one file per topic in `cases/`. `dev/e2e/` tests the plugin inside a running Kimai (`dev/e2e.sh`) and in a browser (`node dev/e2e/browser.cjs`, needs Playwright). |
 | `demo/`, `dev/`, `docs/`, `scripts/`, `tools/` | Not part of the plugin zip: demo data, local Kimai, landing page, release and check scripts. |
 
 ## Layers

@@ -60,4 +60,16 @@ module.exports = {
         same('Umbau', await page.locator('[name="day[2026-03-02][note]"]').inputValue(), 'saved');
         same(false, await leaves(page), 'after saving');
     },
+
+    'week page asks again after a stopped save': async ({same, week, signIn}) => {
+        const page = await signIn('mia');
+        await page.goto(week);
+        const note = await edit(page, '2026-03-02');
+        await note.fill('Umbau');
+
+        await page.route('**/save', (route) => route.fulfill({status: 204})); // the page stays, as after "stop"
+        await page.click('tr[data-key="2026-03-02"] .dz-edit-toggle');
+        await note.fill('Umbau 2');
+        same(true, await leaves(page), 'input after the stopped save');
+    },
 };
