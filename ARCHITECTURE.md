@@ -90,6 +90,5 @@ A change that needs more places than its row lists is a finding for the next aud
   Finding 4.
 - Currency, percent and cent conversions are repeated instead of living in `Domain/`.
   Finding 1.
-- An unknown activity leaves the API as Symfony's error, not as an `ApiError`. Finding 2.
 - `ThemeSubscriber` carries about 150 lines of JavaScript as a PHP string instead of a
   template. Finding 5.

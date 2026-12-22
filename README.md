@@ -112,17 +112,17 @@ Working time is net: presence minus the break up to the ruleset's free break (TZ
 
 ## API
 
-Under Kimai's own `/api`, same `Authorization: Bearer <token>`, listed in `/api/doc`. Money in integer cents, dates `YYYY-MM-DD`. Clients must ignore unknown keys: v1 only ever gains keys. `user` defaults to the token owner; another user needs `drehzettel_manage`.
+Under Kimai's own `/api`, same `Authorization: Bearer <token>`, listed in `/api/doc`. Money in integer cents, dates `YYYY-MM-DD`. Clients must ignore unknown keys: v1 only ever gains keys. `user` defaults to the token owner; another user needs `drehzettel_manage`. `activity` is optional: with it, an engagement limited to other activities does not count.
 
 | Request | Answer |
 |---|---|
 | `GET /api/drehzettel/ping` | `{installed, pluginVersion, apiVersions: ["v1"], permissions: {view, manage}, features: ["errorCodes", "engagements", "defaults", "extraPay", "daySummary", "shootingDayNumber", "azv", "travelDays", "categoryShares", "activityIds"]}` |
 | `GET /api/drehzettel/v1/engagements?date=&user=` | engagements active on `date` (default today): `[{engagementId, projectId, projectName, customerName, rulesetName, crewRole, validFrom, validTo, toggleDefault, azvEligible, travelDays, activityIds, cateringDefault}]`; `travelDays` is the ruleset option `excluded` or `counted`; `activityIds` are the activities counted as film time (day begin/end, shooting days), `[]` = every activity of the project; `cateringDefault` is whether a day without stored data starts with catering on |
 | `GET /api/drehzettel/v1/engagements/{id}/azv?date=` | AZV credit up to and including `date` (default today), see below |
-| `GET /api/drehzettel/v1/engagement-status?project=&date=&user=` | `{active, engagementId, toggleDefault, rulesetName}`; no engagement is `active: false`, not 404 |
-| `GET /api/drehzettel/v1/film-days/{date}?project=&user=` | stored fields, see below |
-| `PUT /api/drehzettel/v1/film-days/{date}?project=&user=` | partial update: only sent keys change; answers like `GET` |
-| `GET /api/drehzettel/v1/days/{date}/summary?project=&user=` | calculated day, see below |
+| `GET /api/drehzettel/v1/engagement-status?project=&activity=&date=&user=` | `{active, engagementId, toggleDefault, rulesetName}`; no engagement is `active: false`, not 404 |
+| `GET /api/drehzettel/v1/film-days/{date}?project=&activity=&user=` | stored fields, see below |
+| `PUT /api/drehzettel/v1/film-days/{date}?project=&activity=&user=` | partial update: only sent keys change; answers like `GET` |
+| `GET /api/drehzettel/v1/days/{date}/summary?project=&activity=&user=` | calculated day, see below |
 
 Film day (`GET`/`PUT`):
 
