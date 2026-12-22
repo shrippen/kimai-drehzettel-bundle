@@ -140,13 +140,14 @@ class WeekCalculator
     }
 
     /**
-     * Minutes missing to the weekly gage's hours when days 1-5 were worked.
+     * Minutes missing to the weekly gage's hours in a week of five working days or more.
+     * The first five count, whatever number a day got by hand.
      *
      * @param list<DayResult> $days
      */
     private function fillMinutes(array $days, PayTerms $terms, Ruleset $rules): int
     {
-        $working = array_filter($days, static fn (DayResult $d): bool => $rules->countsAsDay($d->dayType) && $d->dayNumber <= Units::WEEK_WORKDAYS);
+        $working = \array_slice(array_filter($days, static fn (DayResult $d): bool => $rules->countsAsDay($d->dayType)), 0, Units::WEEK_WORKDAYS);
         if ($terms->kind !== PayKind::WEEKLY || \count($working) < Units::WEEK_WORKDAYS) {
             return 0;
         }

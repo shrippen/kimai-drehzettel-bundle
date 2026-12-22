@@ -73,6 +73,10 @@ check('full gage: four days pay worked time', [0, 96000], $full($hours([8, 8, 8,
 check('full gage: the 12th hour comes on top', [420, 155250], $full($hours([12, 8, 8, 8, 8])));
 // TZ 5.4.3.1: the 6th day is paid on top. 1500 + 8 x 30 + 5 h at 25 %, 3 h at 50 % + Saturday 8 h at 25 %.
 check('full gage: the 6th day comes on top', [600, 188250], $full($hours([8, 8, 8, 8, 8, 8])));
+// Friday entered as 6th day by hand: still five days worked, the surcharge comes on top.
+$sixth = $hours([8, 8, 8, 8]);
+$sixth[] = new DayInput(new DateTimeImmutable('2025-06-20 08:00'), new DateTimeImmutable('2025-06-20 16:00'), breakMinutes: 0, productionDay: 6);
+check('full gage: a day number set by hand keeps it', [600, 158250], $full($sixth));
 // Travel is no working time (TZ 12.1): four working days.
 check('full gage: a travel day is no working day', [0, 120000], $full($hours([8, 8, 8, 8, 8], DayType::TRAVEL)));
 check('full gage: not for a daily gage', [0, 150000], $full($hours([8, 8, 8, 8, 8]), new PayTerms(PayKind::DAILY, 30000)));
