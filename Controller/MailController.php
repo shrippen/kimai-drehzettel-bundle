@@ -139,13 +139,19 @@ class MailController extends AbstractController
 
         $now = new \DateTimeImmutable('now', $engagement->getUser()->getDateTimezone());
         $next = $settings->getSchedule()->nextSlot($now);
+        $period = $next !== null ? $settings->getSchedule()->period($next) : null;
+        // Automatic sending stops with the contract (ScheduledMails), so no mail is announced.
+        if ($period !== null && $engagement->endsBefore($period->from)) {
+            $next = null;
+            $period = null;
+        }
 
         return $this->render('@Drehzettel/drehzettel/mail_settings.html.twig', [
             'page_setup' => $this->pages->create(WeekController::ACTIONS . '_mail', $this->pages->trans('drehzettel.mail.settings')),
             'form' => $form->createView(),
             'engagement' => $engagement,
             'next_slot' => $next,
-            'next_period' => $next !== null ? $this->composer->values($engagement, $settings->getSchedule()->period($next))['period'] : null,
+            'next_period' => $period !== null ? $this->composer->values($engagement, $period)['period'] : null,
             'log' => $this->history->latest($engagement),
             'back' => $this->generateUrl('drehzettel_week', ['id' => $id]),
         ]);

@@ -19,7 +19,6 @@ use Psr\Log\LoggerInterface;
 class ScheduledMails
 {
     private const RETRY_FOR = '+1 day';
-    private const DATE_KEY = 'Y-m-d';
 
     public function __construct(
         private readonly MailRecipientRepository $recipients,
@@ -57,8 +56,7 @@ class ScheduledMails
 
         // Period after the contract: nothing to send and nothing to log. The last one still goes out.
         $period = $schedule->period($slot);
-        $end = $engagement->getValidTo();
-        if ($end !== null && $period->from->format(self::DATE_KEY) > $end->format(self::DATE_KEY)) {
+        if ($engagement->endsBefore($period->from)) {
             return false;
         }
 

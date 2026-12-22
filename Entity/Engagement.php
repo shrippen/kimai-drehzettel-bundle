@@ -179,6 +179,12 @@ class Engagement
         return $this->validTo;
     }
 
+    // Whether the last day lies before this date; an open-ended engagement never ends.
+    public function endsBefore(\DateTimeImmutable $date): bool
+    {
+        return $this->validTo !== null && $this->validTo->format('Y-m-d') < $date->format('Y-m-d');
+    }
+
     public function setValidTo(?\DateTimeImmutable $date): void
     {
         $this->validTo = $date;
