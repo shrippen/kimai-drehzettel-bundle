@@ -15,4 +15,6 @@ check('note assign clear', [null], DayNote::assign(['Regen'], '  '));
 check('note assign unchanged', null, DayNote::assign(['Regen', 'Umbau'], "Regen\nUmbau"));
 check('note assign no entry', null, DayNote::assign([], 'Regen'));
 check('note assign browser line breaks unchanged', null, DayNote::assign(["Set 3\nRegen"], "Set 3\r\nRegen"));
+$half = str_repeat('x', 6000);
+check('note assign longer than the limit, unchanged', null, DayNote::assign([$half, $half], "$half\n$half"));
 check('note clean long', DayNote::MAX_LENGTH, mb_strlen((string) DayNote::clean(str_repeat('ä', DayNote::MAX_LENGTH + 5))));

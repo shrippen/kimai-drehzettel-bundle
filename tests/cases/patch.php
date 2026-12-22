@@ -71,6 +71,7 @@ check('patch production day', 'productionDay must be an integer from 1 to 7.', p
 check('patch note long', 'note must be a string of at most 10000 characters.', patchError(['note' => str_repeat('x', DayNote::MAX_LENGTH + 1)]));
 check('patch note type', 'note must be a string of at most 10000 characters.', patchError(['note' => ['x']]));
 check('patch note longest ok', null, patchError(['note' => str_repeat('ä', DayNote::MAX_LENGTH)]));
+check('patch note counts a browser line break once', null, patchError(['note' => str_repeat("a\r\n", 4000)]));
 
 // Extra pay: integer cents 0..10,000,000, null resets to 0.
 $day = travelDay();

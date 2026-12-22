@@ -37,13 +37,13 @@ final class DayNote
      */
     public static function assign(array $descriptions, ?string $note): ?array
     {
-        $note = self::clean($note);
-        if ($descriptions === [] || $note === self::join($descriptions)) {
+        // Compared before cutting: an untouched note over the limit stays whole.
+        if ($descriptions === [] || self::lines($note) === (string) self::join($descriptions)) {
             return null;
         }
 
         $assigned = array_fill(0, \count($descriptions), null);
-        $assigned[0] = $note;
+        $assigned[0] = self::clean($note);
 
         return $assigned;
     }
@@ -54,6 +54,12 @@ final class DayNote
         $text = self::lines($note);
 
         return $text === '' ? null : mb_substr($text, 0, self::MAX_LENGTH);
+    }
+
+    // Length as it is stored, in characters.
+    public static function length(string $note): int
+    {
+        return mb_strlen(self::lines($note));
     }
 
     // Trimmed, line breaks as \n: a browser sends a textarea's as \r\n.

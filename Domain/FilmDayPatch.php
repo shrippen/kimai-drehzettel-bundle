@@ -151,18 +151,17 @@ final class FilmDayPatch
         return $type;
     }
 
-    // Blank means no note. Length is counted after trimming, in characters.
+    // Blank means no note. Too long is refused, not cut.
     private static function note(mixed $value): ?string
     {
         if ($value === null) {
             return null;
         }
 
-        $text = is_string($value) ? trim($value) : null;
-        if ($text === null || mb_strlen($text) > DayNote::MAX_LENGTH) {
+        if (!is_string($value) || DayNote::length($value) > DayNote::MAX_LENGTH) {
             throw new \InvalidArgumentException(sprintf('note must be a string of at most %d characters.', DayNote::MAX_LENGTH));
         }
 
-        return $text === '' ? null : $text;
+        return DayNote::clean($value);
     }
 }
