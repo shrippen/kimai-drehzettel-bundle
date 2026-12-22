@@ -21,4 +21,13 @@ return [
         same(200, $answer['status'], 'API takes back the note it gave');
         same([400, 'invalid_value'], (static fn (array $a): array => [$a['status'], $a['json']['code'] ?? null])($mia->put($film, ['note' => $longest . 'x'])), 'one character more');
     },
+
+    'a longer description stays whole until the note is edited' => static function (World $world): void {
+        $id = $world->entry('mia', '2026-03-02 08:00', '2026-03-02 18:00');
+        $long = str_repeat('ä', DayNote::MAX_LENGTH + 100);
+        $world->change('kimai2_timesheet', $id, ['description' => $long]);
+
+        $world->browser('mia')->saveWeek($world->engagement('mia'), 2026, 10, ['2026-03-02' => ['note' => $long, 'break' => '30']]);
+        same($long, $world->row('kimai2_timesheet', $id)['description'], 'another field saved');
+    },
 ];

@@ -14,7 +14,7 @@ namespace KimaiPlugin\DrehzettelBundle\Domain;
 final class DayNote
 {
     // For every way in: week page and API.
-    public const MAX_LENGTH = 10000;
+    public const MAX_LENGTH = 500;
 
     private const SEPARATOR = "\n";
 

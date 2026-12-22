@@ -35,7 +35,8 @@ final class FilmDayDraftReader
             category: $has('category') ? DayCategory::tryFrom((string) $data['category']) : $stored?->getCategory(),
             type: $has('type') ? (DayType::tryFrom((string) $data['type']) ?? DayType::WORKDAY) : ($stored?->getDayType() ?? DayType::WORKDAY),
             productionDay: $has('production_day') ? self::intOrNull($data['production_day'], 1, self::MAX_PRODUCTION_DAY) : $stored?->getProductionDay(),
-            note: $has('note') ? DayNote::clean((string) $data['note']) : $storedNote,
+            // Not cut here: DayNote::assign() must see that a note over the limit is unchanged.
+            note: $has('note') ? DayNote::join([(string) $data['note']]) : $storedNote,
             extraPayCents: $has('extra_pay') ? self::cents($data['extra_pay']) : ($stored?->getExtraPayCents() ?? 0),
             shootingDayNumber: $has('shooting_day') ? self::intOrNull($data['shooting_day'], 1, FilmDayPatch::MAX_SHOOTING_DAY) : $stored?->getShootingDayNumber(),
         );

@@ -52,6 +52,18 @@ module.exports = {
         same(true, await page.locator(FIELDS).isVisible(), 'opened, the browser can show its message');
     },
 
+    'week edit mode asks to shorten a note over the limit, it does not cut it': async ({same, week, signIn}) => {
+        const page = await signIn('mia');
+        await page.goto(week);
+        await open(page);
+        const note = field(page, 'note');
+        await note.evaluate((area) => { area.defaultValue = 'x'.repeat(area.maxLength + 100); });
+        await note.press('End');
+        await note.press('Backspace');
+        await page.click(`${FIELDS} button[type=submit]`);
+        same([true, true, 599], await note.evaluate((area) => [area.isConnected, area.validity.tooLong, area.value.length]), 'not sent');
+    },
+
     'week fits a phone and a laptop': async ({same, week, signIn}) => {
         const page = await signIn('mia');
         for (const width of [390, 1280]) {

@@ -43,6 +43,7 @@ check('draft reads values', [60, Catering::YES, DayCategory::SUNDAY, DayType::TR
 $blank = FilmDayDraftReader::read([]);
 check('draft defaults', [null, Catering::NO, null, DayType::WORKDAY, null, null], [$blank->breakMinutes, $blank->catering, $blank->category, $blank->type, $blank->productionDay, $blank->note]);
 $bad = FilmDayDraftReader::read(['break' => '99999', 'category' => 'bogus', 'type' => 'nope', 'production_day' => '42', 'note' => str_repeat('x', 900)]);
+// The note stays whole until it is stored, see DayNote::assign().
 check('draft clamps and ignores junk', [720, null, DayType::WORKDAY, 7, 900], [$bad->breakMinutes, $bad->category, $bad->type, $bad->productionDay, mb_strlen($bad->note)]);
 $neg = FilmDayDraftReader::read(['break' => '-5', 'production_day' => 'abc']);
 check('draft negative and non numeric', [0, null], [$neg->breakMinutes, $neg->productionDay]);
