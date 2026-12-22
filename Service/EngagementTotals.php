@@ -5,6 +5,7 @@ namespace KimaiPlugin\DrehzettelBundle\Service;
 use KimaiPlugin\DrehzettelBundle\Domain\Period;
 use KimaiPlugin\DrehzettelBundle\Domain\PeriodSums;
 use KimaiPlugin\DrehzettelBundle\Entity\Engagement;
+use Psr\Log\LoggerInterface;
 
 /**
  * What an engagement has brought in so far: the sum of its week pages up to
@@ -15,7 +16,30 @@ class EngagementTotals
     public function __construct(
         private readonly FilmWeekService $weeks,
         private readonly EngagementService $engagements,
+        private readonly LoggerInterface $logger,
     ) {
+    }
+
+    /**
+     * Sums by engagement id. One that cannot be calculated (e.g. rules with a
+     * weekly gage for 0 hours) is logged and null, the others still show.
+     *
+     * @param list<Engagement> $engagements
+     * @return array<int, ?PeriodSums>
+     */
+    public function all(array $engagements): array
+    {
+        $sums = [];
+        foreach ($engagements as $engagement) {
+            try {
+                $sums[$engagement->getId()] = $this->current($engagement);
+            } catch (\Throwable $e) {
+                $this->logger->error('Drehzettel: totals of engagement {id} failed: {error}', ['id' => $engagement->getId(), 'error' => $e->getMessage()]);
+                $sums[$engagement->getId()] = null;
+            }
+        }
+
+        return $sums;
     }
 
     public function current(Engagement $engagement): PeriodSums

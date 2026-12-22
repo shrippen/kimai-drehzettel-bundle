@@ -18,7 +18,15 @@ $engagements = new class extends EngagementService {
     {
     }
 };
-$totals = static function (?string $validTo, string $validFrom, string ...$days) use ($engagements): array {
+$logger = new class implements Psr\Log\LoggerInterface {
+    public array $lines = [];
+
+    public function error(string $message, array $context = []): void
+    {
+        $this->lines[] = $context['error'];
+    }
+};
+$totals = static function (?string $validTo, string $validFrom, string ...$days) use ($engagements, $logger): array {
     $engagement = new Engagement();
     $engagement->setUser(new App\Entity\User());
     $engagement->setGageCents(158100);
@@ -37,7 +45,7 @@ $totals = static function (?string $validTo, string $validFrom, string ...$days)
             return array_values(array_filter($this->all, static fn (DayInput $i): bool => $i->begin >= $from && $i->begin < $to));
         }
     };
-    $sums = (new EngagementTotals(new FilmWeekService($inputs, weekCalc(), dayCalc(), $engagements), $engagements))->current($engagement);
+    $sums = (new EngagementTotals(new FilmWeekService($inputs, weekCalc(), dayCalc(), $engagements), $engagements, $logger))->current($engagement);
 
     return [$sums->days, $sums->work, $sums->cents > 0];
 };
@@ -47,3 +55,38 @@ check('totals: up to this Sunday', [4, 4 * 11 * 60, true], $totals(null, '-1 mon
 check('totals: contract over in the middle of a week', [1, 11 * 60, true], $totals('monday last week', '-1 month', ...$week));
 check('totals: contract ends later', 4, $totals('+1 month', '-1 month', ...$week)[0]);
 check('totals: not started', [0, 0, false], $totals(null, '+1 month', ...$week));
+
+// Rules with a weekly gage for 0 hours cannot be calculated: null and logged, the other one still counts.
+$one = static function (int $id, array $rules): Engagement {
+    $engagement = new class($id) extends Engagement {
+        public function __construct(private readonly int $number)
+        {
+        }
+
+        public function getId(): ?int
+        {
+            return $this->number;
+        }
+    };
+    $engagement->setUser(new App\Entity\User());
+    $engagement->setGageCents(158100);
+    $engagement->setRules($rules);
+    $engagement->setValidFrom(new DateTimeImmutable('-1 month'));
+
+    return $engagement;
+};
+$monday = new class extends DayInputBuilder {
+    public function __construct()
+    {
+    }
+
+    public function build(Engagement $engagement, DateTimeImmutable $from, DateTimeImmutable $to, array $drafts = []): array
+    {
+        $day = shift(date('Y-m-d', strtotime('monday last week')), '08:00', '19:45', 45);
+
+        return $day->begin >= $from && $day->begin < $to ? [$day] : [];
+    }
+};
+$rules = RulesetCodec::toArray(Rulesets::tvFfs2024());
+$all = (new EngagementTotals(new FilmWeekService($monday, weekCalc(), dayCalc(), $engagements), $engagements, $logger))->all([$one(1, ['weeklyGageHours' => 0] + $rules), $one(2, $rules)]);
+check('totals: one that cannot be calculated', [null, 11 * 60, ['Division by zero']], [$all[1], $all[2]?->work, $logger->lines]);

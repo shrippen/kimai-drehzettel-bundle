@@ -73,4 +73,22 @@ return [
         $world->change('kimai2_ext_drehzettel_engagement', $engagement, ['valid_from' => date('Y-m-d', strtotime('+1 month')), 'valid_to' => null]);
         same([0, 0, 0], overviewTotals($mia), 'not started');
     },
+    'one engagement that cannot be calculated leaves the overview open' => static function (World $world): void {
+        foreach (['mia', 'ben'] as $person) {
+            $world->entry($person, '2026-03-02 08:00', '2026-03-02 20:45');
+        }
+        $broken = $world->engagement('mia');
+        $rules = json_decode($world->row('kimai2_ext_drehzettel_engagement', $broken, 'rules')['rules'], true);
+        $world->change('kimai2_ext_drehzettel_engagement', $broken, ['rules' => json_encode(['weeklyGageHours' => 0] + $rules)]);
+
+        $page = $world->browser('kim')->get('/de/drehzettel/');
+        same(200, $page['status'], 'status');
+        same('–', textAt($page['body'], "//tr[.//a[contains(@href, '/drehzettel/$broken/week')]]/td[contains(@class, 'col_work')]"), 'hours of the broken one');
+        $healthy = $world->engagement('ben');
+        same(true, minutesOf(textAt($page['body'], "//tr[.//a[contains(@href, '/drehzettel/$healthy/week')]]/td[contains(@class, 'col_work')]")) > 0, 'hours of the other');
+
+        // The rules form no longer takes 0: the hourly rate is gage / hours.
+        $form = $world->browser('kim')->get("/de/drehzettel/engagement/$broken/rules")['body'];
+        same(1, preg_match('/<input(?=[^>]*weeklyGageHours)[^>]*min="1"/', $form), 'least gage hours');
+    },
 ];

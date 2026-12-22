@@ -68,17 +68,19 @@ class OverviewController extends AbstractController
     }
 
     /**
-     * Raw values for Kimai's filters: seconds and currency units.
+     * Raw values for Kimai's filters: seconds and currency units, null where
+     * the engagement cannot be calculated.
      *
      * @param list<Engagement> $engagements
-     * @return array<int, array{work: int, surcharges: int, pay: ?float}>
+     * @return array<int, ?array{work: int, surcharges: int, pay: ?float}>
      */
     private function totalsByEngagement(array $engagements): array
     {
+        $all = $this->totals->all($engagements);
         $totals = [];
         foreach ($engagements as $engagement) {
-            $sums = $this->totals->current($engagement);
-            $totals[$engagement->getId()] = [
+            $sums = $all[$engagement->getId()];
+            $totals[$engagement->getId()] = $sums === null ? null : [
                 'work' => $sums->work * Units::SECONDS_PER_MINUTE,
                 'surcharges' => $sums->surcharges() * Units::SECONDS_PER_MINUTE,
                 'pay' => $engagement->getGageCents() > 0 ? Units::amount($sums->cents) : null,

@@ -25,6 +25,7 @@ The month next to the week, hours and pay so far for every engagement, a week pa
 - Customers without a currency: gage and pay show EUR instead of no currency or "XXX".
 #### Note
 - The day's note has 500 characters everywhere; the week page took 10,000 before. Longer descriptions already in Kimai stay whole until you edit the note.
+- Entries whose film day switch was turned off before 0.4.0 still count: it was not stored. Turn it off once more.
 - No new tables: after updating, `bin/console kimai:reload -n` is enough.
 
 All changes: https://github.com/shrippen/kimai-drehzettel-bundle/compare/v0.3.0...v0.4.0
@@ -49,6 +50,7 @@ Der Monat neben der Woche, Stunden und Gage bis heute je Engagement, eine Wochen
 - Kunden ohne Währung: Gage und Beträge zeigen EUR statt keiner Währung oder „XXX“.
 #### Hinweis
 - Die Tagesnotiz hat überall 500 Zeichen; die Wochenseite nahm vorher 10.000. Längere Beschreibungen, die schon in Kimai stehen, bleiben ganz, bis du die Notiz bearbeitest.
+- Einträge, deren Schalter „Drehtag“ vor 0.4.0 ausgeschaltet wurde, zählen weiter, denn das wurde nicht gespeichert. Bitte noch einmal ausschalten.
 - Keine neuen Tabellen: Nach dem Update genügt `bin/console kimai:reload -n`.
 
 Alle Änderungen: https://github.com/shrippen/kimai-drehzettel-bundle/compare/v0.3.0...v0.4.0

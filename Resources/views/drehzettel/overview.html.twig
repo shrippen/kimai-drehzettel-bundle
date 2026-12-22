@@ -43,21 +43,23 @@
         {{ tables.datatable_header('drehzettel_engagements', columns, null, {boxClass: 'card', columnConfig: false, sticky: false}) }}
             {% for e in engagements %}
                 {% set total = totals[e.id] %}
-                {% set pay = total.pay is null ? null : total.pay|money(e.currency) %}
+                {% set work = total ? total.work|duration : '–' %}
+                {% set surcharges = total ? total.surcharges|duration : '–' %}
+                {% set pay = total.pay is not defined or total.pay is null ? null : total.pay|money(e.currency) %}
                 {% set ended = e.validTo and e.validTo < today %}
                 <tr{% if ended %} class="text-secondary"{% endif %}>
                     <td class="{{ datatable_column_class('drehzettel_engagements', 'project') }}">
                         <a href="{{ path('drehzettel_week', {id: e.id}) }}">{{ e.project.name }}</a>
                         <div class="d-sm-none small text-secondary">{{ e.role }}</div>
-                        <div class="d-xl-none small text-secondary kpu-num"><span class="d-md-none">{{ total.work|duration }}{% if pay is not null %} · {{ pay }}{% endif %} · </span>{{ 'drehzettel.rules.surcharge_rounding'|trans }} {{ total.surcharges|duration }}</div>
+                        <div class="d-xl-none small text-secondary kpu-num"><span class="d-md-none">{{ work }}{% if pay is not null %} · {{ pay }}{% endif %} · </span>{{ 'drehzettel.rules.surcharge_rounding'|trans }} {{ surcharges }}</div>
                     </td>
                     <td class="{{ datatable_column_class('drehzettel_engagements', 'role') }}">{{ e.role }}</td>
                     <td class="{{ datatable_column_class('drehzettel_engagements', 'user') }}">{{ e.user.displayName }}</td>
                     <td class="{{ datatable_column_class('drehzettel_engagements', 'ruleset') }}">{{ e.rulesetName }}</td>
                     <td class="{{ datatable_column_class('drehzettel_engagements', 'valid_from') }} kpu-num">{{ e.validFrom|date_short }}</td>
                     <td class="{{ datatable_column_class('drehzettel_engagements', 'valid_to') }} kpu-num">{{ e.validTo ? e.validTo|date_short : '–' }}</td>
-                    <td class="{{ datatable_column_class('drehzettel_engagements', 'work') }} kpu-num" title="{{ 'drehzettel.totals.title'|trans }}">{{ total.work|duration }}</td>
-                    <td class="{{ datatable_column_class('drehzettel_engagements', 'surcharges') }} kpu-num" title="{{ 'drehzettel.totals.title'|trans }}">{{ total.surcharges|duration }}</td>
+                    <td class="{{ datatable_column_class('drehzettel_engagements', 'work') }} kpu-num" title="{{ 'drehzettel.totals.title'|trans }}">{{ work }}</td>
+                    <td class="{{ datatable_column_class('drehzettel_engagements', 'surcharges') }} kpu-num" title="{{ 'drehzettel.totals.title'|trans }}">{{ surcharges }}</td>
                     <td class="{{ datatable_column_class('drehzettel_engagements', 'pay') }} kpu-num" title="{{ 'drehzettel.totals.title'|trans }}">{{ pay ?? '–' }}</td>
                     {% set balance = azv[e.id] ?? null %}
                     <td class="{{ datatable_column_class('drehzettel_engagements', 'azv') }} kpu-num" title="{{ 'drehzettel.azv.title'|trans }}">{% if balance %}{{ (balance.minutes * 60)|duration }}<div class="small text-secondary">{{ 'drehzettel.azv.days'|trans({'%count%': balance.days}) }}</div>{% else %}–{% endif %}</td>
