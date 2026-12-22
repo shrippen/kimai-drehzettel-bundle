@@ -175,7 +175,9 @@ class TimesheetViewBuilder
         $owns = PeriodSums::ownsWeekly($week, $period);
         $weekly = $owns && $options->has(PdfOption::WEEKLY_OVERTIME) ? $this->weeklyLine($week, $rules, $locale) : null;
         $sums = PeriodSums::ofWeek($week, $period, $rules);
-        $short = $showPay && $sums->short > 0 ? $this->labels->t('drehzettel.week.short_paid', $locale, ['%time%' => Format::hm($sums->short)]) : null;
+        // Explains pay and weekly overtime that do not match the hours worked.
+        $explains = $showPay || $options->has(PdfOption::WEEKLY_OVERTIME);
+        $short = $explains && $sums->short > 0 ? $this->labels->t('drehzettel.week.short_counted', $locale, ['%time%' => Format::hm($sums->short)]) : null;
         $filled = $owns && $showPay ? $this->filledLine($week, $locale) : null;
 
         return [

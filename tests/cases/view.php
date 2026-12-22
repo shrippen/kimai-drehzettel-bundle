@@ -109,7 +109,11 @@ check('view: not without pay', null, $builder->build($meta, $period, [$fiveWeek]
 // A short day: the line explains why 4 h pay 240.
 $shortWeek = weekCalc()->calc([shift('2026-03-02', '08:00', '12:00', 0)], $rules, new KimaiPlugin\DrehzettelBundle\Domain\PayTerms(KimaiPlugin\DrehzettelBundle\Enum\PayKind::WEEKLY, 150000));
 $short = $builder->build($payMeta, $period, [$shortWeek], $rules, new PdfOptions([PdfOption::PAY]))['weeks'][0];
-check('view: a short day', ['drehzettel.week.short_paid(%time%=04:00)', '240,00 €'], [$short['weekly'], $short['sums']['pay']]);
+check('view: a short day', ['drehzettel.week.short_counted(%time%=04:00)', '240,00 €'], [$short['weekly'], $short['sums']['pay']]);
+// Without pay the line explains the weekly overtime, a daily gage pays its own minimum.
+$line = 'drehzettel.week.short_counted(%time%=04:00)';
+$weeklyOf = static fn (TimesheetMeta $m, PdfOption ...$o): ?string => $builder->build($m, $period, [$shortWeek], $rules, new PdfOptions($o))['weeks'][0]['weekly'];
+check('view: a short day without pay', [true, null], [str_ends_with($weeklyOf($meta, PdfOption::WEEKLY_OVERTIME) ?? '', $line), $weeklyOf($meta)]);
 
 // Time account: a line below the table, its value only where pay is shown.
 $account = new KimaiPlugin\DrehzettelBundle\Domain\AccountBalance(at('2026-03-08', '00:00'), 825, 41250);

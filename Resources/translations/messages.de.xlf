@@ -967,9 +967,9 @@ Viele Grüße
         <source>drehzettel.rules.short_days.worked</source>
         <target>Gearbeitete Zeit bezahlen</target>
       </trans-unit>
-      <trans-unit id="dz.week.short_paid" resname="drehzettel.week.short_paid">
-        <source>drehzettel.week.short_paid</source>
-        <target>Kurze Tage mit den Mindest-Tagesstunden bezahlt (TV FFS TZ 5.2.4): %time% h mehr</target>
+      <trans-unit id="dz.week.short_counted" resname="drehzettel.week.short_counted">
+        <source>drehzettel.week.short_counted</source>
+        <target>Kurze Tage zählen mit den Mindest-Tagesstunden (TV FFS TZ 5.2.4): %time% h mehr</target>
       </trans-unit>
     </body>
   </file>

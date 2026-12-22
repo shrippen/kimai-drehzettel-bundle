@@ -107,13 +107,16 @@ return [
         $mia = $world->browser('mia');
         $page = $mia->get("/de/drehzettel/$id/week/2026/10")['body'];
         same(24000, centsOf(textAt($page, '//tfoot//td[last()]')), 'pay of 4 h');
-        same(1, preg_match('/Mindest-Tagesstunden bezahlt \(TV FFS TZ 5.2.4\): 4:00 h mehr/u', $page), 'line below the table');
+        same(1, preg_match('/zählen mit den Mindest-Tagesstunden \(TV FFS TZ 5.2.4\): 4:00 h mehr/u', $page), 'line below the table');
 
         $form = $world->browser('kim')->get("/de/drehzettel/engagement/$id/rules")['body'];
         same('Mindest-Tagesstunden bezahlen (Tarif, TZ 5.2.4)', textAt($form, '//select[contains(@name, "shortDays")]/option[@selected]'), 'rules form');
 
         $world->change('kimai2_ext_drehzettel_engagement', $id, ['rules' => json_encode(['shortDays' => 'worked'] + $rules)]);
         same(12000, centsOf(textAt($mia->get("/de/drehzettel/$id/week/2026/10")['body'], '//tfoot//td[last()]')), 'as worked');
+
+        $world->change('kimai2_ext_drehzettel_engagement', $id, ['rules' => json_encode($rules), 'gage_cents' => 0]);
+        same(1, preg_match('/Mindest-Tagesstunden.*: 4:00 h mehr/u', $mia->get("/de/drehzettel/$id/week/2026/10")['body']), 'line without a gage');
     },
     'time account stands on the week page, in the overview and the PDF' => static function (World $world): void {
         // Six days of 10 h: 13:45 h. A week of 5 x 11 h before it: 6:15 h.

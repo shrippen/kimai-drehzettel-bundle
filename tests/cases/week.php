@@ -89,6 +89,8 @@ check('full gage: travel beside five working days', [600, 171000], $full($hours(
 check('short day: the 6th day', [0, 185250], $full($hours([10, 10, 10, 10, 10, 4])));
 check('short day: two days', [0, 54000], $full($hours([10, 4])));
 check('short day: inside a full week', [120, 150000], $full($hours([10, 10, 10, 10, 4])));
+// The 12th hour rule is about working hours: 12 h of travel + 32 h + 6 h filled up.
+check('full gage: a long travel day', [360, 150000], $full($hours([12, 8, 8, 8, 8], DayType::TRAVEL)));
 check('short day: travel time stays', [0, 42000], $full($hours([4, 10], DayType::TRAVEL)));
 check('short day: an entry without time', [0, 30000], $full($hours([10, 0])));
 // Shown as before: 4 h worked, 4 h missing.

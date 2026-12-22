@@ -11,6 +11,7 @@ use KimaiPlugin\DrehzettelBundle\Domain\Share;
 use KimaiPlugin\DrehzettelBundle\Domain\Units;
 use KimaiPlugin\DrehzettelBundle\Domain\WeekPool;
 use KimaiPlugin\DrehzettelBundle\Domain\WeekResult;
+use KimaiPlugin\DrehzettelBundle\Enum\DayType;
 use KimaiPlugin\DrehzettelBundle\Enum\PayKind;
 
 /**
@@ -122,7 +123,7 @@ class WeekCalculator
     /**
      * Minutes missing to the weekly gage's hours in a week of five working days or more.
      * The first five count, whatever number a day got by hand. Travel days, then AZV days stand in
-     * for missing ones.
+     * for missing ones. The limit is about working hours (TZ 5.3.1 "12. Tagesarbeitsstunde"): travel counts whole.
      *
      * @param list<DayResult> $days
      */
@@ -137,7 +138,7 @@ class WeekCalculator
         }
 
         $limit = $rules->weeklyGageHours > self::REGULAR_WEEK_HOURS ? self::OFFSET_LIMIT_MINUTES : self::REGULAR_DAY_MINUTES;
-        $offset = array_sum(array_map(static fn (DayResult $d): int => min($d->paidMinutes, $limit), $five));
+        $offset = array_sum(array_map(static fn (DayResult $d): int => $d->dayType === DayType::WORKDAY ? min($d->paidMinutes, $limit) : $d->paidMinutes, $five));
 
         $gage = $rules->weeklyGageHours * Units::MINUTES_PER_HOUR;
 
