@@ -3,6 +3,7 @@
 namespace KimaiPlugin\DrehzettelBundle\Service;
 
 use KimaiPlugin\DrehzettelBundle\Domain\DayResult;
+use KimaiPlugin\DrehzettelBundle\Domain\Format;
 use KimaiPlugin\DrehzettelBundle\Domain\Period;
 use KimaiPlugin\DrehzettelBundle\Domain\PeriodSums;
 use KimaiPlugin\DrehzettelBundle\Domain\Ruleset;
@@ -40,8 +41,8 @@ class MonthPageBuilder
             'engagement' => $engagement,
             'year' => (int) $period->from->format('Y'),
             'month' => (int) $period->from->format('n'),
-            'first' => $period->from,
-            'last' => $period->to,
+            'first' => Format::calendarDate($period->from),
+            'last' => Format::calendarDate($period->to),
             'previous' => $this->monthOf($period->from->modify('-1 month')),
             'next' => $this->monthOf($period->from->modify('+1 month')),
             'is_current' => $period->contains(new \DateTimeImmutable('today', $zone)),
@@ -72,8 +73,8 @@ class MonthPageBuilder
             }
             $rows[] = [
                 'week' => $this->weekOf($days[0]->begin),
-                'date' => $days[0]->begin,
-                'last' => $days[array_key_last($days)]->begin,
+                'date' => Format::calendarDate($days[0]->begin),
+                'last' => Format::calendarDate($days[array_key_last($days)]->begin),
                 'split' => \count($days) < \count($week->days),
             ] + $this->values(PeriodSums::ofWeek($week, $period, $rules));
         }

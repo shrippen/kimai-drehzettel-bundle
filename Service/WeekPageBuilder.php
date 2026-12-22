@@ -4,6 +4,7 @@ namespace KimaiPlugin\DrehzettelBundle\Service;
 
 use KimaiPlugin\DrehzettelBundle\Domain\DayResult;
 use KimaiPlugin\DrehzettelBundle\Domain\FilmDayDraft;
+use KimaiPlugin\DrehzettelBundle\Domain\Format;
 use KimaiPlugin\DrehzettelBundle\Domain\Period;
 use KimaiPlugin\DrehzettelBundle\Domain\PeriodSums;
 use KimaiPlugin\DrehzettelBundle\Domain\Share;
@@ -57,8 +58,8 @@ class WeekPageBuilder
             'engagement' => $engagement,
             'year' => $isoYear,
             'week' => $isoWeek,
-            'monday' => $monday,
-            'sunday' => $period->to,
+            'monday' => Format::calendarDate($monday),
+            'sunday' => Format::calendarDate($period->to),
             'month' => (int) $monday->format('n'),
             'month_year' => (int) $monday->format('Y'),
             'previous' => $this->weekOf($monday->modify('-7 days')),
@@ -96,7 +97,7 @@ class WeekPageBuilder
             $date = $period->from->modify("+$i days");
             $key = $date->format(self::DATE_KEY);
             $day = $byDate[$key] ?? null;
-            $rows[] = $day === null ? ['empty' => true, 'key' => $key, 'date' => $date] : $this->row($day, $key, $date, $tierCount, $hasPay);
+            $rows[] = $day === null ? ['empty' => true, 'key' => $key, 'date' => Format::calendarDate($date)] : $this->row($day, $key, $date, $tierCount, $hasPay);
         }
 
         return $rows;
@@ -113,7 +114,7 @@ class WeekPageBuilder
         return [
             'empty' => false,
             'key' => $key,
-            'date' => $date,
+            'date' => Format::calendarDate($date),
             'begin' => $day->begin,
             'end' => $day->end,
             'work' => self::seconds($day->workMinutes),

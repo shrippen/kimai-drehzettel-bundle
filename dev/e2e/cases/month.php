@@ -20,4 +20,17 @@ return [
         same(404, $mia->get("$base/month/2026/13")['status'], 'month 13');
         same(true, str_contains($mia->get("$base/week/2026/10")['body'], "$base/month/2026/3"), 'week page links the month');
     },
+
+    'dates stay the same for a viewer in another time zone' => static function (World $world): void {
+        $world->entry('mia', '2026-03-02 00:15', '2026-03-02 10:00');
+        $world->run('DELETE FROM kimai2_user_preferences WHERE user_id = ? AND name = "timezone"', [$world->userId('lea')]);
+        $world->run('INSERT INTO kimai2_user_preferences (user_id, name, value) VALUES (?, "timezone", "Europe/London")', [$world->userId('lea')]);
+        $lea = $world->browser('lea');
+        $base = '/de/drehzettel/' . $world->engagement('mia');
+
+        $month = $lea->get("$base/month/2026/3")['body'];
+        same(true, str_contains($month, '01.03.2026 – 31.03.2026'), 'month');
+        same(true, str_contains($month, '02.03.2026'), 'week in the month');
+        same(true, str_contains($lea->get("$base/week/2026/10")['body'], '02.03.2026 – 08.03.2026'), 'week');
+    },
 ];

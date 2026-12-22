@@ -12,6 +12,13 @@ final class Format
         return sprintf('%02d:%02d', intdiv($minutes, Units::MINUTES_PER_HOUR), $minutes % Units::MINUTES_PER_HOUR);
     }
 
+    // The same calendar date for Twig's filters, which convert to the viewer's time zone:
+    // 1.3. 00:00 in Berlin would be 28.2. for a viewer in London.
+    public static function calendarDate(\DateTimeInterface $date): \DateTimeImmutable
+    {
+        return new \DateTimeImmutable($date->format('Y-m-d'));
+    }
+
     // 525 -> "08:45 h"
     public static function hours(int $minutes): string
     {
