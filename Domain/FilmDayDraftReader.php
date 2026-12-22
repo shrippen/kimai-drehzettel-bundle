@@ -19,7 +19,6 @@ final class FilmDayDraftReader
 {
     private const MAX_BREAK_MINUTES = 720;
     private const MAX_PRODUCTION_DAY = 7;
-    private const CENTS = 100;
 
     /**
      * @param array<string, mixed> $data fields of one day: break, catering, category, type, production_day, note, extra_pay (currency units), shooting_day
@@ -64,6 +63,6 @@ final class FilmDayDraftReader
             return 0;
         }
 
-        return max(0, min(FilmDayPatch::MAX_EXTRA_PAY_CENTS, (int) round((float) $text * self::CENTS)));
+        return max(0, min(FilmDayPatch::MAX_EXTRA_PAY_CENTS, Units::cents((float) $text)));
     }
 }

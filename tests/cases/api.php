@@ -1,6 +1,7 @@
 <?php
 
 require_once dirname(__DIR__) . '/support.php';
+require_once dirname(__DIR__) . '/kimai.php';
 
 use KimaiPlugin\DrehzettelBundle\Domain\ApiError;
 use KimaiPlugin\DrehzettelBundle\Domain\ApiInfo;
@@ -47,11 +48,7 @@ check('api ping permissions', ['view' => true, 'manage' => false], $ping['permis
 check('api ping v1', true, in_array('v1', $ping['apiVersions'], true));
 check('api ping error codes', true, in_array('errorCodes', $ping['features'], true));
 
-// Engagement list entry. Kimai's Project/Customer are stubbed: tests run without Kimai.
-if (!class_exists('App\Entity\Project')) {
-    eval('namespace App\Entity; class Customer { public function getName(): string { return "ACME"; } public function getCurrency(): string { return "EUR"; } }
-        class Project { public function getId(): int { return 7; } public function getName(): string { return "Musterfilm"; } public function getCustomer(): Customer { return new Customer(); } }');
-}
+// Engagement list entry.
 $engagement = new KimaiPlugin\DrehzettelBundle\Entity\Engagement();
 $engagement->setProject(new App\Entity\Project());
 $engagement->setRole('Oberbeleuchterin');

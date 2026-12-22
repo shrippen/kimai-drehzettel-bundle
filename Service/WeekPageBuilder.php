@@ -26,8 +26,6 @@ class WeekPageBuilder
 {
     private const DATE_KEY = 'Y-m-d';
     private const DAYS_PER_WEEK = 7;
-    private const CENTS = 100;
-    private const DEFAULT_CURRENCY = 'EUR';
 
     public function __construct(
         private readonly FilmWeekService $weeks,
@@ -65,9 +63,9 @@ class WeekPageBuilder
             'previous' => $this->weekOf($monday->modify('-7 days')),
             'next' => $this->weekOf($monday->modify('+7 days')),
             'is_current' => $period->contains($today),
-            'currency' => $engagement->getProject()?->getCustomer()?->getCurrency() ?? self::DEFAULT_CURRENCY,
-            'tiers' => array_map(static fn (Tier $t): float => self::percent($t->basisPoints), $rules->dailyTiers),
-            'night_percent' => self::percent($rules->nightBasisPoints),
+            'currency' => $engagement->getCurrency(),
+            'tiers' => array_map(static fn (Tier $t): float => Units::percent($t->basisPoints), $rules->dailyTiers),
+            'night_percent' => Units::percent($rules->nightBasisPoints),
             'rows' => $this->rows($result, $period, count($rules->dailyTiers), $hasPay),
             'film' => $this->filmValues($engagement, $period, $drafts),
             'sums' => $this->sums($result, count($rules->dailyTiers), $hasPay),
@@ -121,7 +119,7 @@ class WeekPageBuilder
             'tiers' => array_pad(array_map(static fn (Share $s): int => self::seconds($s->minutes), $day->dailyShares), $tierCount, 0),
             'night' => self::seconds($day->nightMinutes),
             'under' => self::seconds($day->underMinutes),
-            'pay' => $hasPay && $day->amountCents !== null ? $day->amountCents / self::CENTS : null,
+            'pay' => $hasPay && $day->amountCents !== null ? Units::amount($day->amountCents) : null,
             'day_number' => $day->dayNumber,
             'day_number_shown' => $day->showsDayNumber(),
         ];
@@ -154,7 +152,7 @@ class WeekPageBuilder
             'night' => self::seconds($night),
             'under' => self::seconds($under),
             'catering' => $catering,
-            'pay' => $hasPay ? ($cents + ($result->weeklyCents ?? 0)) / self::CENTS : null,
+            'pay' => $hasPay ? Units::amount($cents + ($result->weeklyCents ?? 0)) : null,
         ];
     }
 
@@ -168,7 +166,7 @@ class WeekPageBuilder
         foreach ($tiers as $i => $tier) {
             $parts[] = [
                 'seconds' => self::seconds($result->weeklyShares[$i]->minutes ?? 0),
-                'percent' => self::percent($tier->basisPoints),
+                'percent' => Units::percent($tier->basisPoints),
             ];
         }
 
@@ -202,7 +200,7 @@ class WeekPageBuilder
                 'type' => $day->getDayType()->value,
                 'production_day' => $day->getProductionDay(),
                 'note' => $notes[$day->getDate()->format(self::DATE_KEY)] ?? '',
-                'extra_pay' => $day->getExtraPayCents() / self::CENTS,
+                'extra_pay' => Units::amount($day->getExtraPayCents()),
                 'shooting_day' => $day->getShootingDayNumber(),
             ];
         }
@@ -215,7 +213,7 @@ class WeekPageBuilder
                 'type' => $draft->type->value,
                 'production_day' => $draft->productionDay,
                 'note' => (string) $draft->note,
-                'extra_pay' => $draft->extraPayCents / self::CENTS,
+                'extra_pay' => Units::amount($draft->extraPayCents),
                 'shooting_day' => $draft->shootingDayNumber,
             ];
         }
@@ -254,11 +252,5 @@ class WeekPageBuilder
     private static function seconds(int $minutes): int
     {
         return $minutes * Units::SECONDS_PER_MINUTE;
-    }
-
-    // 2500 basis points -> 25.0
-    private static function percent(int $basisPoints): float
-    {
-        return $basisPoints / (Units::BASIS_POINTS / 100);
     }
 }

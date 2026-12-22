@@ -7,6 +7,7 @@ use App\Entity\Project;
 use App\Entity\User;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use KimaiPlugin\DrehzettelBundle\Domain\Format;
 use KimaiPlugin\DrehzettelBundle\Domain\PdfOptions;
 use KimaiPlugin\DrehzettelBundle\Enum\Catering;
 use KimaiPlugin\DrehzettelBundle\Enum\PayKind;
@@ -102,6 +103,17 @@ class Engagement
     public function getProject(): ?Project
     {
         return $this->project;
+    }
+
+    // The customer's currency, EUR as long as it has none.
+    public function getCurrency(): string
+    {
+        return self::currencyOf($this->project);
+    }
+
+    public static function currencyOf(?Project $project): string
+    {
+        return $project?->getCustomer()?->getCurrency() ?: Format::CURRENCY;
     }
 
     public function setProject(Project $project): void

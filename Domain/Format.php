@@ -22,7 +22,7 @@ final class Format
     public static function money(int $cents, string $locale, string $currency = self::CURRENCY): string
     {
         $formatter = new \NumberFormatter($locale, \NumberFormatter::CURRENCY);
-        $text = (string) $formatter->formatCurrency($cents / 100, $currency);
+        $text = (string) $formatter->formatCurrency(Units::amount($cents), $currency);
 
         // Intl separates with non-breaking spaces; the PDF font and the tests expect plain ones.
         return str_replace(["\u{00A0}", "\u{202F}"], ' ', $text);

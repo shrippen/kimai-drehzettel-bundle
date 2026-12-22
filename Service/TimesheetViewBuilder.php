@@ -381,7 +381,7 @@ class TimesheetViewBuilder
     // 2500 -> "25%", 1250 -> "12,5%" (de) / "12.5%" (en)
     private function percent(int $basisPoints, string $locale): string
     {
-        $value = $basisPoints / (Units::BASIS_POINTS / 100);
+        $value = Units::percent($basisPoints);
         $text = rtrim(rtrim(number_format($value, 2, '.', ''), '0'), '.');
 
         return ($locale === 'de' ? str_replace('.', ',', $text) : $text) . '%';

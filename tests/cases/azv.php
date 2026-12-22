@@ -1,6 +1,7 @@
 <?php
 
 require_once dirname(__DIR__) . '/support.php';
+require_once dirname(__DIR__) . '/kimai.php';
 
 use KimaiPlugin\DrehzettelBundle\Domain\Azv;
 use KimaiPlugin\DrehzettelBundle\Domain\AzvBalance;
@@ -22,13 +23,6 @@ use KimaiPlugin\DrehzettelBundle\Service\TimesheetViewBuilder;
  * AZV credit, TV FFS TZ 6.1-6.7: 2.5 h after 5 shooting days, 0.5 h per further one,
  * per block of 20 shooting days (10 h = one AZV day).
  */
-
-// Kimai's User is stubbed: tests run without Kimai.
-if (!class_exists('App\Entity\User')) {
-    eval('namespace App\Entity; class User {
-        public function getTimezone(): string { return "Europe/Berlin"; }
-        public function getDateTimezone(): \DateTimeZone { return new \DateTimeZone("Europe/Berlin"); } }');
-}
 
 function azvEngagement(string $validFrom, string $ruleset = 'TV FFS 2024', ?bool $flag = null, ?string $validTo = null): Engagement
 {

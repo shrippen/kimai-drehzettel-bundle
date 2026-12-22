@@ -88,7 +88,5 @@ A change that needs more places than its row lists is a finding for the next aud
   the API; only the note has one limit (`DayNote::MAX_LENGTH`). Finding 3.
 - The week's sums are calculated twice, in `WeekPageBuilder` and `TimesheetViewBuilder`.
   Finding 4.
-- Currency, percent and cent conversions are repeated instead of living in `Domain/`.
-  Finding 1.
 - `ThemeSubscriber` carries about 150 lines of JavaScript as a PHP string instead of a
   template. Finding 5.

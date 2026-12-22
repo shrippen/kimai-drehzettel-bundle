@@ -1,6 +1,7 @@
 <?php
 
 require_once dirname(__DIR__) . '/support.php';
+require_once dirname(__DIR__) . '/kimai.php';
 
 use KimaiPlugin\DrehzettelBundle\Domain\MailSchedule;
 use KimaiPlugin\DrehzettelBundle\Domain\MailTemplate;
@@ -20,18 +21,6 @@ use KimaiPlugin\DrehzettelBundle\Service\ScheduledMails;
 use KimaiPlugin\DrehzettelBundle\Service\TimesheetMailer;
 
 // Which automatic mails go out and what the log says. Storage, PDF and mail server are stubbed.
-
-if (!class_exists('App\Entity\User')) {
-    eval('namespace App\Entity; class User {
-        public function getTimezone(): string { return "Europe/Berlin"; }
-        public function getDateTimezone(): \DateTimeZone { return new \DateTimeZone("Europe/Berlin"); } }');
-}
-if (!class_exists('Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository')) {
-    eval('namespace Doctrine\Bundle\DoctrineBundle\Repository; class ServiceEntityRepository {}');
-}
-if (!interface_exists('Psr\Log\LoggerInterface')) {
-    eval('namespace Psr\Log; interface LoggerInterface {}');
-}
 
 /** What the run did: mails sent, log rows "<recipient> <status>", send times given back for a retry. */
 final class MailRun

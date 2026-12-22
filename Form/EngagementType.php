@@ -20,7 +20,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  *
  * Option "rulesets" (name => key) switches to create mode: user, project and
  * ruleset are only chosen once, afterwards the rules page edits the snapshot.
- * Option "currency" is the customer currency of the project (edit), or null.
+ * Option "currency" is the customer currency of the project (edit); null in create mode, the project is not chosen yet.
  */
 final class EngagementType extends AbstractType
 {

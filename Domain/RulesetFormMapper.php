@@ -167,12 +167,12 @@ final class RulesetFormMapper
 
     private static function percent(int $basisPoints): float
     {
-        return round($basisPoints / (Units::BASIS_POINTS / 100), 2);
+        return round(Units::percent($basisPoints), 2);
     }
 
     private static function basisPoints(mixed $percent): int
     {
-        return (int) round((float) $percent * (Units::BASIS_POINTS / 100));
+        return Units::basisPoints((float) $percent);
     }
 
     private static function optionalBasisPoints(mixed $percent): ?int

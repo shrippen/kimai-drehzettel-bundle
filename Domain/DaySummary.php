@@ -24,7 +24,6 @@ use KimaiPlugin\DrehzettelBundle\Enum\ComplianceIssue;
 final class DaySummary
 {
     private const DATE_FORMAT = 'Y-m-d';
-    private const DEFAULT_CURRENCY = 'EUR';
 
     /**
      * @param list<ComplianceWarning> $warnings of the whole week
@@ -53,7 +52,7 @@ final class DaySummary
             'nightMinutes' => $day?->nightMinutes ?? 0,
             'underMinutes' => $day?->underMinutes ?? 0,
             'category' => $day?->category->value,
-            'categoryPercent' => $day?->categorySurcharge === null ? null : self::percent($day->categorySurcharge->basisPoints),
+            'categoryPercent' => $day?->categorySurcharge === null ? null : Units::percent($day->categorySurcharge->basisPoints),
             'categoryShares' => array_map(self::share(...), $day?->categoryShares ?? []),
             'waivedCategory' => $day?->waivedCategory?->value,
             'dayNumber' => $day?->dayNumber,
@@ -62,7 +61,7 @@ final class DaySummary
             'warnings' => $day === null ? [] : self::warnings($warnings, $dateKey),
             'payCents' => $hasPay ? $day?->amountCents : null,
             'extraPayCents' => $day?->extraPayCents ?? 0,
-            'currency' => $engagement->getProject()?->getCustomer()?->getCurrency() ?? self::DEFAULT_CURRENCY,
+            'currency' => $engagement->getCurrency(),
             'azvMinutesToDate' => $azv !== null && $azv->eligible ? $azv->minutes() : null,
         ];
     }
@@ -89,12 +88,6 @@ final class DaySummary
      */
     private static function share(Share $share): array
     {
-        return ['percent' => self::percent($share->basisPoints), 'minutes' => $share->minutes];
-    }
-
-    // 2500 basis points -> 25.0
-    private static function percent(int $basisPoints): float
-    {
-        return $basisPoints / (Units::BASIS_POINTS / 100);
+        return ['percent' => Units::percent($share->basisPoints), 'minutes' => $share->minutes];
     }
 }

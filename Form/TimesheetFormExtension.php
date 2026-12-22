@@ -7,6 +7,8 @@ use App\Form\TimesheetAdminEditForm;
 use App\Form\TimesheetEditForm;
 use App\Form\Type\YesNoType;
 use KimaiPlugin\DrehzettelBundle\Domain\FilmDayPatch;
+use KimaiPlugin\DrehzettelBundle\Domain\Units;
+use KimaiPlugin\DrehzettelBundle\Entity\Engagement;
 use KimaiPlugin\DrehzettelBundle\Enum\Catering;
 use KimaiPlugin\DrehzettelBundle\Enum\DayCategory;
 use KimaiPlugin\DrehzettelBundle\Repository\FilmDayRepository;
@@ -59,8 +61,6 @@ final class TimesheetFormExtension extends AbstractTypeExtension
     public const FIELD_PRODUCTION_DAY = 'drehzettelProductionDay';
 
     private const MAX_BREAK_MINUTES = 720;
-    private const CENTS = 100;
-    private const DEFAULT_CURRENCY = 'EUR';
 
     public function __construct(
         private readonly EngagementService $engagements,
@@ -190,8 +190,8 @@ final class TimesheetFormExtension extends AbstractTypeExtension
             'mapped' => false,
             'required' => false,
             'label' => 'drehzettel.extra_pay.title',
-            'divisor' => self::CENTS,
-            'currency' => $timesheet->getProject()?->getCustomer()?->getCurrency() ?? self::DEFAULT_CURRENCY,
+            'divisor' => Units::CENTS,
+            'currency' => Engagement::currencyOf($timesheet->getProject()),
             'data' => $existing?->getExtraPayCents() ?: null,
             'constraints' => [new Range(notInRangeMessage: 'drehzettel.extra_pay.range', min: 0, max: FilmDayPatch::MAX_EXTRA_PAY_CENTS)],
             'row_attr' => ['class' => $rowClass('dz-form-row-last')],
