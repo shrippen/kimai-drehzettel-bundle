@@ -86,5 +86,3 @@ A change that needs more places than its row lists is a finding for the next aud
   permission check, and `MailController` sends the mail itself. `AUDIT.md` finding 6.
 - The film day fields are read and limited separately by the week page, Kimai's form and
   the API; only the note has one limit (`DayNote::MAX_LENGTH`). Finding 3.
-- The week's sums are calculated twice, in `WeekPageBuilder` and `TimesheetViewBuilder`.
-  Finding 4.

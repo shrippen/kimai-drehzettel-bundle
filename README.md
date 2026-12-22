@@ -12,7 +12,7 @@ Landing page: <https://shrippen.github.io/kimai-drehzettel-bundle/>
 - Engagements: pay, dates and a ruleset snapshot per user and project, so two people on one film can have different terms
 - Rounding of work time and surcharges: minute, quarter hour, half hour, hour; up, down or nearest
 - Time comes from normal Kimai timesheet entries, one per shooting day. Break, catering, day type and extra pay are stored per film day; the note is the Kimai entry's own description
-- Week page inside Kimai with a live preview of hours, surcharges and pay, see [Use](#use)
+- Week and month page inside Kimai, the week with a live preview of hours, surcharges and pay, see [Use](#use)
 - Timesheet PDF for a week or a month, with your signature
 - Week PDF by mail: subject and text from a template with placeholders, editable before sending; optionally sent automatically every week or month, see [Mail](#mail)
 - REST API for external clients (e.g. the Plasmai widget), see [API](#api)
@@ -37,8 +37,9 @@ Everything is in Kimai's menu under **Drehzettel**. Every user sees their own en
 1. **New engagement:** user, project, crew role, ruleset, weekly or daily gage, first day and, if known, the last. The ruleset is copied: "Edit rules" changes it for this engagement only.
 2. **Track the day:** a normal Kimai entry on the project. The form then shows the film fields (break, catering, category, extra pay). A travel day is set on the week page.
 3. **Week page:** the pencil opens a day, the check mark saves the week. Figures follow while you type; leaving with unsaved input asks first.
-4. **Signature:** upload once, it is printed on every PDF of your own engagements.
-5. **Week PDF**, **Month PDF** or **Mail week PDF** from the week page's actions.
+4. **Month page:** hours, surcharges and pay per calendar week and for the month, to compare with the production's monthly statement. A week across the turn of the month is split; its weekly overtime counts in the month of its last working day, as in the month PDF.
+5. **Signature:** upload once, it is printed on every PDF of your own engagements.
+6. **Week PDF**, **Month PDF** or **Mail week PDF** from the week page's actions.
 
 On the command line, `bin/console drehzettel:week USER PROJECT-ID YEAR WEEK` prints a calculated week.
 

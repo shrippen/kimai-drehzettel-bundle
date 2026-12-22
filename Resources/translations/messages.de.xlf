@@ -859,6 +859,26 @@ anbei mein Stundenzettel für {period} ({from} – {to}), Projekt {project}.
 Viele Grüße
 {name}</target>
       </trans-unit>
+      <trans-unit id="dz.month.week" resname="drehzettel.month.week">
+        <source>drehzettel.month.week</source>
+        <target>Woche</target>
+      </trans-unit>
+      <trans-unit id="dz.month.days" resname="drehzettel.month.days">
+        <source>drehzettel.month.days</source>
+        <target>Tage</target>
+      </trans-unit>
+      <trans-unit id="dz.month.weekly" resname="drehzettel.month.weekly">
+        <source>drehzettel.month.weekly</source>
+        <target>Wochenmehrarbeit</target>
+      </trans-unit>
+      <trans-unit id="dz.month.empty" resname="drehzettel.month.empty">
+        <source>drehzettel.month.empty</source>
+        <target>Keine Drehtage in diesem Monat.</target>
+      </trans-unit>
+      <trans-unit id="dz.month.split" resname="drehzettel.month.split">
+        <source>drehzettel.month.split</source>
+        <target>Eine Woche über den Monatswechsel steht in beiden Monaten, jeweils mit den Tagen, die dazugehören. Ihre Wochenmehrarbeit und die Gage dafür zählen im Monat des letzten Arbeitstags.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

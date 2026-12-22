@@ -63,7 +63,7 @@ Umsetzung von [kimai-plugin-ui GUIDELINES.md](https://github.com/shrippen/Kante/
 - [x] Wochentage/Monate über `IntlDateFormatter`, Geld mit Kundenwährung (Layout bleibt)
 
 ## Offen / bewusste Abweichungen
-- [ ] Eigene Monatsansicht: nicht gebaut, Monat nur als Monats-PDF (Segment zeigt deshalb nur Woche)
+- [x] Eigene Monatsansicht (`month.html.twig`), Segment Woche/Monat
 - [ ] Gage beim Anlegen ohne Währungssymbol: Projekt und damit Kundenwährung stehen erst nach der Auswahl fest
 - [ ] Unterschrift-Vorschau mit `bg-white`: schwarze Tinte bliebe im Dunkelmodus unsichtbar
 - [ ] PDF-Dauern bleiben „08:45 h“ (Druckformat für Produktionsbüros)

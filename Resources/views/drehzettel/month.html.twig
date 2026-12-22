@@ -1,0 +1,119 @@
+{#
+    Month of an engagement: key figures and one row per calendar week, each leading to its week page.
+    Read-only; days are edited on the week page.
+#}
+{% extends 'base.html.twig' %}
+{% import '@Drehzettel/_kit/macros.html.twig' as kit %}
+{% set e = v.engagement %}
+
+{% macro value(seconds) -%}
+    {%- if seconds > 0 %}{{ seconds|duration }}{% else %}<span class="text-secondary">–</span>{% endif -%}
+{%- endmacro %}
+
+{% macro percent(value) -%}
+    {{- '+' ~ value|amount ~ ' %' -}}
+{%- endmacro %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include '@Drehzettel/_kit/assets.html.twig' with {kpu_part: 'css'} %}
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {% include '@Drehzettel/_kit/assets.html.twig' with {kpu_part: 'js'} %}
+{% endblock %}
+
+{% block page_intro %}
+    {{ kit.context_line([e.project.name, e.role, e.user.displayName, v.first|date_short ~ ' – ' ~ v.last|date_short]) }}
+    {{ parent() }}
+{% endblock %}
+
+{% block table_actions %}
+    {{ kit.period_nav(
+        ['week', 'month'],
+        'month',
+        v.first|month_name(true),
+        path('drehzettel_month', {id: e.id, year: v.previous.year, month: v.previous.month}),
+        path('drehzettel_month', {id: e.id, year: v.next.year, month: v.next.month}),
+        v.is_current ? null : path('drehzettel_month', {id: e.id}),
+        {
+            week: v.is_current ? path('drehzettel_week', {id: e.id}) : path('drehzettel_week', {id: e.id, year: v.week.year, week: v.week.week}),
+            month: path('drehzettel_month', {id: e.id, year: v.year, month: v.month}),
+        }
+    ) }}
+{% endblock %}
+
+{% block main %}
+    {% if v.rows is empty %}
+        {{ kit.empty_state('drehzettel.month.empty'|trans) }}
+    {% else %}
+        {% set surcharges = [] %}
+        {% for seconds in v.sums.tiers %}
+            {% set surcharges = surcharges|merge([{label: _self.percent(v.tiers[loop.index0]), value: seconds|duration, tier: min(loop.index, 3)}]) %}
+        {% endfor %}
+        {% set tiles = [
+            {label: 'drehzettel.pdf.work'|trans, value: v.sums.work|duration, highlight: not v.has_pay, details: [{label: 'drehzettel.month.days'|trans, value: v.sums.days}]},
+            {label: 'drehzettel.rules.surcharge_rounding'|trans, value: v.sums.surcharges|duration, details: surcharges},
+            {label: 'drehzettel.pdf.night'|trans, value: v.sums.night|duration, hint: _self.percent(v.night_percent)},
+        ] %}
+        {% if v.has_pay %}
+            {% set tiles = tiles|merge([{label: 'drehzettel.pdf.pay'|trans, value: v.sums.pay|money(v.currency), highlight: true}]) %}
+        {% endif %}
+        {{ kit.kpi_bar(tiles) }}
+
+        <div class="card mb-3">
+            <div class="kpu-table-wrap">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>{{ 'drehzettel.month.week'|trans }}</th>
+                            <th class="text-end">{{ 'drehzettel.month.days'|trans }}</th>
+                            <th class="text-end">{{ 'drehzettel.pdf.work'|trans }}</th>
+                            {% for percent in v.tiers %}
+                                <th class="text-end">{{ _self.percent(percent) }}</th>
+                            {% endfor %}
+                            <th class="text-end">{{ 'drehzettel.pdf.night'|trans }}</th>
+                            <th class="text-end">{{ 'drehzettel.pdf.under'|trans }}</th>
+                            {% if v.has_weekly %}<th class="text-end">{{ 'drehzettel.month.weekly'|trans }}</th>{% endif %}
+                            {% if v.has_pay %}<th class="text-end">{{ 'drehzettel.pdf.pay'|trans }}</th>{% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in v.rows %}
+                            <tr>
+                                <td class="text-nowrap">
+                                    <a class="fw-medium" href="{{ path('drehzettel_week', {id: e.id, year: row.week.year, week: row.week.week}) }}">{{ 'stats.workingTimeWeekShort'|trans({'%week%': row.week.week}) }}</a>
+                                    <div class="small text-secondary kpu-num">{{ row.date|date_short }}{% if row.last != row.date %} – {{ row.last|date_short }}{% endif %}{% if row.split %} *{% endif %}</div>
+                                </td>
+                                {{ _self.figures(row, v) }}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="fw-bold">
+                            <td>{{ 'drehzettel.pdf.total'|trans }}</td>
+                            {{ _self.figures(v.sums, v) }}
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            {% if v.split %}
+                <div class="card-footer text-secondary small">* {{ 'drehzettel.month.split'|trans }}</div>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}
+
+{# Cells after the first column, for a week and for the total. #}
+{% macro figures(sums, v) %}
+    <td class="text-end kpu-num">{{ sums.days }}</td>
+    <td class="text-end text-nowrap fw-bold kpu-num">{{ sums.work|duration }}</td>
+    {% for seconds in sums.tiers %}
+        <td class="text-end text-nowrap kpu-num">{{ _self.value(seconds) }}</td>
+    {% endfor %}
+    <td class="text-end text-nowrap kpu-num">{{ _self.value(sums.night) }}</td>
+    <td class="text-end text-nowrap kpu-num">{{ _self.value(sums.under) }}</td>
+    {% if v.has_weekly %}<td class="text-end text-nowrap kpu-num">{{ _self.value(sums.weekly) }}</td>{% endif %}
+    {% if v.has_pay %}<td class="text-end text-nowrap kpu-num">{{ sums.pay|money(v.currency) }}</td>{% endif %}
+{% endmacro %}

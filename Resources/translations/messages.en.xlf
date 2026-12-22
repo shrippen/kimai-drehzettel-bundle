@@ -859,6 +859,26 @@ please find attached my timesheet for {period} ({from} – {to}), project {proje
 Best regards
 {name}</target>
       </trans-unit>
+      <trans-unit id="dz.month.week" resname="drehzettel.month.week">
+        <source>drehzettel.month.week</source>
+        <target>Week</target>
+      </trans-unit>
+      <trans-unit id="dz.month.days" resname="drehzettel.month.days">
+        <source>drehzettel.month.days</source>
+        <target>Days</target>
+      </trans-unit>
+      <trans-unit id="dz.month.weekly" resname="drehzettel.month.weekly">
+        <source>drehzettel.month.weekly</source>
+        <target>Weekly overtime</target>
+      </trans-unit>
+      <trans-unit id="dz.month.empty" resname="drehzettel.month.empty">
+        <source>drehzettel.month.empty</source>
+        <target>No film days in this month.</target>
+      </trans-unit>
+      <trans-unit id="dz.month.split" resname="drehzettel.month.split">
+        <source>drehzettel.month.split</source>
+        <target>A week across the turn of the month is listed in both months with the days that belong to each. Its weekly overtime and the pay for it count in the month of its last working day.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

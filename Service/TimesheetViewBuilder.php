@@ -7,6 +7,7 @@ use KimaiPlugin\DrehzettelBundle\Domain\DayResult;
 use KimaiPlugin\DrehzettelBundle\Domain\Format;
 use KimaiPlugin\DrehzettelBundle\Domain\PdfOptions;
 use KimaiPlugin\DrehzettelBundle\Domain\Period;
+use KimaiPlugin\DrehzettelBundle\Domain\PeriodSums;
 use KimaiPlugin\DrehzettelBundle\Domain\Ruleset;
 use KimaiPlugin\DrehzettelBundle\Domain\Share;
 use KimaiPlugin\DrehzettelBundle\Domain\TimesheetMeta;
@@ -83,8 +84,8 @@ class TimesheetViewBuilder
             'from' => $from,
             'to' => $to,
             'columns' => $this->columns($rules, $options, $showPay),
-            'weeks' => array_column($blocks, 'view'),
-            'total' => count($blocks) > 1 ? $this->total($blocks, $rules, $options, $locale, $showPay) : null,
+            'weeks' => $blocks,
+            'total' => count($blocks) > 1 ? $this->formatSums(PeriodSums::ofWeeks($weeks, $period, $rules), $locale, $showPay) : null,
             'notes' => $options->has(PdfOption::NOTES) ? $this->notes($weeks, $period, $locale) : [],
             'rounding' => $options->has(PdfOption::ROUNDING_NOTE) ? $this->roundingNote($rules, $locale) : null,
             'signature_lines' => $options->has(PdfOption::SIGNATURE_LINES),
@@ -126,7 +127,7 @@ class TimesheetViewBuilder
 
     /**
      * @param list<DayResult> $days days of this week inside the period
-     * @return array{view: array<string, mixed>, sums: array<string, mixed>}
+     * @return array<string, mixed>
      */
     private function weekBlock(WeekResult $week, array $days, Period $period, Ruleset $rules, PdfOptions $options, string $locale, bool $showPay): array
     {
@@ -141,13 +142,12 @@ class TimesheetViewBuilder
             $rows[] = $day === null ? ['empty' => true, 'key' => $date->format(self::DATE_KEY), 'date' => $this->dateLabel($date, $locale)] : $this->row($day, $rules, $locale, $showPay);
         }
 
-        $ownsWeekly = $period->contains($week->days[array_key_last($week->days)]->begin);
-        $sums = $this->sums($week, $days, $rules, $ownsWeekly);
-        $weekly = $ownsWeekly && $options->has(PdfOption::WEEKLY_OVERTIME) ? $this->weeklyLine($week, $rules, $locale) : null;
+        $showWeekly = $options->has(PdfOption::WEEKLY_OVERTIME) && PeriodSums::ownsWeekly($week, $period);
 
         return [
-            'view' => ['rows' => $rows, 'weekly' => $weekly, 'sums' => $this->formatSums($sums, $locale, $showPay)],
-            'sums' => $sums,
+            'rows' => $rows,
+            'weekly' => $showWeekly ? $this->weeklyLine($week, $rules, $locale) : null,
+            'sums' => $this->formatSums(PeriodSums::ofWeek($week, $period, $rules), $locale, $showPay),
         ];
     }
 
@@ -200,64 +200,18 @@ class TimesheetViewBuilder
     }
 
     /**
-     * @param list<DayResult> $days
      * @return array<string, mixed>
      */
-    private function sums(WeekResult $week, array $days, Ruleset $rules, bool $ownsWeekly): array
-    {
-        $tiers = array_fill(0, count($rules->dailyTiers), 0);
-        $work = $night = $under = $catering = $pay = 0;
-        foreach ($days as $day) {
-            $work += $day->workMinutes;
-            $night += $day->nightMinutes;
-            $under += $day->underMinutes;
-            $catering += $day->catering === Catering::YES ? 1 : 0;
-            $pay += $day->amountCents ?? 0;
-            foreach ($day->dailyShares as $i => $share) {
-                $tiers[$i] += $share->minutes;
-            }
-        }
-
-        return [
-            'work' => $work, 'tiers' => $tiers, 'night' => $night, 'under' => $under,
-            'catering' => $catering, 'pay' => $pay + ($ownsWeekly ? $week->weeklyCents ?? 0 : 0),
-        ];
-    }
-
-    /**
-     * @param array<string, mixed> $sums
-     * @return array<string, mixed>
-     */
-    private function formatSums(array $sums, string $locale, bool $showPay): array
+    private function formatSums(PeriodSums $sums, string $locale, bool $showPay): array
     {
         return [
-            'work' => Format::hours($sums['work']),
-            'tiers' => array_map(static fn (int $m): string => Format::hours($m), $sums['tiers']),
-            'night' => Format::hours($sums['night']),
-            'under' => Format::hours($sums['under']),
-            'catering' => $sums['catering'] . 'x',
-            'pay' => $showPay ? Format::money($sums['pay'], $locale, $this->currency) : '',
+            'work' => Format::hours($sums->work),
+            'tiers' => array_map(static fn (int $m): string => Format::hours($m), $sums->tiers),
+            'night' => Format::hours($sums->night),
+            'under' => Format::hours($sums->under),
+            'catering' => $sums->catering . 'x',
+            'pay' => $showPay ? Format::money($sums->cents, $locale, $this->currency) : '',
         ];
-    }
-
-    /**
-     * @param list<array{view: array<string, mixed>, sums: array<string, mixed>}> $blocks
-     * @return array<string, mixed>
-     */
-    private function total(array $blocks, Ruleset $rules, PdfOptions $options, string $locale, bool $showPay): array
-    {
-        $total = ['work' => 0, 'tiers' => array_fill(0, count($rules->dailyTiers), 0), 'night' => 0, 'under' => 0, 'catering' => 0, 'pay' => 0];
-        foreach ($blocks as $block) {
-            $sums = $block['sums'];
-            foreach (['work', 'night', 'under', 'catering', 'pay'] as $key) {
-                $total[$key] += $sums[$key];
-            }
-            foreach ($sums['tiers'] as $i => $minutes) {
-                $total['tiers'][$i] += $minutes;
-            }
-        }
-
-        return $this->formatSums($total, $locale, $showPay);
     }
 
     private function weeklyLine(WeekResult $week, Ruleset $rules, string $locale): ?string

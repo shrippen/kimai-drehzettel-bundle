@@ -9,6 +9,7 @@ use KimaiPlugin\DrehzettelBundle\Entity\Engagement;
 use KimaiPlugin\DrehzettelBundle\Repository\EngagementRepository;
 use KimaiPlugin\DrehzettelBundle\Service\EngagementAccess;
 use KimaiPlugin\DrehzettelBundle\Service\FilmDayService;
+use KimaiPlugin\DrehzettelBundle\Service\MonthPageBuilder;
 use KimaiPlugin\DrehzettelBundle\Service\PageSetups;
 use KimaiPlugin\DrehzettelBundle\Service\PdfExporter;
 use KimaiPlugin\DrehzettelBundle\Service\WeekPageBuilder;
@@ -25,12 +26,15 @@ class WeekController extends AbstractController
 
     private const CSRF_ID = 'drehzettel_week';
     public const ACTIONS = 'drehzettel_week';
+    private const MONTH_ACTIONS = 'drehzettel_month';
+    private const MONTH_PATTERN = 'LLLL y'; // "März 2026"
     private const WEEK_KEY = 'stats.workingTimeWeekShort';
 
     public function __construct(
         private readonly EngagementRepository $engagements,
         private readonly EngagementAccess $access,
         private readonly WeekPageBuilder $pageBuilder,
+        private readonly MonthPageBuilder $monthBuilder,
         private readonly FilmDayService $filmDays,
         private readonly PdfExporter $pdfExporter,
         private readonly PageSetups $pages,
@@ -48,6 +52,21 @@ class WeekController extends AbstractController
 
         return $this->render('@Drehzettel/drehzettel/week.html.twig', [
             'page_setup' => $this->pages->create(self::ACTIONS, $title, ['engagement' => $engagement, 'view' => $view]),
+            'v' => $view,
+        ]);
+    }
+
+    #[Route(path: '/month/{year}/{month}', name: 'drehzettel_month', defaults: ['year' => null, 'month' => null], requirements: ['year' => '\d{4}', 'month' => '0?[1-9]|1[0-2]'], methods: ['GET'])]
+    public function month(Request $request, int $id, ?int $year, ?int $month): Response
+    {
+        $engagement = $this->findEngagement($id);
+        $today = new \DateTimeImmutable('today', $engagement->getUser()->getDateTimezone());
+
+        $view = $this->monthBuilder->build($engagement, $year ?? (int) $today->format('Y'), $month ?? (int) $today->format('n'));
+        $title = \IntlDateFormatter::formatObject($view['first'], self::MONTH_PATTERN, $request->getLocale());
+
+        return $this->render('@Drehzettel/drehzettel/month.html.twig', [
+            'page_setup' => $this->pages->create(self::MONTH_ACTIONS, $title, ['engagement' => $engagement, 'view' => $view]),
             'v' => $view,
         ]);
     }

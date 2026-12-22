@@ -5,6 +5,7 @@ namespace KimaiPlugin\DrehzettelBundle\Service;
 use KimaiPlugin\DrehzettelBundle\Domain\DayResult;
 use KimaiPlugin\DrehzettelBundle\Domain\FilmDayDraft;
 use KimaiPlugin\DrehzettelBundle\Domain\Period;
+use KimaiPlugin\DrehzettelBundle\Domain\PeriodSums;
 use KimaiPlugin\DrehzettelBundle\Domain\Share;
 use KimaiPlugin\DrehzettelBundle\Domain\Tier;
 use KimaiPlugin\DrehzettelBundle\Domain\Units;
@@ -68,7 +69,7 @@ class WeekPageBuilder
             'night_percent' => Units::percent($rules->nightBasisPoints),
             'rows' => $this->rows($result, $period, count($rules->dailyTiers), $hasPay),
             'film' => $this->filmValues($engagement, $period, $drafts),
-            'sums' => $this->sums($result, count($rules->dailyTiers), $hasPay),
+            'sums' => $this->sums(PeriodSums::ofWeek($result, $period, $rules), $hasPay),
             'weekly' => $rules->weeklyTiers === [] ? null : $this->weekly($result, $rules->weeklyTiers),
             'default_break' => $rules->defaultBreakMinutes,
             'has_pay' => $hasPay,
@@ -126,33 +127,18 @@ class WeekPageBuilder
     }
 
     /**
-     * Week sums. In the week view the week always owns its weekly overtime pay.
-     *
      * @return array<string, mixed>
      */
-    private function sums(WeekResult $result, int $tierCount, bool $hasPay): array
+    private function sums(PeriodSums $sums, bool $hasPay): array
     {
-        $tiers = array_fill(0, $tierCount, 0);
-        $work = $night = $under = $catering = $cents = 0;
-        foreach ($result->days as $day) {
-            $work += $day->workMinutes;
-            $night += $day->nightMinutes;
-            $under += $day->underMinutes;
-            $catering += $day->catering === Catering::YES ? 1 : 0;
-            $cents += $day->amountCents ?? 0;
-            foreach ($day->dailyShares as $i => $share) {
-                $tiers[$i] += $share->minutes;
-            }
-        }
-
         return [
-            'work' => self::seconds($work),
-            'tiers' => array_map(static fn (int $m): int => self::seconds($m), $tiers),
-            'surcharges' => self::seconds(array_sum($tiers)),
-            'night' => self::seconds($night),
-            'under' => self::seconds($under),
-            'catering' => $catering,
-            'pay' => $hasPay ? Units::amount($cents + ($result->weeklyCents ?? 0)) : null,
+            'work' => self::seconds($sums->work),
+            'tiers' => array_map(self::seconds(...), $sums->tiers),
+            'surcharges' => self::seconds($sums->surcharges()),
+            'night' => self::seconds($sums->night),
+            'under' => self::seconds($sums->under),
+            'catering' => $sums->catering,
+            'pay' => $hasPay ? Units::amount($sums->cents) : null,
         ];
     }
 

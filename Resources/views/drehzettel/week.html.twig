@@ -139,13 +139,13 @@
 
 {% block table_actions %}
     {{ kit.period_nav(
-        ['week'],
+        ['week', 'month'],
         'week',
         'stats.workingTimeWeekShort'|trans({'%week%': v.week}) ~ ' · ' ~ v.year,
         path('drehzettel_week', {id: e.id, year: v.previous.year, week: v.previous.week}),
         path('drehzettel_week', {id: e.id, year: v.next.year, week: v.next.week}),
         v.is_current ? null : path('drehzettel_week', {id: e.id}),
-        {}
+        {week: path('drehzettel_week', {id: e.id, year: v.year, week: v.week}), month: path('drehzettel_month', {id: e.id, year: v.month_year, month: v.month})}
     ) }}
 {% endblock %}
 

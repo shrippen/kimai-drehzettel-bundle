@@ -74,6 +74,7 @@ return [
             'save' => ['post', '/week/2026/10/save'],
             'preview' => ['post', '/week/2026/10/preview'],
             'week PDF' => ['get', '/pdf/2026/10'],
+            'month' => ['get', '/month/2026/3'],
             'month PDF' => ['get', '/pdf/month/2026/3'],
             'mail' => ['get', '/week/2026/10/mail'],
             'mail settings' => ['get', '/mail/settings'],
