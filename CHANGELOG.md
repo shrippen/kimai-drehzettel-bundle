@@ -16,7 +16,7 @@ The month next to the week, hours and pay so far for every engagement, a week pa
 #### Improved
 - Week page: more room per day, fields in a row below the day with "Save" and "Cancel", and no sideways scrolling on a phone or laptop.
 - The browser asks before unsaved input on the week page is lost.
-- Signature page: in dark mode the stored signature shows without a white box.
+- Signature page: in dark mode a signature with a transparent background shows without a white box.
 - An unknown activity gets the API error code `unknown_activity` instead of a general 404 page.
 #### Fixed
 - Saving a day's note made Kimai calculate the entry anew and could change an amount or a duration that was imported or set by hand. Times and amounts now stay as they are.
@@ -42,7 +42,7 @@ Der Monat neben der Woche, Stunden und Gage bis heute je Engagement, eine Wochen
 #### Verbessert
 - Wochenseite: mehr Platz je Tag, Eingabefelder in einer Zeile unter dem Tag mit „Speichern“ und „Abbrechen“, kein seitliches Scrollen auf Handy und Laptop.
 - Der Browser fragt nach, bevor ungespeicherte Eingaben der Wochenseite verloren gehen.
-- Unterschrift: im dunklen Design erscheint die gespeicherte Unterschrift ohne weißen Kasten.
+- Unterschrift: im dunklen Design erscheint eine Unterschrift mit durchsichtigem Hintergrund ohne weißen Kasten.
 - Eine unbekannte Tätigkeit bekommt in der API den Fehlercode `unknown_activity` statt einer allgemeinen 404-Seite.
 #### Behoben
 - Beim Speichern einer Tagesnotiz rechnete Kimai den Eintrag neu und konnte einen importierten oder von Hand gesetzten Betrag oder eine Dauer ändern. Zeiten und Beträge bleiben jetzt, wie sie sind.
