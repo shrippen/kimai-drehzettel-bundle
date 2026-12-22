@@ -4,7 +4,7 @@ Kimai plugin for employed film crew: track the shooting day once in Kimai, get t
 
 Landing page: <https://shrippen.github.io/kimai-drehzettel-bundle/>
 
-> **Early development.** Calculation core and storage layer work and are tested. PDF export and the user interface are still to come. Vibe-coded, no payroll or legal advice: check every result against your contract.
+> Vibe-coded, no payroll or legal advice: check every result against your contract.
 
 ## What it does
 
@@ -12,6 +12,8 @@ Landing page: <https://shrippen.github.io/kimai-drehzettel-bundle/>
 - Engagements: pay, dates and a ruleset snapshot per user and project, so two people on one film can have different terms
 - Rounding of work time and surcharges: minute, quarter hour, half hour, hour; up, down or nearest
 - Time comes from normal Kimai timesheet entries, one per shooting day. Break, catering, day type and extra pay are stored per film day; the note is the Kimai entry's own description
+- Week page inside Kimai with a live preview of hours, surcharges and pay, see [Use](#use)
+- Timesheet PDF for a week or a month, with your signature
 - Week PDF by mail: subject and text from a template with placeholders, editable before sending; optionally sent automatically every week or month, see [Mail](#mail)
 - REST API for external clients (e.g. the Plasmai widget), see [API](#api)
 - Warnings for working and rest time limits, see [Working and rest time warnings](#working-and-rest-time-warnings)
@@ -28,7 +30,17 @@ bin/console kimai:bundle:drehzettel:install
 
 The folder name must stay `DrehzettelBundle`. In the official Docker image use `/opt/kimai/bin/console` with `docker exec`.
 
-Until the interface exists, engagements are created in code. `bin/console drehzettel:week USER PROJECT-ID YEAR WEEK` prints a calculated week.
+## Use
+
+Everything is in Kimai's menu under **Drehzettel**. Every user sees their own engagements; creating and editing engagements and rulesets needs the permission `drehzettel_manage` (administrators have it).
+
+1. **New engagement:** user, project, ruleset, weekly or daily gage, first and last day. The ruleset is copied: "Edit rules" changes it for this engagement only.
+2. **Track the day:** a normal Kimai entry on the project. The form then shows the film fields (break, catering, day type, extra pay).
+3. **Week page:** the pencil opens a day, the check mark saves the week. Figures follow while you type; leaving with unsaved input asks first.
+4. **Signature:** upload once, it is printed on every PDF.
+5. **Week PDF**, **Month PDF** or **Mail week PDF** from the week page's actions.
+
+On the command line, `bin/console drehzettel:week USER PROJECT-ID YEAR WEEK` prints a calculated week.
 
 ## Update
 
@@ -116,7 +128,7 @@ Under Kimai's own `/api`, same `Authorization: Bearer <token>`, listed in `/api/
 
 | Request | Answer |
 |---|---|
-| `GET /api/drehzettel/ping` | `{installed, pluginVersion, apiVersions: ["v1"], permissions: {view, manage}, features: ["errorCodes", "engagements", "defaults", "extraPay", "daySummary", "shootingDayNumber", "azv", "travelDays", "categoryShares", "activityIds"]}` |
+| `GET /api/drehzettel/ping` | `{installed, pluginVersion, apiVersions: ["v1"], permissions: {view, manage}, features: ["errorCodes", "engagements", "defaults", "extraPay", "daySummary", "shootingDayNumber", "azv", "travelDays", "categoryShares", "activityIds", "cateringDefault"]}` |
 | `GET /api/drehzettel/v1/engagements?date=&user=` | engagements active on `date` (default today): `[{engagementId, projectId, projectName, customerName, rulesetName, crewRole, validFrom, validTo, toggleDefault, azvEligible, travelDays, activityIds, cateringDefault}]`; `travelDays` is the ruleset option `excluded` or `counted`; `activityIds` are the activities counted as film time (day begin/end, shooting days), `[]` = every activity of the project; `cateringDefault` is whether a day without stored data starts with catering on |
 | `GET /api/drehzettel/v1/engagements/{id}/azv?date=` | AZV credit up to and including `date` (default today), see below |
 | `GET /api/drehzettel/v1/engagement-status?project=&activity=&date=&user=` | `{active, engagementId, toggleDefault, rulesetName}`; no engagement is `active: false`, not 404 |
@@ -161,6 +173,9 @@ Malformed JSON never reaches the plugin: Kimai answers it with its own `{"code":
 ```
 php tests/run.php                                   # unit tests, no Kimai needed
 docker compose -f dev/compose.yaml up -d            # local Kimai 2.67 on http://localhost:8091
+dev/reset.sh                                        # fresh database with invented people
+dev/e2e.sh                                          # tests inside that Kimai
+node dev/e2e/browser.cjs                            # the same in a headless browser (Playwright)
 ```
 
 See [`roadmap.md`](roadmap.md) for the dev workflow, phases and open questions, [`Design.md`](Design.md) for the visual identity. Pages inside Kimai follow the [kimai-plugin-ui guidelines](https://github.com/shrippen/Kante/blob/main/kimai/kit/GUIDELINES.md).
