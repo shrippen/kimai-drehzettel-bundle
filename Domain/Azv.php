@@ -52,12 +52,6 @@ final class Azv
         return $blocks * self::DAY_MINUTES + $partial;
     }
 
-    // TZ 6.3: the paid day off lies "in der Zeit von Montag bis Freitag".
-    public static function canBeTakenOn(\DateTimeImmutable $date): bool
-    {
-        return (int) $date->format('N') <= Units::WEEK_WORKDAYS;
-    }
-
     /**
      * Without an explicit choice: TV FFS 2024 engagements starting from 2025-05-01 (TZ 6.7).
      * Crew behind the camera and no high-frequency series (TZ 6.1, 6.5) are assumed.

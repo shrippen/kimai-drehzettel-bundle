@@ -250,22 +250,57 @@ Q1 erneut im Wortlaut gelesen.
   TZ 5.4.3.2 entsprechend.“
 - **[Fakt]** Anlage A.1.2: „alle ab der 41. Stunde pro Woche in das Arbeitszeitkonto eingespeisten Arbeitsstunden zuzüglich
   eines Zuschlages in Höhe von 25% bewertet“.
-- Eindeutig: bis 10 h am Tag, Montag bis Freitag, 41. bis 50. Stunde +25 %. `Rulesets::tvFfs2024Reduced()`, noch nicht wählbar.
-- **[offen, gefragt]** Tage über 10 h und Stunden über 50; Satz am 6./7. Tag; Tage über 8 h in einer Woche unter 41 h.
-- **[offen]** „angefangene Stunde“ steht nur in TZ 5.4.3.2/5.4.3.3, nicht in 5.4.4.2. Das Regelwerk rundet wie der volle
-  Vertrag auf.
+- Eindeutig: Montag bis Freitag, je Tag 8 bis 10 h: 41. bis 50. Stunde +25 %. Rechenbeispiele, Gage 1040 (80 % von
+  1300), Stunde 26:
 
-**Zeitkonto** (Wortlaut A.1.1 und A.1.3 oben)
+  | Woche | Rechnung | Ergebnis |
+  |---|---|---|
+  | 5 × 8 h | Wochengage | 1040,00 |
+  | 5 × 9 h | 45 × 26 + 5 × 6,50 | 1202,50 |
+  | 5 × 10 h | 50 × 26 + 10 × 6,50 | 1365,00 |
 
-- Eindeutig: Stunden über 50 je Woche, dazu die Zuschläge der täglichen und wöchentlichen Mehrarbeit als Zeit, auch in
-  Wochen unter 50 h (TZ 5.4.3.2 S. 2). `Domain/TimeAccount`; bei offenen Fällen liefert es `null`, keinen Betrag.
-- **[offen, gefragt]** Stunden des 6./7. Tags und der 12. Tagesstunde (TZ 5.3.1 S. 3) in Wochen unter 50 h; Darstellung neben
-  der Gage.
+- **[offen, gefragt]** Tage über 10 h und Stunden über 50; Satz am 6./7. Tag und an einem Samstag, der erst der 5. Tag ist
+  (Di–Sa: 5.4.4.2 nennt nur Montag bis Freitag); Tage über 8 h in einer Woche unter 41 h.
+- **[offen]** „angefangene Stunde“ steht nur in TZ 5.4.3.2/5.4.3.3, nicht in 5.4.4.2: 5 × 8:15 h sind aufgerundet 1085,50,
+  minutengenau 1080,63.
+
+**Zeitkonto**
+
+- Eindeutig: Stunden über 50 je Woche (A.1.1 (1)), dazu die Zuschläge der täglichen und wöchentlichen Mehrarbeit als Zeit,
+  auch unter 50 h (TZ 5.4.3.2 S. 2). Tägliche Mehrarbeit zählt nicht noch einmal je Woche (TZ 5.4.3.2 S. 3):
+
+  | Woche | Rechnung | Guthaben |
+  |---|---|---|
+  | 5 × 10 h | – | 0:00 |
+  | 5 × 11 h | 5:00 + 5 × 0:15 | 6:15 |
+  | 4 × 11 h | 4 × 0:15 | 1:00 |
+  | 6 × 10 h | 10:00 + 5 × 0:15 + 5 × 0:30 | 13:45 |
+  | 5 × 12 h | 10:00 + 5 × 0:45 | 13:45 |
+
+- Wert (A.1.3 (1)): 1/50 der Wochengage je Stunde; 13:45 h bei 1500 sind 412,50, wenn der Rest unter 8 h minutengenau
+  zählt (der Text sagt „stundenweise“). 13:45 h sind 2 Beschäftigungstage (8:00 und ein Rest ab 4 h).
+- **[offen, gefragt]**
+  - Stunden des 6./7. Tags und der 12. Tagesstunde (TZ 5.3.1 S. 3) in Wochen unter 50 h.
+  - 6. Tag nach langen Tagen: TZ 5.4.3.4 zählt neu (5 h zu 25 %, dann 50 %), A.1.1 (2) zählt ab der 56. Wochenstunde 50 %.
+    6 × 11 h: 21:15 oder 22:30.
+  - Mindestens 8 h je begonnenem Tag (TZ 5.2.4): 5 × 10 h und Samstag 4 h sind 5:00 oder 10:45.
+  - Darstellung neben der Gage.
 
 **AZV-Tage nehmen**
 
-- **[Fakt]** TZ 6.2: „arbeitsfreie Zeit in Höhe eines Drehtags von 10 Stunden“, „keine Auswirkung auf Zuschläge“. TZ 6.3:
-  „einen freien und bezahlten Tag (in der Zeit von Montag bis Freitag) zwischen dem 2. und 16. Drehtag“.
-- Folgt daraus: Der Tag liegt vor dem vollen Guthaben (20. Drehtag), das Guthaben ist bis dahin negativ.
-  `AzvBalance::leftMinutes()`, `Azv::canBeTakenOn()`.
+- **[Fakt]** TZ 6.2: „arbeitsfreie Zeit in Höhe eines Drehtags von 10 Stunden“, „keine Auswirkung auf Zuschläge“. TZ 6.3,
+  bei 20 eingeplanten Drehtagen: „einen freien und bezahlten Tag (in der Zeit von Montag bis Freitag) zwischen dem 2. und
+  16. Drehtag“. Ausnahmen: am Ende bei Reiseproduktionen (TZ 6.6), Anhängen (TZ 10.4, 10.5).
+- Eindeutig: ein Tag kostet 10:00 h Guthaben. 26 Drehtage (13:00 h) und ein Tag genommen: 3:00 h. Nach TZ 6.3 liegt der Tag
+  meist vor dem vollen Guthaben (20. Drehtag); 5 Drehtage (2:30 h) und ein Tag genommen: −7:30 h.
 - **[offen, gefragt]** wie der Tag eingetragen wird, ob mit Vorgriff, ob mit 1/5 der Wochengage in der Woche.
+
+**Wochengage unter 50 Stunden (Bestand)**
+
+- **[Fakt]** TZ 5.3.1: „so dass mit der Wochengage bis zu 50 Arbeitsstunden pro Kalenderwoche abgegolten sind“; A.1 (2): die
+  Wochengage gilt 40 h „einschließlich von bis zu 10 weiteren Arbeitsstunden“ ab.
+- Das Plugin zahlt nur gearbeitete Stunden: 5 × 8 h bei 1500 sind 1200,00, nach diesem Wortlaut 1500,00.
+  **[offen, gefragt]**
+
+Ein Entwurf des Codes (Regelwerk 80 %, Zeitkonto, Abzug) liegt auf dem Branch `tariff-draft`. Er entscheidet die offenen
+Fälle noch nicht richtig und gehört erst mit den Antworten in `main`.
