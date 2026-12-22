@@ -172,7 +172,7 @@
                                     <span class="small text-secondary">{{ currency }}</span>
                                 </label>
                                 {# A textarea: the note is the entries' description, which can have several lines. #}
-                                <textarea class="form-control form-control-sm w-100 dz-field" name="day[{{ row.key }}][note]" rows="2" maxlength="10000" aria-label="{{ 'drehzettel.note'|trans }}" placeholder="{{ 'drehzettel.note'|trans }}">{{ note_val }}</textarea>
+                                <textarea class="form-control form-control-sm w-100 dz-field" name="day[{{ row.key }}][note]" rows="2" maxlength="{{ constant('KimaiPlugin\\DrehzettelBundle\\Domain\\DayNote::MAX_LENGTH') }}" aria-label="{{ 'drehzettel.note'|trans }}" placeholder="{{ 'drehzettel.note'|trans }}">{{ note_val }}</textarea>
                             </div>
                         </td>
                         {% if v.has_pay %}<td class="text-end text-nowrap kpu-num" data-dz-live="pay-{{ row.key }}">{{ row.pay is null ? '' : row.pay|money(currency) }}</td>{% endif %}

@@ -22,7 +22,6 @@ final class FilmDayPatch
 {
     public const MAX_BREAK_MINUTES = 720;
     public const MAX_PRODUCTION_DAY = 7;
-    public const MAX_NOTE_LENGTH = 500;
     public const MAX_EXTRA_PAY_CENTS = 10_000_000;
     public const MAX_SHOOTING_DAY = 999;
 
@@ -160,8 +159,8 @@ final class FilmDayPatch
         }
 
         $text = is_string($value) ? trim($value) : null;
-        if ($text === null || mb_strlen($text) > self::MAX_NOTE_LENGTH) {
-            throw new \InvalidArgumentException(sprintf('note must be a string of at most %d characters.', self::MAX_NOTE_LENGTH));
+        if ($text === null || mb_strlen($text) > DayNote::MAX_LENGTH) {
+            throw new \InvalidArgumentException(sprintf('note must be a string of at most %d characters.', DayNote::MAX_LENGTH));
         }
 
         return $text === '' ? null : $text;
