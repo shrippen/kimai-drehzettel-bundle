@@ -151,7 +151,7 @@ Errors are `{"error": "...", "code": "..."}`:
 |---|---|
 | 400 | `missing_project`, `invalid_project`, `invalid_user`, `invalid_date`, `invalid_json`, `invalid_value` |
 | 403 | `forbidden` |
-| 404 | `unknown_project`, `unknown_user`, `no_engagement`, `unknown_engagement` |
+| 404 | `unknown_project`, `unknown_user`, `unknown_activity`, `no_engagement`, `unknown_engagement` |
 | 503 | `update_pending`: database migrations missing, see [Update](#update); `ping` still answers |
 
 Malformed JSON never reaches the plugin: Kimai answers it with its own `{"code": 400, "message": "Bad Request"}`.

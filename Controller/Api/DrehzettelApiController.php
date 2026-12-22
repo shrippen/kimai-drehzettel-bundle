@@ -81,7 +81,7 @@ final class DrehzettelApiController extends AbstractController
     #[Route(methods: ['GET'], path: '/v1/engagement-status', name: 'drehzettel_api_engagement_status')]
     #[OA\Response(response: 200, description: 'Whether project(+activity)+user+date fall inside an active engagement, and its toggle default for a client-side "film day" UI switch. No engagement is {active: false}, not a 404.')]
     #[OA\Response(response: 400, description: 'code missing_project, invalid_project, invalid_user or invalid_date.')]
-    #[OA\Response(response: 404, description: 'code unknown_project or unknown_user.')]
+    #[OA\Response(response: 404, description: 'code unknown_project, unknown_user or unknown_activity.')]
     public function engagementStatus(Request $request): JsonResponse
     {
         return $this->respond(function () use ($request): array {
@@ -147,7 +147,7 @@ final class DrehzettelApiController extends AbstractController
 
     #[Route(methods: ['GET'], path: '/v1/film-days/{date}', name: 'drehzettel_api_film_day_get', requirements: ['date' => '\d{4}-\d{2}-\d{2}'])]
     #[OA\Response(response: 200, description: 'The stored film day fields for this date, or nulls/defaults if none were saved yet. A null breakMinutes/category means "use the default": defaultBreakMinutes (engagement ruleset) and effectiveCategory (weekday or public holiday, or the stored category). productionDay is the day within the shooting week, 1-7 (6/7 trigger the 6th/7th-day surcharge; null = count entries of the week). shootingDayNumber is the running shooting day of the production (1-999, "Drehtag 37"), informational only. note is the description of the day\'s Kimai entries (several joined by a line break).')]
-    #[OA\Response(response: 404, description: 'code no_engagement: no active engagement for project, user and date; or unknown_project/unknown_user.')]
+    #[OA\Response(response: 404, description: 'code no_engagement: no active engagement for project, user and date; or unknown_project/unknown_user/unknown_activity.')]
     public function filmDayGet(Request $request, string $date): JsonResponse
     {
         return $this->respond(function () use ($request, $date): array {
@@ -161,7 +161,7 @@ final class DrehzettelApiController extends AbstractController
     #[Route(methods: ['PUT'], path: '/v1/film-days/{date}', name: 'drehzettel_api_film_day_put', requirements: ['date' => '\d{4}-\d{2}-\d{2}'])]
     #[OA\Response(response: 200, description: 'Saves the film day fields for this date (upsert). Partial: only keys present in the body change, others keep their stored value. null resets breakMinutes/category/productionDay/note to the ruleset default, extraPayCents to 0 and shootingDayNumber to none. note is written to the description of the day\'s first Kimai entry (the others are cleared); without an entry on that date it is not stored and the answer has note null.')]
     #[OA\Response(response: 400, description: 'code invalid_json, or invalid_value for a field: breakMinutes 0-720, productionDay 1-7, extraPayCents integer 0-10000000, shootingDayNumber 1-999, note at most 500 characters, catering boolean, category/dayType one of the known values.')]
-    #[OA\Response(response: 404, description: 'code no_engagement, unknown_project or unknown_user.')]
+    #[OA\Response(response: 404, description: 'code no_engagement, unknown_project, unknown_user or unknown_activity.')]
     public function filmDayPut(Request $request, string $date): JsonResponse
     {
         return $this->respond(function () use ($request, $date): array {
@@ -189,7 +189,7 @@ final class DrehzettelApiController extends AbstractController
 
     #[Route(methods: ['GET'], path: '/v1/days/{date}/summary', name: 'drehzettel_api_day_summary', requirements: ['date' => '\d{4}-\d{2}-\d{2}'])]
     #[OA\Response(response: 200, description: 'Calculated figures of the day, from its whole ISO week: work/break/night/under minutes, daily overtime per tier [{percent, minutes}], category surcharge (categoryPercent whole day; categoryShares [{percent, minutes}] pro rata for a day past midnight, TV FFS TZ 5.6.3; waivedCategory: sunday/holiday surcharge waived by a staggered shoot, TZ 5.6.3), week pool of weekly overtime, compliance warnings, payCents (day pay incl. extra pay, excl. weekly overtime; null without gage), shootingDayNumber (informational), azvMinutesToDate (AZV credit up to and including the date, TV FFS TZ 6; null when the engagement earns none). hasEntry false: no timesheet entry on that date, all figures 0/null.')]
-    #[OA\Response(response: 404, description: 'code no_engagement, unknown_project or unknown_user.')]
+    #[OA\Response(response: 404, description: 'code no_engagement, unknown_project, unknown_user or unknown_activity.')]
     public function daySummary(Request $request, string $date): JsonResponse
     {
         return $this->respond(function () use ($request, $date): array {
@@ -281,7 +281,7 @@ final class DrehzettelApiController extends AbstractController
         }
         $activity = $this->activities->find((int) $id);
         if ($activity === null) {
-            throw $this->createNotFoundException('Unknown activity.');
+            throw ApiError::notFound(ApiError::UNKNOWN_ACTIVITY, 'Unknown activity.');
         }
 
         return $activity;

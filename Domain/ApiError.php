@@ -20,6 +20,7 @@ final class ApiError extends \RuntimeException
     public const UNKNOWN_PROJECT = 'unknown_project';
     public const INVALID_USER = 'invalid_user';
     public const UNKNOWN_USER = 'unknown_user';
+    public const UNKNOWN_ACTIVITY = 'unknown_activity';
     public const INVALID_DATE = 'invalid_date';
     public const NO_ENGAGEMENT = 'no_engagement';
     public const UNKNOWN_ENGAGEMENT = 'unknown_engagement';
