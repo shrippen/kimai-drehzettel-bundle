@@ -19,7 +19,7 @@ for, as a page, a PDF, a mail and an API for other programs.
 | `Entity/` | What is stored: engagement, film day, custom ruleset, mail settings and log, signature. |
 | `Repository/` | The queries for those entities and for Kimai's timesheet entries of a period (`TimesheetRangeRepository`). |
 | `Migrations/` | One version file per schema change; `Service/SchemaStatus` finds pending ones. |
-| `Service/` | Every use case. Calculation (`DayCalculator`, `WeekCalculator`, `PayCalculator`, `ComplianceChecker`), engagements and film days (`EngagementService`, `FilmDayService`, `FilmWeekService`, `EngagementAccess`), output (`WeekPageBuilder`, `TimesheetViewBuilder`, `PdfExporter`, `DaySummaryService`), mail (`MailComposer`, `TimesheetMailer`, `ScheduledMails`, `MailHistory`). `Holiday/` holds the adapter to the holiday plugin. |
+| `Service/` | Every use case. Calculation (`DayCalculator`, `WeekCalculator`, `PayCalculator`, `ComplianceChecker`), engagements and film days (`EngagementService`, `FilmDayService`, `FilmWeekService`, `EngagementAccess`), output (`WeekPageBuilder`, `TimesheetViewBuilder`, `PdfExporter`, `DaySummaryService`), mail (`MailComposer`, `TimesheetMailer`, `ScheduledMails`, `MailHistory`). `AmountKeeper` stops Kimai from calculating times and amounts anew when a note is saved. `Holiday/` holds the adapter to the holiday plugin. |
 | `Controller/` | The plugin's own pages: overview, week, engagement, ruleset, mail, signature. |
 | `Controller/Api/` | The REST API for other programs (e.g. the Plasmai widget). |
 | `Form/` | Symfony forms, and `TimesheetFormExtension`, which adds the film day fields to Kimai's own entry form. |
@@ -28,7 +28,7 @@ for, as a page, a PDF, a mail and an API for other programs.
 | `Resources/views/` | Templates: pages (`drehzettel/`), PDF (`pdf/`), mail (`mail/`). `_kit/` is the vendored Kimai plugin kit, never edited here. |
 | `Resources/translations/` | All texts, German and English. |
 | `DrehzettelBundle.php`, `DependencyInjection/`, `Resources/config/` | Registration in Kimai: services (`services.yaml`) and routes, web and `/api` apart (`routes.yaml`). |
-| `tests/` | Dependency-free tests (`php tests/run.php`), one file per topic in `cases/`. |
+| `tests/` | Dependency-free tests (`php tests/run.php`), one file per topic in `cases/`. `dev/e2e/` tests the plugin inside a running Kimai (`dev/e2e.sh`). |
 | `demo/`, `dev/`, `docs/`, `scripts/`, `tools/` | Not part of the plugin zip: demo data, local Kimai, landing page, release and check scripts. |
 
 ## Layers
