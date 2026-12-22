@@ -110,8 +110,8 @@ Exported reference timesheets were the source. The PDFs stay local (`reference/`
 - [x] Mail the week's PDF to the production office, remembers the last address per engagement
 - [x] Reduced weekly pay contract (80 %), TZ 5.3.3/5.4.4: preset `Rulesets::tvFfs2024Reduced()`, no model change:
       daily tiers after 8 h (25 %) and 11 h (50 %), weekly base 40 h (25 %), an hour is 1/40. The owner chose
-      (2026-12-22) daily tiers for days over 10 h, 25 % over 8 h also in short weeks and 25 % flat on the 6th/7th
-      day. Still asked: rounding of a begun hour, the 6th day below 41 h, days under 8 h. Examples in
+      (2026-12-22) daily tiers for days over 10 h, 25 % over 8 h also in short weeks and 25 % on the 6th/7th
+      day. Still asked: the 12th hour of such a day (now 50 %), rounding of a begun hour, the 6th day below 41 h, days under 8 h. Examples in
       `research/tv-ffs-zeitkonto-und-folgetage.md`, last section, and `tests/cases/reduced_gage.php`.
 - [x] Holiday plugin integration for public holidays. `DayInputBuilder` now asks a `HolidayLookupInterface`
       before falling back to the weekday; a film day override still always wins. Default implementation
