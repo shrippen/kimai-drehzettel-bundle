@@ -13,7 +13,7 @@ use KimaiPlugin\DrehzettelBundle\Service\DayNotes;
 use KimaiPlugin\DrehzettelBundle\Service\FilmTime;
 use KimaiPlugin\DrehzettelBundle\Service\NullHolidayLookup;
 
-// The entry form's switch "Shooting day": an entry with the switch off does not count.
+// The entry form's switch "Film day": an entry with the switch off does not count.
 $entry = static fn (string $begin, string $end): Timesheet => new Timesheet(new DateTime($begin), new DateTime($end));
 $shoot = $entry('2026-03-02 08:00', '2026-03-02 18:00');
 $office = $entry('2026-03-02 18:30', '2026-03-02 21:00');

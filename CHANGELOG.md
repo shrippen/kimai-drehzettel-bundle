@@ -3,6 +3,56 @@
 Each release section is also its release note (GitHub and Gitea) and its entry under "Changes" on the
 landing page.
 
+## [0.4.0] — 2026-12-22
+
+### English
+
+The month next to the week, hours and pay so far for every engagement, a week page that fits a phone, and notes that leave Kimai's amounts alone.
+
+#### New
+- Month page: the switch "Week | Month" shows the month's figures and one row per calendar week, to check against the production's monthly settlement. Weekly overtime counts in the month of the week's last working day, as in the month PDF.
+- The overview shows hours, surcharges and pay so far for each engagement.
+- Hint for system administrators when a newer version exists. Their browser fetches `https://shrippen.github.io/versions.json` for it; turn it off under System > Settings > Drehzettel.
+#### Improved
+- Week page: more room per day, fields in a row below the day with "Save" and "Cancel", and no sideways scrolling on a phone or laptop.
+- The browser asks before unsaved input on the week page is lost.
+- An unknown activity gets the API error code `unknown_activity` instead of a general 404 page.
+#### Fixed
+- Saving a day's note made Kimai calculate the entry anew and could change an amount or a duration that was imported or set by hand. Times and amounts now stay as they are.
+- The switch "Film day" in Kimai's entry form had no effect. Turned off, the entry now counts nowhere: not in week, month, PDF, mail, AZV or API.
+- One engagement that cannot be calculated no longer stops the automatic mails of all others.
+- After an engagement's end no more mails are logged as "skipped".
+- Customers without a currency: gage and pay show EUR instead of no currency or "XXX".
+#### Note
+- The day's note has 500 characters everywhere; the week page took 10,000 before. Longer descriptions already in Kimai stay whole until you edit the note.
+- No new tables: after updating, `bin/console kimai:reload -n` is enough.
+
+All changes: https://github.com/shrippen/kimai-drehzettel-bundle/compare/v0.3.0...v0.4.0
+
+### Deutsch
+
+Der Monat neben der Woche, Stunden und Gage bis heute je Engagement, eine Wochenseite, die aufs Handy passt, und Notizen, die Kimais Beträge in Ruhe lassen.
+
+#### Neu
+- Monatsseite: Der Umschalter „Woche | Monat“ zeigt die Zahlen des Monats und eine Zeile je Kalenderwoche, zum Abgleich mit der Monatsabrechnung der Produktion. Wochenmehrarbeit zählt im Monat des letzten Arbeitstags der Woche, wie im Monats-PDF.
+- Die Übersicht zeigt je Engagement Stunden, Zuschläge und Gage bis heute.
+- Hinweis für System-Admins, wenn es eine neuere Version gibt. Ihr Browser ruft dafür `https://shrippen.github.io/versions.json` ab; abschaltbar unter System > Einstellungen > Drehzettel.
+#### Verbessert
+- Wochenseite: mehr Platz je Tag, Eingabefelder in einer Zeile unter dem Tag mit „Speichern“ und „Abbrechen“, kein seitliches Scrollen auf Handy und Laptop.
+- Der Browser fragt nach, bevor ungespeicherte Eingaben der Wochenseite verloren gehen.
+- Eine unbekannte Tätigkeit bekommt in der API den Fehlercode `unknown_activity` statt einer allgemeinen 404-Seite.
+#### Behoben
+- Beim Speichern einer Tagesnotiz rechnete Kimai den Eintrag neu und konnte einen importierten oder von Hand gesetzten Betrag oder eine Dauer ändern. Zeiten und Beträge bleiben jetzt, wie sie sind.
+- Der Schalter „Drehtag“ in Kimais Eintragsformular hatte keine Wirkung. Ist er aus, zählt der Eintrag jetzt nirgends: nicht in Woche, Monat, PDF, Mail, AZV und API.
+- Ein Engagement, das sich nicht berechnen lässt, hält die automatischen Mails der anderen nicht mehr auf.
+- Nach dem Ende eines Engagements werden keine Mails mehr als „übersprungen“ protokolliert.
+- Kunden ohne Währung: Gage und Beträge zeigen EUR statt keiner Währung oder „XXX“.
+#### Hinweis
+- Die Tagesnotiz hat überall 500 Zeichen; die Wochenseite nahm vorher 10.000. Längere Beschreibungen, die schon in Kimai stehen, bleiben ganz, bis du die Notiz bearbeitest.
+- Keine neuen Tabellen: Nach dem Update genügt `bin/console kimai:reload -n`.
+
+Alle Änderungen: https://github.com/shrippen/kimai-drehzettel-bundle/compare/v0.3.0...v0.4.0
+
 ## [0.3.0] — 2026-10-29
 
 ### English

@@ -893,7 +893,7 @@ Best regards
       </trans-unit>
       <trans-unit id="dz.week.left_out_help" resname="drehzettel.week.left_out_help">
         <source>drehzettel.week.left_out_help</source>
-        <target>Does not count: "Shooting day" is off in the time entry.</target>
+        <target>Does not count: "Film day" is off in the time entry.</target>
       </trans-unit>
       <trans-unit id="dz.settings.update_check" resname="drehzettel.settings.update_check">
         <source>drehzettel.settings.update_check</source>

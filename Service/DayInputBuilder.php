@@ -101,7 +101,7 @@ class DayInputBuilder
     }
 
     /**
-     * Dates (Y-m-d) in [from, to) with an entry whose switch "Shooting day" is off.
+     * Dates (Y-m-d) in [from, to) with an entry whose switch "Film day" is off.
      *
      * @return list<string>
      */
