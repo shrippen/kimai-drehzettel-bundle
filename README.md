@@ -178,6 +178,7 @@ Malformed JSON never reaches the plugin: Kimai answers it with its own `{"code":
 
 ```
 php tests/run.php                                   # unit tests, no Kimai needed
+php tests/compare.php reference/wochen.json         # your own settled weeks (tests/fixtures/ABGLEICH.md, German)
 docker compose -f dev/compose.yaml up -d            # local Kimai 2.67 on http://localhost:8091
 dev/reset.sh                                        # fresh database with invented people
 dev/e2e.sh                                          # tests inside that Kimai

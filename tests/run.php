@@ -5,8 +5,6 @@
  * Kimai's PHPUnit is not needed for the pure domain code.
  */
 
-date_default_timezone_set('Europe/Berlin');
-
 // The date formatting uses intl, like Kimai itself. Some distributions (Arch) install the
 // extension but leave it disabled in php.ini: run once more with it loaded instead of
 // failing half-way.
@@ -20,13 +18,7 @@ if (!extension_loaded('intl')) {
     exit(2);
 }
 
-spl_autoload_register(static function (string $class): void {
-    $prefix = 'KimaiPlugin\\DrehzettelBundle\\';
-    if (!str_starts_with($class, $prefix)) {
-        return;
-    }
-    require dirname(__DIR__) . '/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
-});
+require __DIR__ . '/autoload.php';
 
 $GLOBALS['failures'] = 0;
 $GLOBALS['checks'] = 0;

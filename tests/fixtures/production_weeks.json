@@ -1,0 +1,87 @@
+{
+ "weeks": [
+  {
+   "name": "Five days of 11 hours",
+   "source": "TZ 5.4.3.2: 5 x 11th hour at 25 %; not counted again per week. 55 h x 30 + 5 h x 7.50",
+   "ruleset": "tv_ffs_2024",
+   "weekly_gage": 1500,
+   "days": [
+    {"date": "2026-03-02", "begin": "08:00", "end": "19:45", "break": 45},
+    {"date": "2026-03-03", "begin": "08:00", "end": "19:45", "break": 45},
+    {"date": "2026-03-04", "begin": "08:00", "end": "19:45", "break": 45},
+    {"date": "2026-03-05", "begin": "08:00", "end": "19:45", "break": 45},
+    {"date": "2026-03-06", "begin": "08:00", "end": "19:45", "break": 45}
+   ],
+   "expected": {"work": "55:00", "night": "0:00", "daily_overtime": {"25 %": "5:00"}, "weekly_overtime": {}, "pay": 1687.5}
+  },
+  {
+   "name": "Sixth day after 50 hours",
+   "source": "TZ 5.4.3.4 with 5.4.3.3: 5 h at 25 %, 5 h at 50 %; TZ 5.6.4: Saturday 25 %. 60 h x 30 + 37.50 + 75 + 75",
+   "ruleset": "tv_ffs_2024",
+   "weekly_gage": 1500,
+   "days": [
+    {"date": "2026-03-02", "begin": "08:00", "end": "18:45", "break": 45},
+    {"date": "2026-03-03", "begin": "08:00", "end": "18:45", "break": 45},
+    {"date": "2026-03-04", "begin": "08:00", "end": "18:45", "break": 45},
+    {"date": "2026-03-05", "begin": "08:00", "end": "18:45", "break": 45},
+    {"date": "2026-03-06", "begin": "08:00", "end": "18:45", "break": 45},
+    {"date": "2026-03-07", "begin": "08:00", "end": "18:45", "break": 45}
+   ],
+   "expected": {"work": "60:00", "daily_overtime": {}, "weekly_overtime": {"25 %": "5:00", "50 %": "5:00"}, "day_pay": [300, 300, 300, 300, 300, 375], "pay": 1987.5}
+  },
+  {
+   "name": "Seven days of 8 hours",
+   "source": "TZ 5.4.3.4: 16 h of days 6 and 7, 5 h at 25 %, 11 h at 50 %; TZ 5.6.4: Saturday 25 %; TZ 5.6.3 with 5.7.3: Sunday 75 % of the daily gage 300. 56 h x 30 + 37.50 + 165 + 60 + 225",
+   "ruleset": "tv_ffs_2024",
+   "weekly_gage": 1500,
+   "days": [
+    {"date": "2026-03-02", "begin": "08:00", "end": "16:45", "break": 45},
+    {"date": "2026-03-03", "begin": "08:00", "end": "16:45", "break": 45},
+    {"date": "2026-03-04", "begin": "08:00", "end": "16:45", "break": 45},
+    {"date": "2026-03-05", "begin": "08:00", "end": "16:45", "break": 45},
+    {"date": "2026-03-06", "begin": "08:00", "end": "16:45", "break": 45},
+    {"date": "2026-03-07", "begin": "08:00", "end": "16:45", "break": 45},
+    {"date": "2026-03-08", "begin": "08:00", "end": "16:45", "break": 45}
+   ],
+   "expected": {"work": "56:00", "weekly_overtime": {"25 %": "5:00", "50 %": "11:00"}, "pay": 2167.5}
+  },
+  {
+   "name": "Holiday on the fifth day",
+   "source": "TZ 5.6.3 with 5.7.3: 1 May, 100 % of the daily gage 300. 50 h x 30 + 300",
+   "ruleset": "tv_ffs_2024",
+   "weekly_gage": 1500,
+   "days": [
+    {"date": "2026-04-27", "begin": "08:00", "end": "18:45", "break": 45},
+    {"date": "2026-04-28", "begin": "08:00", "end": "18:45", "break": 45},
+    {"date": "2026-04-29", "begin": "08:00", "end": "18:45", "break": 45},
+    {"date": "2026-04-30", "begin": "08:00", "end": "18:45", "break": 45},
+    {"date": "2026-05-01", "begin": "08:00", "end": "18:45", "break": 45, "holiday": true}
+   ],
+   "expected": {"work": "50:00", "weekly_overtime": {}, "day_pay": [300, 300, 300, 300, 600], "pay": 1800}
+  },
+  {
+   "name": "Staggered shoot, Wednesday to Sunday",
+   "source": "TZ 5.6.3 S. 2: Sunday is day 5, no surcharge; TZ 5.6.4: Saturday 25 %. 50 h x 30 + 75",
+   "ruleset": "tv_ffs_2024",
+   "weekly_gage": 1500,
+   "days": [
+    {"date": "2026-03-04", "begin": "08:00", "end": "18:45", "break": 45},
+    {"date": "2026-03-05", "begin": "08:00", "end": "18:45", "break": 45},
+    {"date": "2026-03-06", "begin": "08:00", "end": "18:45", "break": 45},
+    {"date": "2026-03-07", "begin": "08:00", "end": "18:45", "break": 45},
+    {"date": "2026-03-08", "begin": "08:00", "end": "18:45", "break": 45}
+   ],
+   "expected": {"work": "50:00", "weekly_overtime": {}, "pay": 1575}
+  },
+  {
+   "name": "Night into Saturday",
+   "source": "TZ 5.4.3.2: begun 11th hour 25 %, begun 12th hour 50 %; TZ 5.5.2: 22-2 h 25 %; TZ 5.6.4: Saturday 25 % on the 1:53 h after midnight, begun hours. 11.25 h x 30 + 7.50 + 15 + 30 + 15",
+   "ruleset": "tv_ffs_2024",
+   "weekly_gage": 1500,
+   "days": [
+    {"date": "2026-03-06", "begin": "14:00", "end": "02:00", "break": 45}
+   ],
+   "expected": {"work": "11:15", "night": "4:00", "daily_overtime": {"25 %": "1:00", "50 %": "1:00"}, "pay": 405}
+  }
+ ]
+}
