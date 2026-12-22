@@ -93,6 +93,12 @@ check('short day: inside a full week', [120, 150000], $full($hours([10, 10, 10, 
 check('full gage: a long travel day', [360, 150000], $full($hours([12, 8, 8, 8, 8], DayType::TRAVEL)));
 check('short day: travel time stays', [0, 42000], $full($hours([4, 10], DayType::TRAVEL)));
 check('short day: an entry without time', [0, 30000], $full($hours([10, 0])));
+// "Jeder angefangene Arbeitstag": also one the break takes up, here 30 min and the standard break of 45.
+$aborted = shift('2025-06-16', '08:00', '08:30');
+check('short day: shorter than its break', [0, 24000], $full([$aborted]));
+check('short day: a sixth day shorter than its break', [0, 182250], $full([...$hours([10, 10, 10, 10, 10]), shift('2025-06-21', '08:00', '08:30')]));
+$aborted = weekCalc()->calc([$aborted], $tv, $gage)->days[0];
+check('short day: figures of a day shorter than its break', [0, 480, 480], [$aborted->workMinutes, $aborted->underMinutes, $aborted->paidMinutes]);
 // Shown as before: 4 h worked, 4 h missing.
 $short = weekCalc()->calc($hours([4]), $tv, $gage)->days[0];
 check('short day: figures', [240, 240, 480], [$short->workMinutes, $short->underMinutes, $short->paidMinutes]);
