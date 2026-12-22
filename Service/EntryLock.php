@@ -12,7 +12,9 @@ use Symfony\Bundle\SecurityBundle\Security;
  * edit_other_timesheet, which managers of engagements need not have.
  *
  *   exported                  open with edit_exported_timesheet
- *   lockdown period           open with lockdown_override_timesheet, or in its grace period
+ *   lockdown period           open with lockdown_override_timesheet, in its grace period,
+ *                             or after that with lockdown_grace_timesheet
+ *   before that period        open with lockdown_override_timesheet
  *   project locked until      open for nobody
  */
 class EntryLock
