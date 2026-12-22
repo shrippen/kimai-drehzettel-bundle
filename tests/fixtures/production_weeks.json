@@ -48,6 +48,7 @@
   {
    "name": "Holiday on the fifth day",
    "source": "TZ 5.6.3 with 5.7.3: 1 May, 100 % of the daily gage 300. 50 h x 30 + 300",
+   "holidays": ["2026-05-01"],
    "ruleset": "tv_ffs_2024",
    "weekly_gage": 1500,
    "days": [
@@ -55,7 +56,7 @@
     {"date": "2026-04-28", "begin": "08:00", "end": "18:45", "break": 45},
     {"date": "2026-04-29", "begin": "08:00", "end": "18:45", "break": 45},
     {"date": "2026-04-30", "begin": "08:00", "end": "18:45", "break": 45},
-    {"date": "2026-05-01", "begin": "08:00", "end": "18:45", "break": 45, "holiday": true}
+    {"date": "2026-05-01", "begin": "08:00", "end": "18:45", "break": 45}
    ],
    "expected": {"work": "50:00", "weekly_overtime": {}, "day_pay": [300, 300, 300, 300, 600], "pay": 1800}
   },
@@ -82,6 +83,17 @@
     {"date": "2026-03-06", "begin": "14:00", "end": "02:00", "break": 45}
    ],
    "expected": {"work": "11:15", "night": "4:00", "daily_overtime": {"25 %": "1:00", "50 %": "1:00"}, "pay": 405}
+  },
+  {
+   "name": "Night into a holiday",
+   "source": "TZ 5.5.2: 22-3 h 25 %; TZ 5.6.1 and 5.6.3 S. 3: 2:45 h on 1 May, not over 4 h, so 100 % on begun hours only. 8.25 h x 30 + 37.50 + 90",
+   "holidays": ["2026-05-01"],
+   "ruleset": "tv_ffs_2024",
+   "weekly_gage": 1500,
+   "days": [
+    {"date": "2026-04-30", "begin": "18:00", "end": "03:00", "break": 45}
+   ],
+   "expected": {"work": "8:15", "night": "5:00", "daily_overtime": {}, "pay": 375}
   }
  ]
 }

@@ -24,22 +24,26 @@ Drei bis fünf reichen, wenn jeder dieser Fälle einmal vorkommt:
 | `ruleset` | `tv_ffs_2024` oder `quarter_hour` |
 | `weekly_gage` oder `daily_gage` | die Gage, siehe unten |
 | `catering_deduction` | Abzug je Catering-Tag, wenn es einen gibt |
-| `days` | `date`, `begin`, `end`, `break` (Minuten); nur wo es zutrifft `catering`, `holiday`, `travel` mit `true`, `extra_pay` |
+| `days` | `date`, `begin`, `end`, `break` (Minuten); nur wo es zutrifft `catering`, `travel` mit `true`, `extra_pay` |
+| `holidays` | Daten der Feiertage der Woche, auch wenn nur die Nacht davor hineinreicht |
 | `expected` | die Werte der Produktion: `work`, `night`, `daily_overtime`, `weekly_overtime`, `day_pay`, `pay`; was nicht draufsteht, weglassen |
 
 3. `php tests/compare.php reference/wochen.json` nennt jede Abweichung mit `DIFF`.
 
-`pay` ist brutto, ohne Urlaubs- und Sozialabgaben.
+`pay` ist brutto, ohne Urlaubs- und Sozialabgaben. Wochenmehrarbeit und die Mehrarbeit des
+6. und 7. Tags stecken nur in `pay`, nicht in `day_pay` (bei `quarter_hour` hat der 6. und
+7. Tag einen festen Zuschlag, der auch in `day_pay` steht).
 
 ## Anonymisieren, bevor du etwas weitergibst
 
 - **Weglassen:** Name, Funktion, Produktion, Firma, Ort, Notizen, Unterschrift. Das Format
   kennt dafür keine Felder und lehnt fremde Felder ab.
-- **Datum:** um ganze Wochen verschieben, damit die Wochentage bleiben. Ein Feiertag
-  behält `"holiday": true`. Ausnahme: Wochen mit Zeitumstellung und Heilige Drei Könige,
+- **Datum:** um ganze Wochen verschieben, damit die Wochentage bleiben. `holidays`
+  mitverschieben. Ausnahme: Wochen mit Zeitumstellung und Heilige Drei Könige,
   Fronleichnam, Mariä Himmelfahrt, Allerheiligen (dort zählt das Datum).
-- **Gage:** auf 1500 umrechnen: jeder Betrag × 1500 ÷ deine Wochengage. Catering-Abzug und
-  Zusatzgage genauso. Rundungen bis 2 Cent je Tag sind dann normal.
+- **Gage:** auf 1500 umrechnen: jeder Betrag × 1500 ÷ deine Wochengage. Bei einer
+  Tagesgage auf 300: × 300 ÷ deine Tagesgage. Catering-Abzug und Zusatzgage genauso.
+  Rundungen bis 2 Cent je Tag sind dann normal.
 
 ## Melden
 

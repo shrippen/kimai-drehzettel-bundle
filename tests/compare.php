@@ -14,6 +14,11 @@ if ($argc !== 2 || !is_file($argv[1])) {
 }
 
 $differences = 0;
+set_exception_handler(static function (Throwable $e): void {
+    fwrite(STDERR, $e->getMessage() . "\n");
+    exit(2);
+});
+
 foreach (productionWeeks($argv[1]) as $week) {
     echo $week['name'], "\n";
     foreach (compareWeek($week) as $value => [$production, $plugin]) {

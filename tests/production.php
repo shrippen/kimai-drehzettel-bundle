@@ -5,7 +5,6 @@ require_once __DIR__ . '/support.php';
 use KimaiPlugin\DrehzettelBundle\Domain\DayInput;
 use KimaiPlugin\DrehzettelBundle\Domain\PayTerms;
 use KimaiPlugin\DrehzettelBundle\Domain\Ruleset;
-use KimaiPlugin\DrehzettelBundle\Domain\RulesetCodec;
 use KimaiPlugin\DrehzettelBundle\Domain\Rulesets;
 use KimaiPlugin\DrehzettelBundle\Domain\Share;
 use KimaiPlugin\DrehzettelBundle\Domain\WeekResult;
@@ -19,13 +18,18 @@ use KimaiPlugin\DrehzettelBundle\Enum\PayKind;
  * Times are "H:MM", amounts are in the contract's currency (1987.50).
  */
 
-const WEEK_KEYS = ['name', 'source', 'ruleset', 'rules', 'weekly_gage', 'daily_gage', 'catering_deduction', 'days', 'expected'];
-const DAY_KEYS = ['date', 'begin', 'end', 'break', 'catering', 'holiday', 'travel', 'extra_pay'];
+const WEEK_NEEDED = ['name', 'ruleset', 'days', 'expected'];
+const WEEK_KEYS = [...WEEK_NEEDED, 'source', 'weekly_gage', 'daily_gage', 'catering_deduction', 'holidays'];
+const DAY_NEEDED = ['date', 'begin', 'end'];
+const DAY_KEYS = [...DAY_NEEDED, 'break', 'catering', 'travel', 'extra_pay'];
 
 /** @return list<array<string, mixed>> */
 function productionWeeks(string $file): array
 {
-    return json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR)['weeks'];
+    $data = json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
+    checkKeys($data, ['weeks'], ['weeks']);
+
+    return $data['weeks'];
 }
 
 /**
@@ -36,10 +40,10 @@ function productionWeeks(string $file): array
  */
 function compareWeek(array $week): array
 {
-    knownKeys($week, WEEK_KEYS);
+    checkKeys($week, WEEK_NEEDED, WEEK_KEYS);
     $result = weekCalc()->calc(settledDays($week), weekRules($week), weekTerms($week));
     $actual = weekValues($result);
-    knownKeys($week['expected'], array_keys($actual));
+    checkKeys($week['expected'], [], array_keys($actual));
 
     $pairs = [];
     foreach ($week['expected'] as $key => $expected) {
@@ -50,8 +54,13 @@ function compareWeek(array $week): array
 }
 
 // A typing error must not pass as "nothing to compare", and a name must not slip in.
-function knownKeys(array $data, array $known): void
+function checkKeys(array $data, array $needed, array $known): void
 {
+    $missing = array_diff($needed, array_keys($data));
+    if ($missing !== []) {
+        throw new InvalidArgumentException('Missing: ' . implode(', ', $missing) . '.');
+    }
+
     $unknown = array_diff(array_keys($data), $known);
     if ($unknown !== []) {
         throw new InvalidArgumentException('Unknown: ' . implode(', ', $unknown) . '. Known: ' . implode(', ', $known) . '.');
@@ -60,15 +69,19 @@ function knownKeys(array $data, array $known): void
 
 function weekRules(array $week): Ruleset
 {
-    return match ($week['ruleset'] ?? null) {
+    return match ($week['ruleset']) {
         'tv_ffs_2024' => Rulesets::tvFfs2024(),
         'quarter_hour' => Rulesets::quarterHour(),
-        null => RulesetCodec::fromArray($week['rules']),
+        default => throw new InvalidArgumentException("Unknown ruleset '{$week['ruleset']}'. Known: tv_ffs_2024, quarter_hour."),
     };
 }
 
 function weekTerms(array $week): PayTerms
 {
+    if (isset($week['daily_gage']) === isset($week['weekly_gage'])) {
+        throw new InvalidArgumentException('Give weekly_gage or daily_gage.');
+    }
+
     $kind = isset($week['daily_gage']) ? PayKind::DAILY : PayKind::WEEKLY;
 
     return new PayTerms($kind, cents($week['daily_gage'] ?? $week['weekly_gage']), cents($week['catering_deduction'] ?? 0));
@@ -77,10 +90,11 @@ function weekTerms(array $week): PayTerms
 /** @return list<DayInput> */
 function settledDays(array $week): array
 {
-    $holidays = array_column(array_filter($week['days'], static fn (array $d): bool => $d['holiday'] ?? false), 'date');
+    // Dates, not a mark on the day: a night can end in a holiday on which no day begins.
+    $holidays = $week['holidays'] ?? [];
 
     return array_map(static function (array $day) use ($holidays): DayInput {
-        knownKeys($day, DAY_KEYS);
+        checkKeys($day, DAY_NEEDED, DAY_KEYS);
         $shift = shift($day['date'], $day['begin'], $day['end'], $day['break'] ?? null);
         $next = $shift->begin->setTime(0, 0)->modify('+1 day');
 

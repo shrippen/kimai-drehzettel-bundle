@@ -14,10 +14,16 @@ foreach (productionWeeks(dirname(__DIR__) . '/fixtures/production_weeks.json') a
     }
 }
 
-$error = '';
-try {
-    compareWeek(['name' => 'x', 'person' => 'y']);
-} catch (InvalidArgumentException $e) {
-    $error = $e->getMessage();
-}
-check('production: a key it does not know is refused', true, str_starts_with($error, 'Unknown: person.'));
+$refusal = static function (array $week): string {
+    try {
+        compareWeek($week);
+    } catch (InvalidArgumentException $e) {
+        return $e->getMessage();
+    }
+
+    return '';
+};
+$empty = ['name' => 'x', 'ruleset' => 'tv_ffs_2024', 'days' => [], 'expected' => []];
+check('production: a key it does not know is refused', true, str_starts_with($refusal($empty + ['person' => 'y']), 'Unknown: person.'));
+check('production: a missing key is named', 'Missing: days, expected.', $refusal(['name' => 'x', 'ruleset' => 'tv_ffs_2024']));
+check('production: no gage', 'Give weekly_gage or daily_gage.', $refusal($empty));
