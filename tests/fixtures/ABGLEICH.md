@@ -25,7 +25,7 @@ Drei bis fünf reichen, wenn jeder dieser Fälle einmal vorkommt:
 | `weekly_gage` oder `daily_gage` | die Gage, siehe unten |
 | `catering_deduction` | Abzug je Catering-Tag, wenn es einen gibt |
 | `days` | `date`, `begin`, `end`, `break` (Minuten); nur wo es zutrifft `catering`, `travel` mit `true`, `extra_pay` |
-| `holidays` | Daten der Feiertage der Woche, auch wenn nur die Nacht davor hineinreicht |
+| `holidays` | Daten der Feiertage der Woche als `2026-05-01`, auch wenn nur die Nacht davor hineinreicht |
 | `expected` | die Werte der Produktion: `work`, `night`, `daily_overtime`, `weekly_overtime`, `day_pay`, `pay`; was nicht draufsteht, weglassen |
 
 3. `php tests/compare.php reference/wochen.json` nennt jede Abweichung mit `DIFF`.

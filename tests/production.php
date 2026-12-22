@@ -92,6 +92,11 @@ function settledDays(array $week): array
 {
     // Dates, not a mark on the day: a night can end in a holiday on which no day begins.
     $holidays = $week['holidays'] ?? [];
+    foreach ($holidays as $date) {
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+            throw new InvalidArgumentException("Holiday '$date': write it as 2026-05-01.");
+        }
+    }
 
     return array_map(static function (array $day) use ($holidays): DayInput {
         checkKeys($day, DAY_NEEDED, DAY_KEYS);
