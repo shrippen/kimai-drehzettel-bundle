@@ -11,6 +11,7 @@ use KimaiPlugin\DrehzettelBundle\Service\AzvService;
 use KimaiPlugin\DrehzettelBundle\Service\EngagementAccess;
 use KimaiPlugin\DrehzettelBundle\Service\EngagementTotals;
 use KimaiPlugin\DrehzettelBundle\Service\PageSetups;
+use KimaiPlugin\DrehzettelBundle\Service\UpdateCheck;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -25,6 +26,7 @@ class OverviewController extends AbstractController
         private readonly PageSetups $pages,
         private readonly AzvService $azv,
         private readonly EngagementTotals $totals,
+        private readonly UpdateCheck $updates,
     ) {
     }
 
@@ -41,6 +43,8 @@ class OverviewController extends AbstractController
             'today' => new \DateTimeImmutable('today'),
             'azv' => $this->azvByEngagement($engagements),
             'totals' => $this->totalsByEngagement($engagements),
+            'version' => $this->updates->version(),
+            'update_check' => $this->updates->isEnabled(),
         ]);
     }
 

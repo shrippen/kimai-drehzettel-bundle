@@ -645,8 +645,8 @@ was only a hint - the actual fields still needed a save+reopen round trip.
 Ein Hinweis für Admins, wenn es ein neueres Release gibt, weil Kimai-Plugins von Hand kopiert werden und sonst niemand davon erfährt.
 Format und Regeln: `shrippen.github.io/overview/VERSIONS.md`.
 
-- [ ] Kit auf 0.8 bringen: `../Kante/kimai/kit/bin/sync.sh .`
-- [ ] `{{ kit.update_hint('kimai-drehzettel', <version>, {enabled: …}) }}` auf der Einstellungs- oder Übersichtsseite; Version aus `composer.json` (`version`)
-- [ ] Einstellung „Nach Updates suchen“ (Standard an); im Demo-Modus immer aus
-- [ ] README: was abgerufen wird (`https://shrippen.github.io/versions.json` ohne Parameter, höchstens einmal am Tag, nur im Browser von Nutzern mit dem Recht `plugins`)
+- [x] Kit auf 0.8 bringen: `../Kante/kimai/kit/bin/sync.sh .`
+- [x] `{{ kit.update_hint('kimai-drehzettel', <version>, {enabled: …}) }}` auf der Einstellungs- oder Übersichtsseite; Version aus `composer.json` (`version`)
+- [x] Einstellung „Nach Updates suchen“ (Standard an); im Demo-Modus immer aus
+- [x] README: was abgerufen wird (`https://shrippen.github.io/versions.json` ohne Parameter, höchstens einmal am Tag, nur im Browser von Nutzern mit dem Recht `plugins`)
 - [ ] Nach jedem Release `python3 ../shrippen.github.io/overview/tools/build-versions.py` und `docs/versions.json` dort committen

@@ -23,7 +23,7 @@ for, as a page, a PDF, a mail and an API for other programs.
 | `Controller/` | The plugin's own pages: overview, week, engagement, ruleset, mail, signature. |
 | `Controller/Api/` | The REST API for other programs (e.g. the Plasmai widget). |
 | `Form/` | Symfony forms, and `TimesheetFormExtension`, which adds the film day fields to Kimai's own entry form. |
-| `EventSubscriber/` | Hooks into Kimai: menu, permissions, page actions (`Actions/`), entry saved or deleted, film days on Kimai's working time page, theme, pending migrations, automatic mails. |
+| `EventSubscriber/` | Hooks into Kimai: menu, permissions, system settings, page actions (`Actions/`), entry saved or deleted, film days on Kimai's working time page, theme, pending migrations, automatic mails. |
 | `Command/` | Console commands: install, week, PDF, due mails. |
 | `Resources/views/` | Templates: pages (`drehzettel/`), PDF (`pdf/`), mail (`mail/`), the script for Kimai's own pages (`theme/`). `_kit/` is the vendored Kimai plugin kit, never edited here. |
 | `Resources/translations/` | All texts, German and English. |
@@ -62,7 +62,8 @@ for, as a page, a PDF, a mail and an API for other programs.
 - Each service of Kimai is used from exactly one class in `Service/`, so a Kimai change
   touches one class: writing entries behind `TimesheetWriter`, holidays behind
   `HolidayLookupInterface`, PDF in `PdfExporter`, mail in
-  `TimesheetMailer`, page setup in `PageSetups`.
+  `TimesheetMailer`, page setup in `PageSetups`, system settings and plugin version in
+  `UpdateCheck`.
 
 ## Where new things go
 

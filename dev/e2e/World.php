@@ -16,13 +16,14 @@ use KimaiPlugin\DrehzettelBundle\Entity\Engagement;
  *   mia  ROLE_USER, 1 500 EUR a week, TV FFS, from 2026-03-01
  *   ben  ROLE_USER, the same project, an engagement of his own
  *   lea  ROLE_ADMIN, may manage every engagement
+ *   kim  ROLE_SUPER_ADMIN, may change Kimai's settings
  *
  * Example: $world->entry('mia', '2026-03-02 08:00', '2026-03-02 18:45')
  */
 final class World
 {
     public const PASSWORD = 'e2e-only-password';
-    private const PEOPLE = ['mia' => ['Mia Beispiel', 'ROLE_USER'], 'ben' => ['Ben Muster', 'ROLE_USER'], 'lea' => ['Lea Leitung', 'ROLE_ADMIN']];
+    private const PEOPLE = ['mia' => ['Mia Beispiel', 'ROLE_USER'], 'ben' => ['Ben Muster', 'ROLE_USER'], 'lea' => ['Lea Leitung', 'ROLE_ADMIN'], 'kim' => ['Kim System', 'ROLE_SUPER_ADMIN']];
     private const PREFIX = 'e2e_';
     private const CUSTOMER = 'E2E Filmproduktion';
     private const ZONE = 'Europe/Berlin';

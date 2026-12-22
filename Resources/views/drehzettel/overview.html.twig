@@ -14,6 +14,10 @@
 {% endblock %}
 
 {% block main %}
+    {# The gap opens only when the hint shows: a hidden element takes none. #}
+    <div class="d-flex flex-column gap-3">
+    {{ kit.update_hint('kimai-drehzettel', version, {enabled: update_check}) }}
+    <div>
     {% if engagements is empty %}
         {% if manages %}
             {{ kit.empty_state('drehzettel.overview.empty'|trans, path('drehzettel_engagement_new'), 'drehzettel.engagement.new'|trans, 'modal-ajax-form') }}
@@ -65,4 +69,6 @@
             {% endfor %}
         {{ tables.data_table_footer(null, null, null) }}
     {% endif %}
+    </div>
+    </div>
 {% endblock %}

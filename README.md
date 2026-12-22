@@ -54,6 +54,10 @@ bin/console kimai:bundle:drehzettel:install
 
 Run the install command after every update: it applies the plugin's database migrations. Kimai does not do this on its own. `./kimai.sh update` runs all plugin installers, but `kimai:update`, a restart of the Docker container and a manual update do not. Until then, Drehzettel pages show a hint with this command, the API answers `503 update_pending` and automatic mails wait.
 
+### Update hint
+
+Kimai does not say when a plugin has a newer release. The overview does, to users with the permission `plugins` (super administrators): their browser fetches `https://shrippen.github.io/versions.json`, at most once a day, without parameters, cookies or referrer. The file is on GitHub Pages, which sees the browser's IP address as with any web page. Nothing is downloaded or installed. Turn it off under **System > Settings > Drehzettel > Check for updates**; then nothing is fetched.
+
 ## Mail
 
 "Mail week PDF" on the week page opens a dialog with recipient, subject and text. Both come from the engagement's template ("Mail template and automatic sending") and can be changed before sending. Placeholders: `{name}`, `{project}`, `{customer}`, `{role}`, `{period}`, `{from}`, `{to}`, `{week}`, `{month}`, `{year}`. Kimai's mail settings apply; the mail is sent in the user's name, replies go to the user.
