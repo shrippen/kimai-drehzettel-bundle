@@ -21,7 +21,7 @@ namespace KimaiPlugin\HolidayBundle\Service {
 
     class UserWorkContract
     {
-        public function __construct(private readonly PublicHolidayGroup $group)
+        public function __construct(public PublicHolidayGroup $group)
         {
         }
 

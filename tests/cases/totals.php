@@ -1,0 +1,49 @@
+<?php
+
+require_once dirname(__DIR__) . '/support.php';
+require_once dirname(__DIR__) . '/kimai.php';
+
+use KimaiPlugin\DrehzettelBundle\Domain\DayInput;
+use KimaiPlugin\DrehzettelBundle\Domain\RulesetCodec;
+use KimaiPlugin\DrehzettelBundle\Domain\Rulesets;
+use KimaiPlugin\DrehzettelBundle\Entity\Engagement;
+use KimaiPlugin\DrehzettelBundle\Service\DayInputBuilder;
+use KimaiPlugin\DrehzettelBundle\Service\EngagementService;
+use KimaiPlugin\DrehzettelBundle\Service\EngagementTotals;
+use KimaiPlugin\DrehzettelBundle\Service\FilmWeekService;
+
+// Totals of the overview: 11 h on each given day, counted up to this week's Sunday or the last day.
+$engagements = new class extends EngagementService {
+    public function __construct()
+    {
+    }
+};
+$totals = static function (?string $validTo, string $validFrom, string ...$days) use ($engagements): array {
+    $engagement = new Engagement();
+    $engagement->setUser(new App\Entity\User());
+    $engagement->setGageCents(158100);
+    $engagement->setRules(RulesetCodec::toArray(Rulesets::tvFfs2024()));
+    $engagement->setValidFrom(new DateTimeImmutable($validFrom));
+    $engagement->setValidTo($validTo === null ? null : new DateTimeImmutable($validTo));
+
+    // Fixed entries in [from, to), like DayInputBuilder reads them.
+    $inputs = new class(array_map(static fn (string $day): DayInput => shift(date('Y-m-d', strtotime($day)), '08:00', '19:45', 45), $days)) extends DayInputBuilder {
+        public function __construct(private readonly array $all)
+        {
+        }
+
+        public function build(Engagement $engagement, DateTimeImmutable $from, DateTimeImmutable $to, array $drafts = []): array
+        {
+            return array_values(array_filter($this->all, static fn (DayInput $i): bool => $i->begin >= $from && $i->begin < $to));
+        }
+    };
+    $sums = (new EngagementTotals(new FilmWeekService($inputs, weekCalc(), dayCalc(), $engagements), $engagements))->current($engagement);
+
+    return [$sums->days, $sums->work, $sums->cents > 0];
+};
+
+$week = ['monday last week', 'tuesday last week', 'monday this week', 'sunday this week', 'monday next week'];
+check('totals: up to this Sunday', [4, 4 * 11 * 60, true], $totals(null, '-1 month', ...$week));
+check('totals: contract over in the middle of a week', [1, 11 * 60, true], $totals('monday last week', '-1 month', ...$week));
+check('totals: contract ends later', 4, $totals('+1 month', '-1 month', ...$week)[0]);
+check('totals: not started', [0, 0, false], $totals(null, '+1 month', ...$week));
