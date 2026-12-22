@@ -17,7 +17,7 @@ final class WeekPool
 {
     /**
      * @param list<DayResult> $days
-     * @param int $leastPerDay a shorter day counts this much, see TimeAccount
+     * @param int $leastPerDay a begun day counts this much, see TimeAccount
      */
     public static function minutes(array $days, Ruleset $rules, int $leastPerDay = 0): int
     {
@@ -31,7 +31,7 @@ final class WeekPool
             if (!$rules->countsAsDay($day->dayType)) {
                 continue;
             }
-            $counted = max($day->countedMinutes, $leastPerDay);
+            $counted = $day->workMinutes > 0 ? max($day->countedMinutes, $leastPerDay) : 0;
             if ($day->dayNumber <= Units::WEEK_WORKDAYS) {
                 $regular += $counted;
                 continue;

@@ -13,6 +13,8 @@ use KimaiPlugin\DrehzettelBundle\Entity\Engagement;
  */
 class TimeAccountService
 {
+    private const DATE_FORMAT = 'Y-m-d';
+
     public function __construct(
         private readonly FilmWeekService $weeks,
         private readonly EngagementService $engagements,
@@ -49,10 +51,24 @@ class TimeAccountService
         }
 
         $rules = $this->engagements->ruleset($engagement);
-        $done = array_filter($weeks, static fn (WeekResult $w): bool => $w->days !== [] && $w->days[array_key_last($w->days)]->begin < $to);
-        $minutes = TimeAccount::minutes($done, $rules);
+        $until = $to->modify('-1 day');
 
-        return new AccountBalance($to->modify('-1 day'), $minutes, TimeAccount::valueCents($minutes, $this->engagements->terms($engagement), $rules));
+        $minutes = 0;
+        $unpaid = 0;
+        foreach ($weeks as $week) {
+            if (self::isOver($week, $until)) {
+                $minutes += TimeAccount::weekMinutes($week, $rules);
+                $unpaid += TimeAccount::unpaidMinutes($week, $rules);
+            }
+        }
+
+        return new AccountBalance($until, $minutes, TimeAccount::valueCents($minutes, $this->engagements->terms($engagement), $rules), $unpaid);
+    }
+
+    // By calendar date, like Period: an entry's time zone can differ from the user's.
+    private static function isOver(WeekResult $week, \DateTimeImmutable $until): bool
+    {
+        return $week->days !== [] && $week->days[array_key_last($week->days)]->begin->format(self::DATE_FORMAT) <= $until->format(self::DATE_FORMAT);
     }
 
     private function applies(Engagement $engagement): bool

@@ -290,7 +290,10 @@ Q1 erneut im Wortlaut gelesen.
     (12 h und 4 × 8 h: 0:45); beide stehen bei der Gage.
   - 6. Tag nach langen Tagen: nach TZ 5.4.3.2 S. 3 fallen die langen Stunden aus der Wochenzählung, der 6. Tag beginnt
     bei 50 h. 6 × 11 h: 21:15 (nach A.1.1 (2) wären es 22:30).
-  - Mindestens 8 h je begonnenem Tag (TZ 5.2.4): 5 × 10 h und Samstag 4 h sind 10:45.
+  - Mindestens 8 h je begonnenem Tag (TZ 5.2.4): 5 × 10 h und Samstag 4 h sind 10:45. Die Gage zählt den Tag wie gearbeitet (Frage 18): 5:45 davon stehen nicht darin,
+    die Oberfläche nennt das.
+  - Verminderte Gage: 25 % für jede Mehrarbeitsstunde (A.1.2), auch wo die Gage nach der Antwort des Eigentümers 50 % hat.
+    5 × 12 h: 25:00.
 - **[offen, gefragt]** Verminderte Wochengage: Wert einer Stunde Guthaben 1/50 (A.1.3 (1)) oder 1/40 (TZ 5.7.1), bei 1040
   also 20,80 oder 26,00. Bis dahin zeigt das Plugin dort nur Stunden.
 

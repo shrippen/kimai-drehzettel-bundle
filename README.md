@@ -116,17 +116,18 @@ Arbeitszeitverkürzung per TV FFS TZ 6, credit only (taking AZV days is not mode
 
 ## Time account
 
-TV FFS, annex Zeitkonto: overtime is collected as time and paid out after the production. The plugin shows that account beside the pay; its hours and surcharges **are included in the pay shown**, nothing is moved or left out. For engagements with a TV FFS ruleset and a weekly gage, on the week page, in the overview and in the PDF.
+TV FFS, annex Zeitkonto: overtime is collected as time and paid out after the production. The plugin shows that account beside the pay; it **never changes the pay**, and what it holds is included there, apart from the last row below. For engagements with a TV FFS ruleset and a weekly gage, on the week page, in the overview and in the PDF.
 
 | Week | Goes in | Credit |
 |---|---|---|
 | 5 × 11 h | 5 h over 50, 5 h at 25 % | 6:15 h |
 | 6 × 10 h | 10 h over 50, 5 h at 25 %, 5 h at 50 % | 13:45 h |
 | 6 × 8 h | under 50 h only the surcharge of the 6th day | 2:45 h |
-| 5 × 10 h, Saturday 4 h | the Saturday counts 8 h (TZ 5.2.4) | 10:45 h |
+| 5 × 10 h, Saturday 4 h | the Saturday counts 8 h (TZ 5.2.4); the pay counts 4 h, so 5:45 h are not in it and the page says so | 10:45 h |
 
 - Only surcharges of daily and weekly overtime go in, not those for nights, Saturdays, Sundays and holidays (A.1.1). AZV credit is separate (A.1.1).
-- An hour is worth 1/50 of the weekly gage (A.1.3). With a reduced gage (A.1.2: hours over 40) only hours are shown: the clauses name two values.
+- With a reduced gage (A.1.2) hours over 40 go in, each overtime hour with 25 %, also where the pay has 50 %.
+- An hour is worth 1/50 of the weekly gage (A.1.3). With a reduced gage only hours are shown: the clauses name two values.
 - A week counts once its last worked day is in the period, like weekly overtime.
 
 ## Working and rest time warnings

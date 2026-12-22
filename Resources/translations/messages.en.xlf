@@ -917,15 +917,23 @@ Best regards
       </trans-unit>
       <trans-unit id="dz.account.title" resname="drehzettel.account.title">
         <source>drehzettel.account.title</source>
-        <target>TV FFS, annex Zeitkonto: hours over 50 a week (reduced gage: 40) and overtime surcharges as time. Included in the pay.</target>
+        <target>TV FFS, annex Zeitkonto: hours over 50 a week (reduced gage: 40) and overtime surcharges as time. Does not change the pay.</target>
       </trans-unit>
       <trans-unit id="dz.account.week_line" resname="drehzettel.account.week_line">
         <source>drehzettel.account.week_line</source>
-        <target>Time account: %balance%, %week% of it from this week. Included in the pay.</target>
+        <target>Time account: %balance%, %week% of it from this week.</target>
       </trans-unit>
       <trans-unit id="dz.account.pdf_line" resname="drehzettel.account.pdf_line">
         <source>drehzettel.account.pdf_line</source>
-        <target>Time account (TV FFS, annex Zeitkonto) up to %date%: %balance%, included in the pay.</target>
+        <target>Time account (TV FFS, annex Zeitkonto) up to %date%: %balance%.</target>
+      </trans-unit>
+      <trans-unit id="dz.account.included" resname="drehzettel.account.included">
+        <source>drehzettel.account.included</source>
+        <target>Included in the pay.</target>
+      </trans-unit>
+      <trans-unit id="dz.account.unpaid" resname="drehzettel.account.unpaid">
+        <source>drehzettel.account.unpaid</source>
+        <target>Included in the pay except for %time%: shorter days count as the minimum day here, as worked in the pay.</target>
       </trans-unit>
     </body>
   </file>

@@ -14,7 +14,7 @@ The month next to the week, hours and pay so far for every engagement, a week pa
 - The overview shows hours, surcharges and pay so far for each engagement.
 - Hint for system administrators when a newer version exists. Their browser fetches `https://shrippen.github.io/versions.json` for it; turn it off under System > Settings > Drehzettel.
 - Ruleset "TV FFS 2024 (80 %)" for contracts with a reduced weekly gage (TZ 5.3.3): +25 % from the 9th hour of a day and the 41st of a week, +50 % from the 12th hour of a day, an hour is 1/40 of the gage. Enter the reduced gage in the engagement.
-- Overtime time account (TV FFS, annex Zeitkonto) for engagements with a TV FFS ruleset and a weekly gage: hours over 50 a week and the overtime surcharges as time, with their value, on the week page, in the overview and in the PDF. It is a second view of hours the pay already holds.
+- Overtime time account (TV FFS, annex Zeitkonto) for engagements with a TV FFS ruleset and a weekly gage: hours over 50 a week and the overtime surcharges as time, with their value, on the week page, in the overview and in the PDF. It is a second view and does not change the pay.
 #### Improved
 - Week page: more room per day, fields in a row below the day with "Save" and "Cancel", and no sideways scrolling on a phone or laptop.
 - The browser asks before unsaved input on the week page is lost.
@@ -43,7 +43,7 @@ Der Monat neben der Woche, Stunden und Gage bis heute je Engagement, eine Wochen
 - Die Übersicht zeigt je Engagement Stunden, Zuschläge und Gage bis heute.
 - Hinweis für System-Admins, wenn es eine neuere Version gibt. Ihr Browser ruft dafür `https://shrippen.github.io/versions.json` ab; abschaltbar unter System > Einstellungen > Drehzettel.
 - Regelwerk „TV FFS 2024 (80 %)“ für Verträge mit verminderter Wochengage (TZ 5.3.3): +25 % ab der 9. Tages- und der 41. Wochenstunde, +50 % ab der 12. Tagesstunde, eine Stunde ist 1/40 der Gage. Im Engagement die verminderte Gage eintragen.
-- Überstunden-Zeitkonto (TV FFS, Anlage Zeitkonto) für Engagements mit TV-FFS-Regelwerk und Wochengage: Stunden über 50 je Woche und die Mehrarbeitszuschläge als Zeit, mit ihrem Wert, auf der Wochenseite, in der Übersicht und im PDF. Es ist eine zweite Sicht auf Stunden, die in der Gage schon enthalten sind.
+- Überstunden-Zeitkonto (TV FFS, Anlage Zeitkonto) für Engagements mit TV-FFS-Regelwerk und Wochengage: Stunden über 50 je Woche und die Mehrarbeitszuschläge als Zeit, mit ihrem Wert, auf der Wochenseite, in der Übersicht und im PDF. Es ist eine zweite Sicht und ändert die Gage nicht.
 #### Verbessert
 - Wochenseite: mehr Platz je Tag, Eingabefelder in einer Zeile unter dem Tag mit „Speichern“ und „Abbrechen“, kein seitliches Scrollen auf Handy und Laptop.
 - Der Browser fragt nach, bevor ungespeicherte Eingaben der Wochenseite verloren gehen.

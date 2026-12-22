@@ -196,7 +196,7 @@
                 <div title="{{ 'drehzettel.account.title'|trans }}">{{ 'drehzettel.account.week_line'|trans({
                     '%balance%': v.account.seconds|duration ~ ' h' ~ (v.account.value is null ? '' : ' = ' ~ v.account.value|money(currency)),
                     '%week%': v.account.week|duration ~ ' h',
-                }) }}</div>
+                }) }} {{ v.account.unpaid > 0 ? 'drehzettel.account.unpaid'|trans({'%time%': v.account.unpaid|duration ~ ' h'}) : 'drehzettel.account.included'|trans }}</div>
             {%- endif -%}
         </div>
     {% endif %}

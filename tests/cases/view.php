@@ -109,8 +109,10 @@ check('view: not without pay', null, $builder->build($meta, $period, [$fiveWeek]
 // Time account: a line below the table, its value only where pay is shown.
 $account = new KimaiPlugin\DrehzettelBundle\Domain\AccountBalance(at('2026-03-08', '00:00'), 825, 41250);
 $line = static fn (TimesheetMeta $m, PdfOptions $o): ?string => $builder->build($m, $period, [$fiveWeek], $rules, $o, null, $account)['account'];
-check('view: time account', 'drehzettel.account.pdf_line(%date%=08.03.2026,%balance%=13:45 h = 412,50 €)', $line($payMeta, new PdfOptions([PdfOption::PAY])));
-check('view: time account without pay', 'drehzettel.account.pdf_line(%date%=08.03.2026,%balance%=13:45 h)', $line($meta, new PdfOptions([])));
+check('view: time account', 'drehzettel.account.pdf_line(%date%=08.03.2026,%balance%=13:45 h = 412,50 €) drehzettel.account.included', $line($payMeta, new PdfOptions([PdfOption::PAY])));
+check('view: time account without pay', 'drehzettel.account.pdf_line(%date%=08.03.2026,%balance%=13:45 h) drehzettel.account.included', $line($meta, new PdfOptions([])));
+$short = new KimaiPlugin\DrehzettelBundle\Domain\AccountBalance(at('2026-03-08', '00:00'), 645, null, 345);
+check('view: time account with a short day', 'drehzettel.account.unpaid(%time%=05:45 h)', strstr((string) $builder->build($meta, $period, [$fiveWeek], $rules, new PdfOptions([]), null, $short)['account'], 'drehzettel.account.unpaid'));
 
 // Helpers.
 check('options round trip', ['break', 'pay'], PdfOptions::fromKeys(['break', 'pay', 'bogus'])->toKeys());

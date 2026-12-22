@@ -140,10 +140,15 @@ class TimesheetViewBuilder
 
         $value = $showPay && $account->cents !== null ? ' = ' . Format::money($account->cents, $locale, $this->currency) : '';
 
-        return $this->labels->t('drehzettel.account.pdf_line', $locale, [
+        $line = $this->labels->t('drehzettel.account.pdf_line', $locale, [
             '%date%' => $account->until->format(self::SHORT_DATES[$locale]),
             '%balance%' => Format::hm($account->minutes) . ' h' . $value,
         ]);
+        $note = $account->unpaidMinutes > 0
+            ? $this->labels->t('drehzettel.account.unpaid', $locale, ['%time%' => Format::hm($account->unpaidMinutes) . ' h'])
+            : $this->labels->t('drehzettel.account.included', $locale);
+
+        return $line . ' ' . $note;
     }
 
     /**
