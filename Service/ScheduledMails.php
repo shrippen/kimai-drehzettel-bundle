@@ -65,14 +65,15 @@ class ScheduledMails
             return false;
         }
 
-        if ($this->days->build($engagement, $period->from, $period->endExclusive()) === []) {
-            $this->logger->info('Drehzettel: automatic mail of engagement {id} skipped, no entries from {from} to {to}', ['id' => $engagement->getId(), 'from' => $period->from->format('Y-m-d'), 'to' => $period->to->format('Y-m-d')]);
-            $this->history->automatic($engagement, $slot, $period, $settings->getEmail(), MailStatus::SKIPPED);
-
-            return false; // nothing worked: no empty timesheet
-        }
-
+        // Everything after the claim: an error must release the send time and not stop the other mails.
         try {
+            if ($this->days->build($engagement, $period->from, $period->endExclusive()) === []) {
+                $this->logger->info('Drehzettel: automatic mail of engagement {id} skipped, no entries from {from} to {to}', ['id' => $engagement->getId(), 'from' => $period->from->format('Y-m-d'), 'to' => $period->to->format('Y-m-d')]);
+                $this->history->automatic($engagement, $slot, $period, $settings->getEmail(), MailStatus::SKIPPED);
+
+                return false; // nothing worked: no empty timesheet
+            }
+
             $document = $this->pdf->export($engagement, $period, $engagement->getPdfOptions());
             $mail = $this->composer->compose($engagement, $period, $settings);
             $this->mailer->send($engagement->getUser(), $settings->getEmail(), $mail, $document);

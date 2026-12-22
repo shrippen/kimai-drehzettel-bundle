@@ -172,3 +172,16 @@ check('week after the contract: no mail, no log', [[], []], [$run->sent, $run->l
 // Ended on a Sunday: the week from Monday on is after it.
 $run = sendDue([mailSettings('a@example.test', '2026-03-15')], '2026-03-23 08:00', $nothing);
 check('week right after the contract: no log', [], $run->log);
+
+// One engagement whose days cannot be calculated: logged as failed, retried, the next one still gets its mail.
+$broken = static fn (string $email): array => $email === 'kaputt@example.test' ? throw new RuntimeException('bad day') : ['a day'];
+$two = static fn (): array => [mailSettings('kaputt@example.test'), mailSettings('b@example.test')];
+$caught = static function (Closure $send): MailRun|string {
+    try {
+        return $send();
+    } catch (RuntimeException $e) {
+        return 'thrown: ' . $e->getMessage();
+    }
+};
+$run = $caught(static fn (): MailRun => sendDue($two(), '2026-03-16 08:00', $broken));
+check('broken engagement: others are sent, failure logged', [['b@example.test'], ['kaputt@example.test failed bad day', 'b@example.test sent'], ['kaputt@example.test']], $run instanceof MailRun ? [$run->sent, $run->log, $run->released] : $run);
