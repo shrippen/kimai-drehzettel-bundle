@@ -44,6 +44,38 @@ final class Rulesets
     // A quarter-hour-rounded alternative: full break deduction, a third
     // (100 %) daily tier, and fixed surcharges for the 6th and 7th day
     // instead of pooling them into weekly overtime.
+    /**
+     * Contract with reduced weekly gage (80 %), TV FFS TZ 5.3.3. Not offered yet: it is
+     * right for days up to 10 h and hours 41-50 of a five-day week, the rest is asked of
+     * the owner (research/tv-ffs-zeitkonto-und-folgetage.md, "Verminderte Wochengage").
+     *
+     * TZ 5.4.4.2: hours 41-50, Monday to Friday, 25 %.
+     * TZ 5.7.1:   an hour is 1/40 of the weekly gage, 1/8 of the daily gage.
+     */
+    public static function tvFfs2024Reduced(): Ruleset
+    {
+        $full = self::tvFfs2024();
+
+        return new Ruleset(
+            name: 'TV FFS 2024 (80 %)',
+            defaultBreakMinutes: $full->defaultBreakMinutes,
+            breakRule: $full->breakRule,
+            freeBreakMinutes: $full->freeBreakMinutes,
+            workRounding: $full->workRounding,
+            surchargeRounding: $full->surchargeRounding,
+            dailyTiers: $full->dailyTiers,
+            weeklyTiers: [new Tier(40 * self::HOUR, 2500)],
+            weeklyGageHours: 40,
+            dailyGageHours: 8,
+            nightFromMinute: $full->nightFromMinute,
+            nightToMinute: $full->nightToMinute,
+            nightBasisPoints: $full->nightBasisPoints,
+            categorySurcharges: $full->categorySurcharges,
+            sixthDayBasisPoints: null,
+            seventhDayBasisPoints: null,
+        );
+    }
+
     public static function quarterHour(): Ruleset
     {
         return new Ruleset(

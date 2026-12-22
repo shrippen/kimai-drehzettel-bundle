@@ -235,3 +235,37 @@ Neu geprüft (Q1, Q3 erneut gelesen):
   **[Interpretation]** Pause wird anteilig auf beide Kalendertage verteilt; Samstag (TZ 5.6.4) immer
   zeitanteilig; zwei Ganztagszuschläge (Sonntag in einen Feiertag) → nur der höhere.
 - **D-17** AZV-Tage nehmen: später (roadmap).
+
+## Nachtrag 2026-12-22: Verminderte Wochengage, Zeitkonto, AZV-Tage nehmen
+
+Q1 erneut im Wortlaut gelesen.
+
+**Verminderte Wochengage**
+
+- **[Fakt]** TZ 5.3.3: „die Gage beträgt in diesem Fall 80% der Wochengage gemäß TZ 5.3.2“. TZ 5.7.1: Stunde = „1/40 der
+  Wochengage bzw. 1/8 der Tagesgage“.
+- **[Fakt]** TZ 5.4.4.1: „jede auf Anordnung geleistete Arbeit über die 8. Stunde pro Tag hinaus Mehrarbeit. Gleiches gilt
+  für die Arbeit am 6. und 7. Tag.“ TZ 5.4.4.2: „Die Abgeltung für Mehrarbeit für die 41. bis 50. Wochenstunde an den Tagen
+  von Montag bis Freitag beträgt zusätzlich zur zeitanteiligen Gage 25 %; für darüberhinausgehende Mehrarbeit gilt
+  TZ 5.4.3.2 entsprechend.“
+- **[Fakt]** Anlage A.1.2: „alle ab der 41. Stunde pro Woche in das Arbeitszeitkonto eingespeisten Arbeitsstunden zuzüglich
+  eines Zuschlages in Höhe von 25% bewertet“.
+- Eindeutig: bis 10 h am Tag, Montag bis Freitag, 41. bis 50. Stunde +25 %. `Rulesets::tvFfs2024Reduced()`, noch nicht wählbar.
+- **[offen, gefragt]** Tage über 10 h und Stunden über 50; Satz am 6./7. Tag; Tage über 8 h in einer Woche unter 41 h.
+- **[offen]** „angefangene Stunde“ steht nur in TZ 5.4.3.2/5.4.3.3, nicht in 5.4.4.2. Das Regelwerk rundet wie der volle
+  Vertrag auf.
+
+**Zeitkonto** (Wortlaut A.1.1 und A.1.3 oben)
+
+- Eindeutig: Stunden über 50 je Woche, dazu die Zuschläge der täglichen und wöchentlichen Mehrarbeit als Zeit, auch in
+  Wochen unter 50 h (TZ 5.4.3.2 S. 2). `Domain/TimeAccount`; bei offenen Fällen liefert es `null`, keinen Betrag.
+- **[offen, gefragt]** Stunden des 6./7. Tags und der 12. Tagesstunde (TZ 5.3.1 S. 3) in Wochen unter 50 h; Darstellung neben
+  der Gage.
+
+**AZV-Tage nehmen**
+
+- **[Fakt]** TZ 6.2: „arbeitsfreie Zeit in Höhe eines Drehtags von 10 Stunden“, „keine Auswirkung auf Zuschläge“. TZ 6.3:
+  „einen freien und bezahlten Tag (in der Zeit von Montag bis Freitag) zwischen dem 2. und 16. Drehtag“.
+- Folgt daraus: Der Tag liegt vor dem vollen Guthaben (20. Drehtag), das Guthaben ist bis dahin negativ.
+  `AzvBalance::leftMinutes()`, `Azv::canBeTakenOn()`.
+- **[offen, gefragt]** wie der Tag eingetragen wird, ob mit Vorgriff, ob mit 1/5 der Wochengage in der Woche.

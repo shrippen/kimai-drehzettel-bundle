@@ -108,10 +108,10 @@ Exported reference timesheets were the source. The PDFs stay local (`reference/`
 
 - [x] Warnings: > 12 h/day, > 60 h/week, rest time < 11 h (11.5 h after a begun 12th hour), shown on the week page
 - [x] Mail the week's PDF to the production office, remembers the last address per engagement
-- [ ] Reduced weekly pay contract (80 %) — deferred. TV FFS 5.4.4.2 routes hours 41-50 through the weekly
-      mechanism but hours beyond 50 through the *daily* tier mechanism (5.4.3.2), which the current
-      `Ruleset`/`WeekCalculator` split (independent daily tiers per day, one weekly pool) cannot express
-      without a real risk of an incorrect pay result. Needs a small model change, not a stopgap.
+- [ ] Reduced weekly pay contract (80 %) — deferred. The settled part is `Rulesets::tvFfs2024Reduced()`
+      (hours 41-50 at 25 %, an hour is 1/40), not offered in the catalog. Asked of the owner: days over
+      10 h (5.4.4.2 points to the daily tiers, A.1.2 says 25 % for all), 6th/7th day, long days in a
+      short week. When it is offered, `Azv::byDefault()` has to know its name.
 - [x] Holiday plugin integration for public holidays. `DayInputBuilder` now asks a `HolidayLookupInterface`
       before falling back to the weekday; a film day override still always wins. Default implementation
       (`NullHolidayLookup`) says no to everything, so the plugin behaves exactly as before when no holiday
@@ -124,7 +124,9 @@ Exported reference timesheets were the source. The PDFs stay local (`reference/`
       `dev/check.php` + `drehzettel:pdf` on the dev instance without the holiday plugin installed. Still
       needs a manual check with the holiday plugin actually installed once that's convenient to set up.
 - [ ] Overtime time account, TV FFS Anlage Zeitkonto A.1.1 (hours > 50/week plus overtime surcharges as
-      time; dissolved after production in 8 h days at 1/50 weekly fee, A.1.3) — deferred.
+      time; dissolved after production in 8 h days at 1/50 weekly fee, A.1.3) — deferred. `Domain/TimeAccount` calculates the weeks the text settles and gives
+      null for the others; no storage, no display. Asked of the owner: display beside the pay, 6th day
+      and 12th hour in weeks under 50 h.
       Source `research/tv-ffs-zeitkonto-und-folgetage.md`.
 - [x] AZV credit, TV FFS TZ 6.1-6.7 (D-9, PO decision 2026-09-25): `Domain/Azv`, `Service/AzvService`.
       2.5 h after 5 shooting days, 0.5 h per further one, per block of 20 (= 10 h = one AZV day); credit
@@ -141,7 +143,8 @@ Exported reference timesheets were the source. The PDFs stay local (`reference/`
       also when the flag is set by hand for a running production (TZ 6.7). The 2.5 h for days 21-25 are
       credited with day 26 per TZ 6.4 "ab dem 26. Drehtag" (D-14, 2026-09-25); the PA FAQ says "ab 25
       Drehtagen" (one day earlier, same total from day 26).
-- [ ] Taking AZV days (D-17: later) — not modelled. TZ 6.3: a "freien und bezahlten Tag (in der Zeit von Montag bis
+- [ ] Taking AZV days (D-17: later) — only the balance (`AzvBalance::leftMinutes()`) and the weekday rule; how a
+      day is entered, taken early and paid is asked of the owner. TZ 6.3: a "freien und bezahlten Tag (in der Zeit von Montag bis
       Freitag) zwischen dem 2. und 16. Drehtag", announced at least 5 days ahead by the employer; TZ 6.6:
       travel productions may give it at the end; TZ 10.4/10.5: AZV days can be appended after the contract
       end. Needs a day type "AZV-Tag" (no timesheet entry or a 0 h entry?), how it is paid under a weekly
