@@ -25,7 +25,7 @@ $account = static function (Ruleset $rules, array $perDay, DayType $first = DayT
         $begin = new DateTimeImmutable("2026-03-02 08:00 +$i days");
         $days[] = new DayInput($begin, $begin->modify("+$hours hours"), $i === 5 ? DayCategory::SATURDAY : DayCategory::WORKDAY, breakMinutes: 0, type: $i === 0 ? $first : DayType::WORKDAY);
     }
-    $week = weekCalc()->calc($days, $rules, null);
+    $week = weekCalc()->calc($days, $rules, new PayTerms(PayKind::WEEKLY, 150000));
     $hm = static fn (int $minutes): string => sprintf('%d:%02d', intdiv($minutes, 60), $minutes % 60);
 
     return [$hm(TimeAccount::weekMinutes($week, $rules)), $hm(TimeAccount::unpaidMinutes($week, $rules))];
@@ -65,6 +65,13 @@ check('account: not in the pay', [['10:45', '5:45'], ['3:00', '2:00'], ['13:45',
     $account($full, [11, 11, 11, 11, 4]),
     $account($full, [10, 10, 10, 10, 10, 10]),
 ]);
+// Filled up to the weekly gage, a short day among the first five is paid. 54 h + 6 h filled = 60 h
+check('account: short day filled up', ['0:00', '0:00', '0:00', '0:00'], array_map(static fn (array $w): string => $account(...$w)[1], [
+    [$full, [10, 10, 10, 10, 4, 10]],
+    [$full, [10, 10, 10, 4, 4, 10]],
+    [Rulesets::tvFfs2024Reduced(), [11, 11, 11, 11, 4]],
+    [Rulesets::tvFfs2024Reduced(), [8, 8, 8, 8, 4, 8]],
+]));
 // An entry without duration is no begun day; own rules may have no minimum day.
 check('account: empty entry', '0:00', $credit($full, [10, 10, 10, 10, 10, 0]));
 $noMinimum = RulesetCodec::fromArray(['minDayMinutes' => 0] + RulesetCodec::toArray($full));

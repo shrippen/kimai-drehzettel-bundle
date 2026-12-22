@@ -37,13 +37,15 @@ final class TimeAccount
     // Credit of one week in minutes.
     public static function weekMinutes(WeekResult $week, Ruleset $rules): int
     {
-        return self::credit($week, $rules, $rules->minDayMinutes);
+        return self::overMinutes($week, $rules, $rules->minDayMinutes) + self::surchargeMinutes($week, $rules, $rules->minDayMinutes);
     }
 
-    // The part the pay does not hold: short days raised to the minimum day.
+    // The part the pay does not hold: short days raised to the minimum day, less what fills the week up to the gage.
     public static function unpaidMinutes(WeekResult $week, Ruleset $rules): int
     {
-        return self::weekMinutes($week, $rules) - self::credit($week, $rules, 0);
+        $hours = self::overMinutes($week, $rules, $rules->minDayMinutes) - self::overMinutes($week, $rules, 0, $week->fillMinutes);
+
+        return max(0, $hours) + self::surchargeMinutes($week, $rules, $rules->minDayMinutes) - self::surchargeMinutes($week, $rules, 0);
     }
 
     // Null for a reduced gage: A.1.3 says 1/50, TZ 5.7.1 says 1/40 (asked of the owner), and without a gage.
@@ -58,18 +60,17 @@ final class TimeAccount
         return intdiv(2 * $minutes * $terms->gageCents + $denominator, 2 * $denominator);
     }
 
-    private static function credit(WeekResult $week, Ruleset $rules, int $leastPerDay): int
+    // Hours over those of the weekly gage. $filled: paid without work.
+    private static function overMinutes(WeekResult $week, Ruleset $rules, int $leastPerDay, int $filled = 0): int
     {
-        $worked = 0;
+        $counted = $filled;
         foreach ($week->days as $day) {
             if ($rules->countsAsDay($day->dayType) && $day->workMinutes > 0) {
-                $worked += max($day->workMinutes, $leastPerDay);
+                $counted += max($day->workMinutes, $leastPerDay);
             }
         }
 
-        $over = max(0, $worked - $rules->weeklyGageHours * Units::MINUTES_PER_HOUR);
-
-        return $over + self::surchargeMinutes($week, $rules, $leastPerDay);
+        return max(0, $counted - $rules->weeklyGageHours * Units::MINUTES_PER_HOUR);
     }
 
     // Surcharges of daily and weekly overtime as time: 5 h at 25 % are 75 min.
