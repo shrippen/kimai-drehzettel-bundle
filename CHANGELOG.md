@@ -30,8 +30,8 @@ The month next to the week, hours and pay so far for every engagement, a week pa
 - One engagement that cannot be calculated no longer stops the automatic mails of all others.
 - After an engagement's end no more mails are logged as "skipped".
 - Customers without a currency: gage and pay show EUR instead of no currency or "XXX".
-- Rules with a gage for 0 hours: week, month and PDF name the cause instead of an error page.
-- The API refuses an `activity` that is no number (`12abc` was read as 12) with `invalid_activity`.
+- Rules with a gage for 0 hours: week, month and PDF name the cause instead of an error page; the API answers a day summary with `invalid_rules`.
+- The API refuses an `activity` that is no positive whole number with 400 `invalid_activity`: `12abc` was read as 12, `abc` and `-1` gave 404. Programs that send such values need a change.
 #### Note
 - The day's note has 500 characters everywhere; the week page took 10,000 before. Longer descriptions already in Kimai stay whole until you edit the note.
 - Entries whose film day switch was turned off before 0.4.0 still count: it was not stored. Turn it off once more.
@@ -66,8 +66,8 @@ Der Monat neben der Woche, Stunden und Gage bis heute je Engagement, eine Wochen
 - Ein Engagement, das sich nicht berechnen lässt, hält die automatischen Mails der anderen nicht mehr auf.
 - Nach dem Ende eines Engagements werden keine Mails mehr als „übersprungen“ protokolliert.
 - Kunden ohne Währung: Gage und Beträge zeigen EUR statt keiner Währung oder „XXX“.
-- Regeln mit einer Gage für 0 Stunden: Woche, Monat und PDF nennen den Grund statt einer Fehlerseite.
-- Die API lehnt eine `activity` ab, die keine Zahl ist (`12abc` galt als 12), mit `invalid_activity`.
+- Regeln mit einer Gage für 0 Stunden: Woche, Monat und PDF nennen den Grund statt einer Fehlerseite; die API antwortet auf Tageswerte mit `invalid_rules`.
+- Die API lehnt eine `activity`, die keine positive ganze Zahl ist, mit 400 `invalid_activity` ab: `12abc` galt als 12, `abc` und `-1` gaben 404. Programme, die solche Werte schicken, müssen angepasst werden.
 #### Hinweis
 - Die Tagesnotiz hat überall 500 Zeichen; die Wochenseite nahm vorher 10.000. Längere Beschreibungen, die schon in Kimai stehen, bleiben ganz, bis du die Notiz bearbeitest.
 - Einträge, deren Schalter „Drehtag“ vor 0.4.0 ausgeschaltet wurde, zählen weiter, denn das wurde nicht gespeichert. Bitte noch einmal ausschalten.
