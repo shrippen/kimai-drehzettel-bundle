@@ -97,6 +97,29 @@
             }
         });
 
+        // Leaving with unsaved input: the browser asks first. A field counts as changed when it
+        // differs from what the server rendered, so a change taken back does not ask.
+        const changed = (field) => {
+            if (field.type === 'checkbox') {
+                return field.checked !== field.defaultChecked;
+            }
+            if (field.tagName !== 'SELECT') {
+                return field.value !== field.defaultValue;
+            }
+            const rendered = field.querySelector('option[selected]') || field.options[0];
+            return field.value !== rendered.value;
+        };
+
+        let saving = false;
+        form.addEventListener('submit', () => { saving = true; });
+        // Back from the page cache after saving: ask again.
+        window.addEventListener('pageshow', () => { saving = false; });
+        window.addEventListener('beforeunload', (event) => {
+            if (!saving && [...live.querySelectorAll('.dz-field')].some(changed)) {
+                event.preventDefault();
+            }
+        });
+
         // Modals (mail, engagement edit/delete) answer per kimai-plugin-ui GUIDELINES 3.6:
         // kpu.reload (kit.js) or 201 + x-modal-redirect (Kimai), no own listeners needed.
     });
