@@ -1,0 +1,70 @@
+<?php
+
+// The overview's totals are the sum of the week pages.
+
+/** Text of the first element with the XPath. */
+function textAt(string $html, string $path): string
+{
+    $page = new DOMDocument();
+    @$page->loadHTML('<?xml encoding="utf-8"?>' . $html);
+
+    return trim((string) (new DOMXPath($page))->query($path)->item(0)?->textContent);
+}
+
+// "59:45" -> 3585
+function minutesOf(string $text): int
+{
+    [$hours, $minutes] = explode(':', $text);
+
+    return 60 * (int) $hours + (int) $minutes;
+}
+
+// "2.012,50 €" -> 201250
+function centsOf(string $text): int
+{
+    return (int) preg_replace('/\D/', '', $text);
+}
+
+/** Work minutes and cents of the calendar weeks 10 to 15, added up from the week pages. */
+function weekPages(Browser $browser, int $engagement): array
+{
+    $work = $cents = 0;
+    foreach (range(10, 15) as $week) {
+        $html = $browser->get("/de/drehzettel/$engagement/week/2026/$week")['body'];
+        $work += minutesOf(textAt($html, '//tfoot//td[3]'));
+        $cents += centsOf(textAt($html, '//tfoot//td[last()]'));
+    }
+
+    return [$work, $cents];
+}
+
+/** The same two figures from the overview's columns. */
+function overviewTotals(Browser $browser): array
+{
+    $html = $browser->get('/de/drehzettel/')['body'];
+
+    return [minutesOf(textAt($html, '//td[contains(@class, "col_work")]')), centsOf(textAt($html, '//td[contains(@class, "col_pay")]'))];
+}
+
+return [
+    'overview totals are the sum of the weeks' => static function (World $world): void {
+        foreach (['03-02', '03-03', '03-30', '03-31', '04-01', '04-02', '04-03', '04-04', '04-07'] as $day) {
+            $world->entry('mia', "2026-$day 08:00", "2026-$day 20:45");
+        }
+        $engagement = $world->engagement('mia');
+        $mia = $world->browser('mia');
+
+        $weeks = weekPages($mia, $engagement);
+        same(true, min($weeks) > 0, 'there are hours and pay');
+        same($weeks, overviewTotals($mia), 'open-ended');
+
+        // Ends in the middle of week 14: later days count on neither side.
+        $world->change('kimai2_ext_drehzettel_engagement', $engagement, ['valid_to' => '2026-04-01']);
+        $ended = weekPages($mia, $engagement);
+        same(true, $ended[0] < $weeks[0], 'fewer hours');
+        same($ended, overviewTotals($mia), 'contract over');
+
+        $world->change('kimai2_ext_drehzettel_engagement', $engagement, ['valid_from' => date('Y-m-d', strtotime('+1 month')), 'valid_to' => null]);
+        same([0, 0], overviewTotals($mia), 'not started');
+    },
+];

@@ -879,6 +879,10 @@ Viele Grüße
         <source>drehzettel.month.split</source>
         <target>Eine Woche über den Monatswechsel steht in beiden Monaten, jeweils mit den Tagen, die dazugehören. Ihre Wochenmehrarbeit und die Gage dafür zählen im Monat des letzten Arbeitstags.</target>
       </trans-unit>
+      <trans-unit id="dz.totals.title" resname="drehzettel.totals.title">
+        <source>drehzettel.totals.title</source>
+        <target>Bis zum Ende dieser Woche oder des Engagements</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

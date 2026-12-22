@@ -4,10 +4,12 @@ namespace KimaiPlugin\DrehzettelBundle\Controller;
 
 use App\Controller\AbstractController;
 use KimaiPlugin\DrehzettelBundle\Domain\AzvBalance;
+use KimaiPlugin\DrehzettelBundle\Domain\Units;
 use KimaiPlugin\DrehzettelBundle\Entity\Engagement;
 use KimaiPlugin\DrehzettelBundle\Repository\EngagementRepository;
 use KimaiPlugin\DrehzettelBundle\Service\AzvService;
 use KimaiPlugin\DrehzettelBundle\Service\EngagementAccess;
+use KimaiPlugin\DrehzettelBundle\Service\EngagementTotals;
 use KimaiPlugin\DrehzettelBundle\Service\PageSetups;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -22,6 +24,7 @@ class OverviewController extends AbstractController
         private readonly EngagementAccess $access,
         private readonly PageSetups $pages,
         private readonly AzvService $azv,
+        private readonly EngagementTotals $totals,
     ) {
     }
 
@@ -37,6 +40,7 @@ class OverviewController extends AbstractController
             'manages' => $manages,
             'today' => new \DateTimeImmutable('today'),
             'azv' => $this->azvByEngagement($engagements),
+            'totals' => $this->totalsByEngagement($engagements),
         ]);
     }
 
@@ -57,5 +61,26 @@ class OverviewController extends AbstractController
         }
 
         return $balances;
+    }
+
+    /**
+     * Raw values for Kimai's filters: seconds and currency units.
+     *
+     * @param list<Engagement> $engagements
+     * @return array<int, array{work: int, surcharges: int, pay: ?float}>
+     */
+    private function totalsByEngagement(array $engagements): array
+    {
+        $totals = [];
+        foreach ($engagements as $engagement) {
+            $sums = $this->totals->current($engagement);
+            $totals[$engagement->getId()] = [
+                'work' => $sums->work * Units::SECONDS_PER_MINUTE,
+                'surcharges' => $sums->surcharges() * Units::SECONDS_PER_MINUTE,
+                'pay' => $engagement->getGageCents() > 0 ? Units::amount($sums->cents) : null,
+            ];
+        }
+
+        return $totals;
     }
 }

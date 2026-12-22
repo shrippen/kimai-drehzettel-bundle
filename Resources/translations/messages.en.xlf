@@ -879,6 +879,10 @@ Best regards
         <source>drehzettel.month.split</source>
         <target>A week across the turn of the month is listed in both months with the days that belong to each. Its weekly overtime and the pay for it count in the month of its last working day.</target>
       </trans-unit>
+      <trans-unit id="dz.totals.title" resname="drehzettel.totals.title">
+        <source>drehzettel.totals.title</source>
+        <target>Up to the end of this week or of the engagement</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

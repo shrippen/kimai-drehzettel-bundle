@@ -38,8 +38,9 @@ Everything is in Kimai's menu under **Drehzettel**. Every user sees their own en
 2. **Track the day:** a normal Kimai entry on the project. The form then shows the film fields (break, catering, category, extra pay). A travel day is set on the week page.
 3. **Week page:** the pencil opens a day, the check mark saves the week. Figures follow while you type; leaving with unsaved input asks first.
 4. **Month page:** hours, surcharges and pay per calendar week and for the month, to compare with the production's monthly statement. A week across the turn of the month is split; its weekly overtime counts in the month of its last working day, as in the month PDF.
-5. **Signature:** upload once, it is printed on every PDF of your own engagements.
-6. **Week PDF**, **Month PDF** or **Mail week PDF** from the week page's actions; the month PDF also from the month page.
+5. **Overview:** hours, surcharges and pay of each engagement so far: the sum of its weeks up to this one.
+6. **Signature:** upload once, it is printed on every PDF of your own engagements.
+7. **Week PDF**, **Month PDF** or **Mail week PDF** from the week page's actions; the month PDF also from the month page.
 
 On the command line, `bin/console drehzettel:week USER PROJECT-ID YEAR WEEK` prints a calculated week.
 
