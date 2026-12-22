@@ -100,6 +100,23 @@ class DayInputBuilder
         return $dates;
     }
 
+    /**
+     * Dates (Y-m-d) in [from, to) with an entry whose switch "Shooting day" is off.
+     *
+     * @return list<string>
+     */
+    public function leftOutDates(Engagement $engagement, \DateTimeImmutable $from, \DateTimeImmutable $to): array
+    {
+        $dates = [];
+        foreach ($this->timesheets->findClosed($engagement->getUser(), $engagement->getProject(), $from->modify('-1 day'), $to->modify('+1 day')) as $entry) {
+            if (FilmTime::isLeftOut($entry)) {
+                $dates[] = EngagementService::dateOf($entry)->format(self::DATE_FORMAT);
+            }
+        }
+
+        return $dates;
+    }
+
     // A draft is applied through a throw-away FilmDay, so both sources read alike.
     private function fromDraft(FilmDayDraft $draft): FilmDay
     {
@@ -129,9 +146,9 @@ class DayInputBuilder
 
         $valid = [];
         foreach ($entries as $entry) {
-            if (!$engagement->appliesToActivity($entry->getActivity())) {
-                // e.g. a private "Anfahrt"/commute activity on the same project - not
-                // film time, must not inflate the paid shooting-day span either.
+            if (!FilmTime::counts($engagement, $entry)) {
+                // e.g. a private "Anfahrt"/commute activity on the same project, or the entry's
+                // switch is off - not film time, must not inflate the paid shooting-day span either.
                 continue;
             }
             $begin = \DateTimeImmutable::createFromInterface($entry->getBegin());

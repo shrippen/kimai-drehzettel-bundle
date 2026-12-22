@@ -2,5 +2,5 @@
 # never grow; a raised or new entry needs its reason in the PR. Rewrite with --update.
 # Lines: exclude<TAB>glob | path<TAB>function or - for the file<TAB>metric=value ...
 exclude	Resources/views/_kit/*
-Form/TimesheetFormExtension.php	TimesheetFormExtension::buildForm	length=126
+Form/TimesheetFormExtension.php	TimesheetFormExtension::buildForm	length=122
 Service/TimesheetViewBuilder.php	TimesheetViewBuilder::build	ccn=16

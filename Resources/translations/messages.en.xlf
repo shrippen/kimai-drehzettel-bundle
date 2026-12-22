@@ -883,6 +883,18 @@ Best regards
         <source>drehzettel.totals.title</source>
         <target>Up to the end of this week or of the engagement</target>
       </trans-unit>
+      <trans-unit id="dz.week.break_default_short" resname="drehzettel.week.break_default_short">
+        <source>drehzettel.week.break_default_short</source>
+        <target>default</target>
+      </trans-unit>
+      <trans-unit id="dz.week.left_out" resname="drehzettel.week.left_out">
+        <source>drehzettel.week.left_out</source>
+        <target>No shooting day</target>
+      </trans-unit>
+      <trans-unit id="dz.week.left_out_help" resname="drehzettel.week.left_out_help">
+        <source>drehzettel.week.left_out_help</source>
+        <target>Does not count: "Shooting day" is off in the time entry.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

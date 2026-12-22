@@ -9,7 +9,7 @@ use KimaiPlugin\DrehzettelBundle\Repository\TimesheetRangeRepository;
 
 /**
  * Note of a film day = description of the day's Kimai entries (Domain\DayNote).
- * Entries of an activity the engagement excludes (a private commute) do not count.
+ * Entries that are no film time (FilmTime) do not count.
  */
 class DayNotes
 {
@@ -81,7 +81,7 @@ class DayNotes
 
         $byDate = [];
         foreach ($this->timesheets->findStarting($engagement->getUser(), $engagement->getProject(), $from->modify('-1 day'), $to->modify('+1 day')) as $entry) {
-            if (!$engagement->appliesToActivity($entry->getActivity())) {
+            if (!FilmTime::counts($engagement, $entry)) {
                 continue;
             }
             $key = EngagementService::dateOf($entry)->format(self::DATE_KEY);

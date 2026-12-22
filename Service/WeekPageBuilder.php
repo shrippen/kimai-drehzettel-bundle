@@ -37,6 +37,7 @@ class WeekPageBuilder
         private readonly MailRecipientRepository $mailRecipients,
         private readonly AzvService $azv,
         private readonly DayNotes $notes,
+        private readonly DayInputBuilder $inputs,
     ) {
     }
 
@@ -68,7 +69,7 @@ class WeekPageBuilder
             'currency' => $engagement->getCurrency(),
             'tiers' => array_map(static fn (Tier $t): float => Units::percent($t->basisPoints), $rules->dailyTiers),
             'night_percent' => Units::percent($rules->nightBasisPoints),
-            'rows' => $this->rows($result, $period, count($rules->dailyTiers), $hasPay),
+            'rows' => $this->rows($result, $period, count($rules->dailyTiers), $hasPay, $this->inputs->leftOutDates($engagement, $period->from, $period->endExclusive())),
             'film' => $this->filmValues($engagement, $period, $drafts),
             'sums' => $this->sums(PeriodSums::ofWeek($result, $period, $rules), $hasPay),
             'weekly' => $rules->weeklyTiers === [] ? null : $this->weekly($result, $rules->weeklyTiers),
@@ -81,11 +82,12 @@ class WeekPageBuilder
     }
 
     /**
-     * Seven rows Monday to Sunday; days without a timesheet entry are "empty".
+     * Seven rows Monday to Sunday; days without a timesheet entry that counts are "empty".
      *
+     * @param list<string> $leftOut dates with an entry marked as no shooting day
      * @return list<array<string, mixed>>
      */
-    private function rows(WeekResult $result, Period $period, int $tierCount, bool $hasPay): array
+    private function rows(WeekResult $result, Period $period, int $tierCount, bool $hasPay, array $leftOut): array
     {
         $byDate = [];
         foreach ($result->days as $day) {
@@ -97,7 +99,7 @@ class WeekPageBuilder
             $date = $period->from->modify("+$i days");
             $key = $date->format(self::DATE_KEY);
             $day = $byDate[$key] ?? null;
-            $rows[] = $day === null ? ['empty' => true, 'key' => $key, 'date' => Format::calendarDate($date)] : $this->row($day, $key, $date, $tierCount, $hasPay);
+            $rows[] = $day === null ? ['empty' => true, 'key' => $key, 'date' => Format::calendarDate($date), 'left_out' => \in_array($key, $leftOut, true)] : $this->row($day, $key, $date, $tierCount, $hasPay);
         }
 
         return $rows;

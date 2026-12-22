@@ -16,6 +16,84 @@ namespace App\Entity {
         }
     }
 
+    interface MetaTableTypeInterface
+    {
+    }
+
+    class TimesheetMeta implements MetaTableTypeInterface
+    {
+        private string $name = '';
+        private ?string $value = null;
+
+        public function setName(string $name): void
+        {
+            $this->name = $name;
+        }
+
+        public function getName(): string
+        {
+            return $this->name;
+        }
+
+        public function setValue(string $value): void
+        {
+            $this->value = $value;
+        }
+
+        public function getValue(): ?string
+        {
+            return $this->value;
+        }
+
+        public function setIsVisible(bool $visible): void
+        {
+        }
+    }
+
+    class Activity
+    {
+        public function getId(): int
+        {
+            return 3;
+        }
+    }
+
+    class Timesheet
+    {
+        /** @var array<string, TimesheetMeta> */
+        private array $meta = [];
+
+        public function __construct(private readonly \DateTime $begin, private readonly \DateTime $end)
+        {
+        }
+
+        public function getBegin(): \DateTime
+        {
+            return $this->begin;
+        }
+
+        public function getEnd(): \DateTime
+        {
+            return $this->end;
+        }
+
+        public function getActivity(): Activity
+        {
+            return new Activity();
+        }
+
+        public function getMetaField(string $name): ?TimesheetMeta
+        {
+            return $this->meta[$name] ?? null;
+        }
+
+        // Like Kimai: an existing field keeps its value.
+        public function setMetaField(TimesheetMeta $meta): void
+        {
+            $this->meta[$meta->getName()] ??= $meta;
+        }
+    }
+
     class Customer
     {
         public function __construct(private readonly ?string $currency = 'EUR')

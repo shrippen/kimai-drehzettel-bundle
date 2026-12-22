@@ -102,6 +102,7 @@ class FilmDayService
         foreach ($entriesAround as $entry) {
             // An entry on an activity the engagement excludes (e.g. a private commute)
             // never contributed to this film day, so it doesn't keep the row alive either.
+            // One with the switch turned off does: turning it on again brings the day back.
             if (!$engagement->appliesToActivity($entry->getActivity())) {
                 continue;
             }

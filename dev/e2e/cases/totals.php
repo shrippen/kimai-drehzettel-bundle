@@ -11,12 +11,12 @@ function textAt(string $html, string $path): string
     return trim((string) (new DOMXPath($page))->query($path)->item(0)?->textContent);
 }
 
-// "59:45" -> 3585
+// "59:45" -> 3585; the pay a phone shows in the same cell may follow
 function minutesOf(string $text): int
 {
-    [$hours, $minutes] = explode(':', $text);
+    preg_match('/^(\d+):(\d\d)/', $text, $time);
 
-    return 60 * (int) $hours + (int) $minutes;
+    return 60 * (int) $time[1] + (int) $time[2];
 }
 
 // "2.012,50 €" -> 201250

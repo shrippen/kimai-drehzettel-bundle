@@ -883,6 +883,18 @@ Viele Grüße
         <source>drehzettel.totals.title</source>
         <target>Bis zum Ende dieser Woche oder des Engagements</target>
       </trans-unit>
+      <trans-unit id="dz.week.break_default_short" resname="drehzettel.week.break_default_short">
+        <source>drehzettel.week.break_default_short</source>
+        <target>Standard</target>
+      </trans-unit>
+      <trans-unit id="dz.week.left_out" resname="drehzettel.week.left_out">
+        <source>drehzettel.week.left_out</source>
+        <target>Kein Drehtag</target>
+      </trans-unit>
+      <trans-unit id="dz.week.left_out_help" resname="drehzettel.week.left_out_help">
+        <source>drehzettel.week.left_out_help</source>
+        <target>Zählt nicht: „Drehtag“ ist im Zeiteintrag aus.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

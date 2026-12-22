@@ -248,9 +248,9 @@ Exported reference timesheets were the source. The PDFs stay local (`reference/`
         `shooting_day_number` (migration `Version20260926000000`), informational only, no
         auto-computation. Week grid (badge next to the date), timesheet form, PDF (below the
         date), film day API, day summary, ping feature `shootingDayNumber`.
-- [ ] Week view filter on the toggle state (still filters by engagement presence only) and an edit
-      mode for the week view (Variante C's other half) — not part of this pass, see
-      `research/ux-flows-film-day-data.md` "offen für die Umsetzung".
+- [x] Week view filter on the toggle state (`Service/FilmTime`, stored as an invisible custom field
+      of the entry, only when off) and an edit mode for the week view (Variante C's other half,
+      `_week_day_edit.html.twig`), see `research/ux-flows-film-day-data.md`.
 
 ### Phase 6 follow-up — UI polish, requested 2026-09-23
 
@@ -273,7 +273,7 @@ Exported reference timesheets were the source. The PDFs stay local (`reference/`
       (`EventSubscriber/MenuSubscriber.php`) — closer to the clapperboard-with-checkmark mark in
       `docs/icon.svg`; Tabler/FontAwesome menu icons are icon-font classes only, so an exact match to
       the custom SVG isn't possible without a deeper theme override, judged not worth it here.
-- [ ] Week view density: increased row padding (`.6rem 1rem` → `.9rem 1.25rem`), larger gaps and
+- [x] Week view density (finished with a Tabler table that fits 390 px, `_week_table.html.twig`): increased row padding (`.6rem 1rem` → `.9rem 1.25rem`), larger gaps and
       font sizes, and an explicit column-header row added to `week.html.twig` (previously none),
       styled to match Kimai's own muted-uppercase table headers. Checked live against
       `/timesheet/` and `/contract` for comparison. This narrows the density gap but is a targeted

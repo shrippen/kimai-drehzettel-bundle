@@ -1,0 +1,61 @@
+{#
+    Fields of one day, a full-width row below the day (see _week_table.html.twig). Hidden until the
+    pencil opens it. All days' fields are posted together, open or not: saving saves the week.
+#}
+{% set cell = 'col-6 col-sm-4 col-xl-2' %}
+<tr class="dz-edit-row table-active" id="dz-edit-{{ row.key }}">
+    <td colspan="{{ 6 + tier_count + (v.has_pay ? 1 : 0) }}" class="py-3">
+        <div class="row g-3 align-items-end">
+            <label class="{{ cell }}">
+                <span class="form-label">{{ 'drehzettel.week.break_minutes'|trans }}</span>
+                <input type="number" class="form-control dz-field" name="day[{{ row.key }}][break]" min="0" max="720" inputmode="numeric" placeholder="{{ v.default_break }}" value="{{ film.break ?? '' }}">
+            </label>
+            <label class="{{ cell }}">
+                <span class="form-label">{{ 'drehzettel.day_type.title'|trans }}</span>
+                <select class="form-select dz-field" name="day[{{ row.key }}][type]">
+                    {% for t in ['workday', 'travel'] %}
+                        <option value="{{ t }}" {% if type_val == t %}selected{% endif %}>{{ ('drehzettel.day_type.' ~ t)|trans }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="{{ cell }}">
+                <span class="form-label">{{ 'drehzettel.category.title'|trans }}</span>
+                <select class="form-select dz-field" name="day[{{ row.key }}][category]">
+                    <option value="">{{ 'drehzettel.category.auto'|trans }}</option>
+                    {% for c in ['workday', 'saturday', 'sunday', 'holiday'] %}
+                        <option value="{{ c }}" {% if cat_val == c %}selected{% endif %}>{{ ('drehzettel.category.' ~ c)|trans }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="{{ cell }}">
+                <span class="form-label">{{ 'drehzettel.production_day.title'|trans }}</span>
+                <input type="number" class="form-control dz-field" name="day[{{ row.key }}][production_day]" min="1" max="7" step="1" inputmode="numeric" placeholder="{{ row.day_number }}" title="{{ 'drehzettel.category.auto_short'|trans }}" value="{{ film.production_day ?? '' }}">
+            </label>
+            <label class="{{ cell }}">
+                <span class="form-label">{{ 'drehzettel.shooting_day.title'|trans }}</span>
+                <input type="number" class="form-control dz-field" name="day[{{ row.key }}][shooting_day]" min="1" max="999" step="1" inputmode="numeric" value="{{ shoot_val ?? '' }}">
+            </label>
+            <label class="{{ cell }}">
+                <span class="form-label">{{ 'drehzettel.extra_pay.title'|trans }} ({{ currency }})</span>
+                <input type="number" class="form-control dz-field" name="day[{{ row.key }}][extra_pay]" min="0" max="100000" step="0.01" inputmode="decimal" placeholder="0.00" value="{{ extra_val > 0 ? extra_val|number_format(2, '.', '') : '' }}">
+            </label>
+            {# A textarea: the note is the entries' description, which can have several lines. #}
+            <label class="col-12 col-md-8">
+                <span class="form-label">{{ 'drehzettel.note'|trans }}</span>
+                <textarea class="form-control dz-field" name="day[{{ row.key }}][note]" rows="2" maxlength="{{ constant('KimaiPlugin\\DrehzettelBundle\\Domain\\DayNote::MAX_LENGTH') }}">{{ note_val }}</textarea>
+            </label>
+            <div class="col-12 col-md-4">
+                <label class="form-check mb-3">
+                    {#- Unchecked boxes are not posted: the hidden 0 says "off", a missing key means "keep". -#}
+                    <input type="hidden" name="day[{{ row.key }}][catering]" value="0">
+                    <input type="checkbox" class="form-check-input dz-field" name="day[{{ row.key }}][catering]" {% if film.catering ?? false %}checked{% endif %}>
+                    <span class="form-check-label">{{ 'drehzettel.catering.title'|trans }}</span>
+                </label>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary">{{ 'action.save'|trans }}</button>
+                    <button type="button" class="btn dz-edit-cancel">{{ 'cancel'|trans }}</button>
+                </div>
+            </div>
+        </div>
+    </td>
+</tr>
