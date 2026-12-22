@@ -973,11 +973,11 @@ Viele Grüße
       </trans-unit>
       <trans-unit id="dz.note.locked" resname="drehzettel.note.locked">
         <source>drehzettel.note.locked</source>
-        <target>Gesperrt: Der Eintrag ist exportiert. Ändern geht nur mit Kimais Recht, exportierte Einträge zu bearbeiten.</target>
+        <target>Gesperrt: Kimai lässt diesen Eintrag nicht mehr ändern (exportiert, Sperrzeitraum oder gesperrtes Projekt).</target>
       </trans-unit>
       <trans-unit id="dz.note.refused" resname="drehzettel.note.refused">
         <source>drehzettel.note.refused</source>
-        <target>Notiz nicht gespeichert: Der Eintrag ist exportiert.</target>
+        <target>Notiz nicht gespeichert: Kimai lässt den Eintrag nicht mehr ändern.</target>
       </trans-unit>
       <trans-unit id="dz.invalid_rules.title" resname="drehzettel.invalid_rules.title">
         <source>drehzettel.invalid_rules.title</source>

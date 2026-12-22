@@ -164,7 +164,7 @@ final class DrehzettelApiController extends AbstractController
     #[Route(methods: ['PUT'], path: '/v1/film-days/{date}', name: 'drehzettel_api_film_day_put', requirements: ['date' => '\d{4}-\d{2}-\d{2}'])]
     #[OA\Response(response: 200, description: 'Saves the film day fields for this date (upsert). Partial: only keys present in the body change, others keep their stored value. null resets breakMinutes/category/productionDay/note to the ruleset default, extraPayCents to 0 and shootingDayNumber to none. note is written to the description of the day\'s first Kimai entry (the others are cleared); without an entry on that date it is not stored and the answer has note null.')]
     #[OA\Response(response: 400, description: 'code invalid_json, or invalid_value for a field: breakMinutes 0-720, productionDay 1-7, extraPayCents integer 0-10000000, shootingDayNumber 1-999, note at most 500 characters, catering boolean, category/dayType one of the known values.')]
-    #[OA\Response(response: 403, description: 'code forbidden: another user without drehzettel_manage; note_locked: another note for an exported entry without edit_exported_timesheet, nothing is saved.')]
+    #[OA\Response(response: 403, description: 'code forbidden: another user without drehzettel_manage; note_locked: another note for an entry Kimai has locked (exported, lockdown period, locked project), nothing is saved.')]
     #[OA\Response(response: 404, description: 'code no_engagement, unknown_project, unknown_user or unknown_activity.')]
     public function filmDayPut(Request $request, string $date): JsonResponse
     {
@@ -183,7 +183,7 @@ final class DrehzettelApiController extends AbstractController
             }
 
             if ($patch->hasNote() && $this->notes->refuses($engagement, ApiQuery::date($date, new \DateTimeImmutable()), $patch->noteText())) {
-                throw ApiError::noteLocked('The note is the description of an exported entry; changing it needs the permission edit_exported_timesheet. Nothing was saved.');
+                throw ApiError::noteLocked('The note is the description of an entry Kimai has locked (exported, lockdown period or locked project). Nothing was saved.');
             }
 
             $day = $this->filmDayService->patch($engagement, ApiQuery::date($date, new \DateTimeImmutable()), $patch);

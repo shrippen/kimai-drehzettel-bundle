@@ -10,7 +10,7 @@ class KimaiTimesheetWriter implements TimesheetWriter
     public function __construct(
         private readonly TimesheetService $service,
         private readonly AmountKeeper $amounts,
-        private readonly EngagementAccess $access,
+        private readonly EntryLock $lock,
     ) {
     }
 
@@ -21,6 +21,6 @@ class KimaiTimesheetWriter implements TimesheetWriter
 
     public function mayUpdate(Timesheet $timesheet): bool
     {
-        return !$timesheet->isExported() || $this->access->canEditExported();
+        return !$this->lock->isLocked($timesheet);
     }
 }

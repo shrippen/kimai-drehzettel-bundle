@@ -9,6 +9,6 @@ interface TimesheetWriter
 {
     public function update(Timesheet $timesheet): void;
 
-    // False for an exported entry without Kimai's right to change those.
+    // False for an entry Kimai has locked (see EntryLock).
     public function mayUpdate(Timesheet $timesheet): bool;
 }

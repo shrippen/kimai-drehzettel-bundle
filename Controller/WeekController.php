@@ -100,7 +100,7 @@ class WeekController extends AbstractController
 
         $this->flashSuccess('action.update.success');
         if ($refused) {
-            // Exported since the page was opened: everything else is saved.
+            // Locked since the page was opened: everything else is saved.
             $this->addFlash('warning', $this->pages->trans('drehzettel.note.refused'));
         }
 

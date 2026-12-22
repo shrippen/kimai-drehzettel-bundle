@@ -11,13 +11,11 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  *
  *   own engagement   permission "drehzettel"        weeks, PDF, signature
  *   any engagement   permission "drehzettel_manage" plus create, edit, rules, delete
- *   exported entry   Kimai's "edit_exported_timesheet" the note of its day
  */
 class EngagementAccess
 {
     private const PERMISSION_OWN = 'drehzettel';
     private const PERMISSION_MANAGE = 'drehzettel_manage';
-    private const PERMISSION_EXPORTED = 'edit_exported_timesheet';
 
     public function __construct(private readonly Security $security)
     {
@@ -26,11 +24,6 @@ class EngagementAccess
     public function canManage(): bool
     {
         return $this->security->isGranted(self::PERMISSION_MANAGE);
-    }
-
-    public function canEditExported(): bool
-    {
-        return $this->security->isGranted(self::PERMISSION_EXPORTED);
     }
 
     // At least one's own engagements: what an external client may offer at all.

@@ -973,11 +973,11 @@ Best regards
       </trans-unit>
       <trans-unit id="dz.note.locked" resname="drehzettel.note.locked">
         <source>drehzettel.note.locked</source>
-        <target>Locked: the entry is exported. Changing it needs Kimai's right to edit exported records.</target>
+        <target>Locked: Kimai no longer lets you change this entry (exported, lockdown period or locked project).</target>
       </trans-unit>
       <trans-unit id="dz.note.refused" resname="drehzettel.note.refused">
         <source>drehzettel.note.refused</source>
-        <target>Note not saved: the entry is exported.</target>
+        <target>Note not saved: Kimai no longer lets you change the entry.</target>
       </trans-unit>
       <trans-unit id="dz.invalid_rules.title" resname="drehzettel.invalid_rules.title">
         <source>drehzettel.invalid_rules.title</source>
