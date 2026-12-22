@@ -303,7 +303,8 @@ Q1 erneut im Wortlaut gelesen.
 - **[Fakt]** TZ 5.3.1: „so dass mit der Wochengage bis zu 50 Arbeitsstunden pro Kalenderwoche abgegolten sind“; A.1 (2): die
   Wochengage gilt 40 h „einschließlich von bis zu 10 weiteren Arbeitsstunden“ ab.
 - **[Entscheidung Eigentümer, 22.12.2026]** Fünf Arbeitstage zeigen mindestens die Wochengage: 5 × 8 h bei 1500 sind
-  1500,00 (vorher 1200,00). Die 12. Tagesstunde füllt nicht auf (TZ 5.3.1 S. 3), der 6. Tag zählt zu den 50 h.
+  1500,00 (vorher 1200,00). Die 12. Tagesstunde füllt nicht auf (TZ 5.3.1 S. 3), der 6. und 7. Tag kommen dazu (TZ 5.4.3.1): mit Samstag 8 h 1882,50.
+- **[offen, gefragt]** Zählt ein Reisetag als einer der fünf Tage? Bis dahin nein, wie bei der Wochenmehrarbeit.
 
 Ein Entwurf des Codes (Regelwerk 80 %, Zeitkonto, Abzug) liegt auf dem Branch `tariff-draft`. Er entscheidet die offenen
 Fälle noch nicht richtig und gehört erst mit den Antworten in `main`.

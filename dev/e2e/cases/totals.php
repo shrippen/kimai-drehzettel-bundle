@@ -98,5 +98,13 @@ return [
         $page = $world->browser('mia')->get('/de/drehzettel/' . $world->engagement('mia') . '/week/2026/10')['body'];
         same(150000, centsOf(textAt($page, '//tfoot//td[last()]')), 'pay of the week');
         same(1, preg_match('/aufgefüllt: 10:00 h, 300,00\s€/u', $page), 'hours filled up');
+
+        // Rules without weekly overtime and only four days: nothing to say, the footer is empty and hidden.
+        $id = $world->engagement('ben');
+        $rules = json_decode($world->row('kimai2_ext_drehzettel_engagement', $id, 'rules')['rules'], true);
+        $world->change('kimai2_ext_drehzettel_engagement', $id, ['rules' => json_encode(['weeklyTiers' => []] + $rules)]);
+        $world->entry('ben', '2026-03-02 08:00', '2026-03-02 16:45');
+        $page = $world->browser('ben')->get("/de/drehzettel/$id/week/2026/10")['body'];
+        same(1, preg_match('/data-dz-live="weekly"><\/div>/', $page), 'empty footer');
     },
 ];

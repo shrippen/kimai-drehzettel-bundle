@@ -12,7 +12,8 @@ use KimaiPlugin\DrehzettelBundle\Enum\ComplianceIssue;
  *    "nightMinutes": 0, "payCents": 36134, "extraPayCents": 2500, "warnings": [...]}
  *
  * payCents is the day's pay including extra pay, excluding weekly overtime
- * (that belongs to the week, see weeklyOvertimeMinutes). Null without a gage.
+ * (see weeklyOvertimeMinutes) and what fills a short week up to the weekly
+ * gage: both belong to the week. Null without a gage.
  *
  * azvMinutesToDate: AZV credit earned up to and including the date (TV FFS TZ 6),
  * null when the engagement earns none.

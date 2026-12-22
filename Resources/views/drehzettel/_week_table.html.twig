@@ -181,7 +181,7 @@
         </table>
     </div>
     {% if v.weekly is not null or v.has_pay %}
-        <div class="card-footer text-secondary small" data-dz-live="weekly">
+        <div class="card-footer dz-week-foot text-secondary small" data-dz-live="weekly">
             {%- if v.weekly is not null -%}
                 {%- set parts = [] -%}
                 {%- for part in v.weekly -%}

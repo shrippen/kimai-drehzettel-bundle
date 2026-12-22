@@ -19,6 +19,8 @@
         .dz-week-table .dz-edit-toggle .icon { margin: 0; }
         /* Note under the day's badges: two lines at most, full text in the title. */
         .dz-week-table .dz-note { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        /* Neither weekly overtime nor filled up: the live preview may still put a line in. */
+        .dz-week-foot:empty { display: none; }
     </style>
 {% endblock %}
 

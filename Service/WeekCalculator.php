@@ -37,6 +37,8 @@ use KimaiPlugin\DrehzettelBundle\Enum\PayKind;
  * a short one is filled up to the gage's hours:
  *
  *   5 x 8 h, gage for 50 h -> 40 h worked + 10 h filled
+ *
+ * The 6th and 7th day are paid on top (TV FFS 5.4.3.1).
  */
 class WeekCalculator
 {
@@ -138,13 +140,13 @@ class WeekCalculator
     }
 
     /**
-     * Minutes missing to the weekly gage's hours in a week of five or more working days.
+     * Minutes missing to the weekly gage's hours when days 1-5 were worked.
      *
      * @param list<DayResult> $days
      */
     private function fillMinutes(array $days, PayTerms $terms, Ruleset $rules): int
     {
-        $working = array_filter($days, static fn (DayResult $d): bool => $rules->countsAsDay($d->dayType));
+        $working = array_filter($days, static fn (DayResult $d): bool => $rules->countsAsDay($d->dayType) && $d->dayNumber <= Units::WEEK_WORKDAYS);
         if ($terms->kind !== PayKind::WEEKLY || \count($working) < Units::WEEK_WORKDAYS) {
             return 0;
         }
