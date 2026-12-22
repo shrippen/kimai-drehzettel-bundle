@@ -82,6 +82,24 @@ return [
         $form = $world->browser('kim')->get("/de/drehzettel/engagement/$broken/rules")['body'];
         same(1, preg_match('/<input(?=[^>]*weeklyGageHours)[^>]*min="1"/', $form), 'least gage hours');
     },
+    'rules with a gage for 0 hours: pages say what to correct' => static function (World $world): void {
+        $world->entry('mia', '2026-03-02 08:00', '2026-03-02 18:45');
+        $id = $world->engagement('mia');
+        $rules = json_decode($world->row('kimai2_ext_drehzettel_engagement', $id, 'rules')['rules'], true);
+        $world->change('kimai2_ext_drehzettel_engagement', $id, ['rules' => json_encode(['weeklyGageHours' => 0] + $rules)]);
+
+        $mia = $world->browser('mia');
+        $kim = $world->browser('kim');
+        foreach (['week/2026/10', 'month/2026/3', 'pdf/2026/10', 'pdf/month/2026/3'] as $path) {
+            $page = $mia->get("/de/drehzettel/$id/$path");
+            same([409, true], [$page['status'], str_contains($page['body'], 'Wochengage-Stunden')], $path);
+        }
+        $link = "/de/drehzettel/engagement/$id/rules";
+        same([false, true], [str_contains($mia->get("/de/drehzettel/$id/week/2026/10")['body'], $link), str_contains($kim->get("/de/drehzettel/$id/week/2026/10")['body'], $link)], 'link for those who may');
+
+        $answer = $mia->get('/api/drehzettel/v1/days/2026-03-02/summary?project=' . $world->projectId());
+        same([409, 'invalid_rules'], [$answer['status'], $answer['json']['code'] ?? null], 'API');
+    },
     'five short days show the full weekly gage' => static function (World $world): void {
         foreach (range(2, 6) as $day) {
             $world->entry('mia', "2026-03-0$day 08:00", "2026-03-0$day 16:45");

@@ -42,7 +42,8 @@
             {# A textarea: the note is the entries' description, which can have several lines. #}
             <label class="col-12 col-md-8">
                 <span class="form-label">{{ 'drehzettel.note'|trans }}</span>
-                <textarea class="form-control dz-field" name="day[{{ row.key }}][note]" rows="2" maxlength="{{ constant('KimaiPlugin\\DrehzettelBundle\\Domain\\DayNote::MAX_LENGTH') }}">{{ note_val }}</textarea>
+                <textarea class="form-control dz-field" name="day[{{ row.key }}][note]" rows="2" maxlength="{{ constant('KimaiPlugin\\DrehzettelBundle\\Domain\\DayNote::MAX_LENGTH') }}"{{ row.key in v.locked_notes ? ' readonly' }}>{{ note_val }}</textarea>
+                {% if row.key in v.locked_notes %}<span class="form-hint">{{ 'drehzettel.note.locked'|trans }}</span>{% endif %}
             </label>
             <div class="col-12 col-md-4">
                 <label class="form-check mb-3">

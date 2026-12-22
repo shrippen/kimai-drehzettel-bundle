@@ -74,14 +74,13 @@ class PayCalculator
      */
     private function weighted(int $baseMinutes, array $shares, PayTerms $terms, Ruleset $rules): int
     {
-        $hours = $terms->kind === PayKind::WEEKLY ? $rules->weeklyGageHours : $rules->dailyGageHours;
         $weighted = $baseMinutes * Units::BASIS_POINTS;
         foreach ($shares as $share) {
             $weighted += $share->minutes * $share->basisPoints;
         }
 
         $numerator = $terms->gageCents * $weighted;
-        $denominator = $hours * Units::MINUTES_PER_HOUR * Units::BASIS_POINTS;
+        $denominator = $rules->gageHours($terms->kind) * Units::MINUTES_PER_HOUR * Units::BASIS_POINTS;
 
         return $this->halfUp($numerator, $denominator);
     }

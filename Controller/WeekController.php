@@ -9,6 +9,7 @@ use KimaiPlugin\DrehzettelBundle\Entity\Engagement;
 use KimaiPlugin\DrehzettelBundle\Repository\EngagementRepository;
 use KimaiPlugin\DrehzettelBundle\Service\AzvDays;
 use KimaiPlugin\DrehzettelBundle\Service\EngagementAccess;
+use KimaiPlugin\DrehzettelBundle\Service\DayNotes;
 use KimaiPlugin\DrehzettelBundle\Service\FilmDayService;
 use KimaiPlugin\DrehzettelBundle\Service\MonthPageBuilder;
 use KimaiPlugin\DrehzettelBundle\Service\PageSetups;
@@ -40,6 +41,7 @@ class WeekController extends AbstractController
         private readonly PdfExporter $pdfExporter,
         private readonly PageSetups $pages,
         private readonly AzvDays $azvDays,
+        private readonly DayNotes $notes,
     ) {
     }
 
@@ -85,16 +87,22 @@ class WeekController extends AbstractController
 
         $period = Period::week($year, $week, $engagement->getUser()->getDateTimezone());
         $days = (array) $request->request->all('day');
+        $refused = false;
         foreach ($days as $dateKey => $fields) {
             $date = $period->day((string) $dateKey);
             if ($date === null) {
                 continue; // only accept dates of this week
             }
             $draft = $this->filmDays->draft($engagement, $date, (array) $fields);
+            $refused = $this->notes->refuses($engagement, $date, $draft->note) || $refused;
             $this->filmDays->save($engagement, $date, $draft->breakMinutes, $draft->catering, $draft->category, $draft->type, $draft->productionDay, $draft->note, $draft->extraPayCents, $draft->shootingDayNumber);
         }
 
         $this->flashSuccess('action.update.success');
+        if ($refused) {
+            // Exported since the page was opened: everything else is saved.
+            $this->addFlash('warning', $this->pages->trans('drehzettel.note.refused'));
+        }
 
         return $this->redirectToRoute('drehzettel_week', ['id' => $id, 'year' => $year, 'week' => $week]);
     }

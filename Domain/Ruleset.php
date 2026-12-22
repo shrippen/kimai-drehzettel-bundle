@@ -5,6 +5,7 @@ namespace KimaiPlugin\DrehzettelBundle\Domain;
 use KimaiPlugin\DrehzettelBundle\Enum\BreakRule;
 use KimaiPlugin\DrehzettelBundle\Enum\DayCategory;
 use KimaiPlugin\DrehzettelBundle\Enum\DayType;
+use KimaiPlugin\DrehzettelBundle\Enum\PayKind;
 use KimaiPlugin\DrehzettelBundle\Enum\ShortDays;
 use KimaiPlugin\DrehzettelBundle\Enum\TravelDays;
 
@@ -55,6 +56,17 @@ final class Ruleset
     public function countsAsDay(DayType $type): bool
     {
         return $type === DayType::WORKDAY || $this->travelDays === TravelDays::COUNTED;
+    }
+
+    // Hours the gage stands for; the hourly rate is gage / hours.
+    public function gageHours(PayKind $kind): int
+    {
+        $hours = $kind === PayKind::WEEKLY ? $this->weeklyGageHours : $this->dailyGageHours;
+        if ($hours < 1) {
+            throw new InvalidRules('The rules name a gage for 0 hours.');
+        }
+
+        return $hours;
     }
 
     // Minutes a day is paid and counted with. Travel time is no working time (TZ 12.1), it stays as it is.

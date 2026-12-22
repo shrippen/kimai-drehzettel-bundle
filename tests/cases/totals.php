@@ -92,4 +92,4 @@ $monday = new class extends DayInputBuilder {
 $rules = RulesetCodec::toArray(Rulesets::tvFfs2024());
 $weeks = new FilmWeekService($monday, weekCalc(), dayCalc(), $engagements, azvDays());
 $all = (new EngagementTotals($weeks, $engagements, new TimeAccountService($weeks, $engagements), $logger))->all([$one(1, ['weeklyGageHours' => 0] + $rules), $one(2, $rules)]);
-check('totals: one that cannot be calculated', [null, 11 * 60, ['Division by zero']], [$all[1], $all[2]?->sums->work, $logger->lines]);
+check('totals: one that cannot be calculated', [null, 11 * 60, ['The rules name a gage for 0 hours.']], [$all[1], $all[2]?->sums->work, $logger->lines]);

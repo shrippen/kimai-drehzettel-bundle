@@ -8,4 +8,7 @@ use App\Entity\Timesheet;
 interface TimesheetWriter
 {
     public function update(Timesheet $timesheet): void;
+
+    // False for an exported entry without Kimai's right to change those.
+    public function mayUpdate(Timesheet $timesheet): bool;
 }

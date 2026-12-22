@@ -971,6 +971,22 @@ Viele Grüße
         <source>drehzettel.week.short_counted</source>
         <target>Kurze Tage zählen mit den Mindest-Tagesstunden (TV FFS TZ 5.2.4): %time% h mehr</target>
       </trans-unit>
+      <trans-unit id="dz.note.locked" resname="drehzettel.note.locked">
+        <source>drehzettel.note.locked</source>
+        <target>Gesperrt: Der Eintrag ist exportiert. Ändern geht nur mit Kimais Recht, exportierte Einträge zu bearbeiten.</target>
+      </trans-unit>
+      <trans-unit id="dz.note.refused" resname="drehzettel.note.refused">
+        <source>drehzettel.note.refused</source>
+        <target>Notiz nicht gespeichert: Der Eintrag ist exportiert.</target>
+      </trans-unit>
+      <trans-unit id="dz.invalid_rules.title" resname="drehzettel.invalid_rules.title">
+        <source>drehzettel.invalid_rules.title</source>
+        <target>Mit diesen Regeln lässt sich nicht rechnen</target>
+      </trans-unit>
+      <trans-unit id="dz.invalid_rules" resname="drehzettel.invalid_rules">
+        <source>drehzettel.invalid_rules</source>
+        <target>In den Regeln dieses Engagements steht die Gage für 0 Stunden, es gibt also keinen Stundensatz. Wochengage-Stunden oder Tagesgage-Stunden in den Regeln eintragen.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

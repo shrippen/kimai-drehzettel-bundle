@@ -971,6 +971,22 @@ Best regards
         <source>drehzettel.week.short_counted</source>
         <target>Short days count as the minimum day (TV FFS TZ 5.2.4): %time% h more</target>
       </trans-unit>
+      <trans-unit id="dz.note.locked" resname="drehzettel.note.locked">
+        <source>drehzettel.note.locked</source>
+        <target>Locked: the entry is exported. Changing it needs Kimai's right to edit exported records.</target>
+      </trans-unit>
+      <trans-unit id="dz.note.refused" resname="drehzettel.note.refused">
+        <source>drehzettel.note.refused</source>
+        <target>Note not saved: the entry is exported.</target>
+      </trans-unit>
+      <trans-unit id="dz.invalid_rules.title" resname="drehzettel.invalid_rules.title">
+        <source>drehzettel.invalid_rules.title</source>
+        <target>The rules cannot be calculated</target>
+      </trans-unit>
+      <trans-unit id="dz.invalid_rules" resname="drehzettel.invalid_rules">
+        <source>drehzettel.invalid_rules</source>
+        <target>The rules of this engagement name a gage for 0 hours, so there is no hourly rate. Enter the weekly gage hours or daily gage hours in its rules.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

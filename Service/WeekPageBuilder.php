@@ -74,6 +74,7 @@ class WeekPageBuilder
             'night_percent' => Units::percent($rules->nightBasisPoints),
             'rows' => $this->rows($engagement, $result, $period, count($rules->dailyTiers), $this->inputs->leftOutDates($engagement, $period->from, $period->endExclusive())),
             'film' => $this->filmValues($engagement, $period, $drafts),
+            'locked_notes' => $this->notes->lockedDates($engagement, $period->from, $period->endExclusive()),
             'sums' => $this->sums(PeriodSums::ofWeek($result, $period, $rules), $hasPay),
             'weekly' => $rules->weeklyTiers === [] ? null : $this->weekly($result, $rules->weeklyTiers),
             'filled' => $hasPay && $result->fillMinutes > 0 ? ['seconds' => self::seconds($result->fillMinutes), 'pay' => Units::amount($result->fillCents)] : null,

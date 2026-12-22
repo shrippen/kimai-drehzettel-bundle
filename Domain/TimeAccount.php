@@ -47,7 +47,7 @@ final class TimeAccount
             return null;
         }
 
-        $denominator = $rules->weeklyGageHours * Units::MINUTES_PER_HOUR;
+        $denominator = $rules->gageHours($terms->kind) * Units::MINUTES_PER_HOUR;
 
         return intdiv(2 * $minutes * $terms->gageCents + $denominator, 2 * $denominator);
     }

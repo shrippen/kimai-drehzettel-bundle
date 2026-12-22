@@ -23,12 +23,15 @@ The month next to the week, hours and pay so far for every engagement, a week pa
 - An unknown activity gets the API error code `unknown_activity` instead of a general 404 page.
 - A week of five working days pays at least the weekly gage, also below 50 hours (TV FFS TZ 5.3.1); a travel day counts as one of the five. The week page and the PDF name the hours filled up.
 - A begun working day under 8 hours is paid as 8 hours and counts so for weekly overtime (TV FFS TZ 5.2.4), with the TV FFS rulesets. Week page and PDF name the hours added.
+- The note of an exported entry can only be changed with Kimai's right to edit exported entries, on the week page and in the API (`note_locked`). All other fields of the day stay editable.
 #### Fixed
 - Saving a day's note made Kimai calculate the entry anew and could change an amount or a duration that was imported or set by hand. Times and amounts now stay as they are.
 - The switch "Film day" in Kimai's entry form had no effect. Turned off, the entry now counts nowhere: not in week, month, PDF, mail, AZV or API.
 - One engagement that cannot be calculated no longer stops the automatic mails of all others.
 - After an engagement's end no more mails are logged as "skipped".
 - Customers without a currency: gage and pay show EUR instead of no currency or "XXX".
+- Rules with a gage for 0 hours: week, month and PDF name the cause instead of an error page.
+- The API refuses an `activity` that is no number (`12abc` was read as 12) with `invalid_activity`.
 #### Note
 - The day's note has 500 characters everywhere; the week page took 10,000 before. Longer descriptions already in Kimai stay whole until you edit the note.
 - Entries whose film day switch was turned off before 0.4.0 still count: it was not stored. Turn it off once more.
@@ -56,12 +59,15 @@ Der Monat neben der Woche, Stunden und Gage bis heute je Engagement, eine Wochen
 - Eine unbekannte Tätigkeit bekommt in der API den Fehlercode `unknown_activity` statt einer allgemeinen 404-Seite.
 - Eine Woche mit fünf Arbeitstagen zeigt mindestens die Wochengage, auch unter 50 Stunden (TV FFS TZ 5.3.1); ein Reisetag zählt als einer der fünf. Wochenseite und PDF nennen die aufgefüllten Stunden.
 - Ein angefangener Arbeitstag unter 8 Stunden wird mit 8 Stunden bezahlt und zählt so für die Wochenmehrarbeit (TV FFS TZ 5.2.4), bei den TV-FFS-Regelwerken. Wochenseite und PDF nennen die Stunden, die dazukommen.
+- Die Notiz eines exportierten Eintrags lässt sich nur noch mit Kimais Recht ändern, exportierte Einträge zu bearbeiten, auf der Wochenseite und in der API (`note_locked`). Alle anderen Felder des Tages bleiben änderbar.
 #### Behoben
 - Beim Speichern einer Tagesnotiz rechnete Kimai den Eintrag neu und konnte einen importierten oder von Hand gesetzten Betrag oder eine Dauer ändern. Zeiten und Beträge bleiben jetzt, wie sie sind.
 - Der Schalter „Drehtag“ in Kimais Eintragsformular hatte keine Wirkung. Ist er aus, zählt der Eintrag jetzt nirgends: nicht in Woche, Monat, PDF, Mail, AZV und API.
 - Ein Engagement, das sich nicht berechnen lässt, hält die automatischen Mails der anderen nicht mehr auf.
 - Nach dem Ende eines Engagements werden keine Mails mehr als „übersprungen“ protokolliert.
 - Kunden ohne Währung: Gage und Beträge zeigen EUR statt keiner Währung oder „XXX“.
+- Regeln mit einer Gage für 0 Stunden: Woche, Monat und PDF nennen den Grund statt einer Fehlerseite.
+- Die API lehnt eine `activity` ab, die keine Zahl ist (`12abc` galt als 12), mit `invalid_activity`.
 #### Hinweis
 - Die Tagesnotiz hat überall 500 Zeichen; die Wochenseite nahm vorher 10.000. Längere Beschreibungen, die schon in Kimai stehen, bleiben ganz, bis du die Notiz bearbeitest.
 - Einträge, deren Schalter „Drehtag“ vor 0.4.0 ausgeschaltet wurde, zählen weiter, denn das wurde nicht gespeichert. Bitte noch einmal ausschalten.
