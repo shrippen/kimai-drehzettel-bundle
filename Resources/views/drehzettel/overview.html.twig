@@ -21,13 +21,15 @@
             {{ kit.empty_state('drehzettel.overview.empty_own'|trans) }}
         {% endif %}
     {% else %}
+        {# The managers' extra column takes the room of the dates below 1400 px. #}
+        {% set dates = manages ? 'd-none d-xxl-table-cell' : 'd-none d-xl-table-cell' %}
         {% set columns = {
             'project': {class: 'alwaysVisible', orderBy: false, title: 'drehzettel.project'},
             'role': {class: 'd-none d-sm-table-cell', orderBy: false, title: 'drehzettel.role'},
             'user': {class: manages ? 'd-none d-md-table-cell' : 'd-none', orderBy: false, title: 'drehzettel.user'},
             'ruleset': {class: 'd-none d-xxl-table-cell', orderBy: false, title: 'drehzettel.ruleset'},
-            'valid_from': {class: 'd-none d-xl-table-cell w-min text-nowrap', orderBy: false, title: 'drehzettel.valid_from'},
-            'valid_to': {class: 'd-none d-xl-table-cell w-min text-nowrap', orderBy: false, title: 'drehzettel.valid_to'},
+            'valid_from': {class: dates ~ ' w-min text-nowrap', orderBy: false, title: 'drehzettel.valid_from'},
+            'valid_to': {class: dates ~ ' w-min text-nowrap', orderBy: false, title: 'drehzettel.valid_to'},
             'work': {class: 'd-none d-md-table-cell w-min text-nowrap text-end', orderBy: false, title: 'drehzettel.pdf.work'},
             'surcharges': {class: 'd-none d-xl-table-cell w-min text-nowrap text-end', orderBy: false, title: 'drehzettel.rules.surcharge_rounding'},
             'pay': {class: 'd-none d-md-table-cell w-min text-nowrap text-end', orderBy: false, title: 'drehzettel.pdf.pay'},
@@ -43,7 +45,7 @@
                     <td class="{{ datatable_column_class('drehzettel_engagements', 'project') }}">
                         <a href="{{ path('drehzettel_week', {id: e.id}) }}">{{ e.project.name }}</a>
                         <div class="d-sm-none small text-secondary">{{ e.role }}</div>
-                        <div class="d-md-none small text-secondary kpu-num">{{ total.work|duration }}{% if pay is not null %} · {{ pay }}{% endif %}</div>
+                        <div class="d-xl-none small text-secondary kpu-num"><span class="d-md-none">{{ total.work|duration }}{% if pay is not null %} · {{ pay }}{% endif %} · </span>{{ 'drehzettel.rules.surcharge_rounding'|trans }} {{ total.surcharges|duration }}</div>
                     </td>
                     <td class="{{ datatable_column_class('drehzettel_engagements', 'role') }}">{{ e.role }}</td>
                     <td class="{{ datatable_column_class('drehzettel_engagements', 'user') }}">{{ e.user.displayName }}</td>

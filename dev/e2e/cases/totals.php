@@ -25,25 +25,26 @@ function centsOf(string $text): int
     return (int) preg_replace('/\D/', '', $text);
 }
 
-/** Work minutes and cents of the calendar weeks 10 to 15, added up from the week pages. */
+/** Minutes of work and surcharges and cents of the calendar weeks 10 to 15, added up from the week pages. */
 function weekPages(Browser $browser, int $engagement): array
 {
-    $work = $cents = 0;
+    $work = $surcharges = $cents = 0;
     foreach (range(10, 15) as $week) {
         $html = $browser->get("/de/drehzettel/$engagement/week/2026/$week")['body'];
         $work += minutesOf(textAt($html, '//tfoot//td[3]'));
+        $surcharges += minutesOf(textAt($html, '//div[contains(@class, "kpu-kpi-label")][. = "Zuschläge"]/following-sibling::div[1]'));
         $cents += centsOf(textAt($html, '//tfoot//td[last()]'));
     }
 
-    return [$work, $cents];
+    return [$work, $surcharges, $cents];
 }
 
-/** The same two figures from the overview's columns. */
+/** The same three figures from the overview's columns. */
 function overviewTotals(Browser $browser): array
 {
     $html = $browser->get('/de/drehzettel/')['body'];
 
-    return [minutesOf(textAt($html, '//td[contains(@class, "col_work")]')), centsOf(textAt($html, '//td[contains(@class, "col_pay")]'))];
+    return [minutesOf(textAt($html, '//td[contains(@class, "col_work")]')), minutesOf(textAt($html, '//td[contains(@class, "col_surcharges")]')), centsOf(textAt($html, '//td[contains(@class, "col_pay")]'))];
 }
 
 return [
@@ -58,6 +59,11 @@ return [
         same(true, min($weeks) > 0, 'there are hours and pay');
         same($weeks, overviewTotals($mia), 'open-ended');
 
+        // Next week does not count yet.
+        $later = date('Y-m-d', strtotime('next monday'));
+        $world->entry('mia', "$later 08:00", "$later 20:45");
+        same($weeks, overviewTotals($mia), 'next week');
+
         // Ends in the middle of week 14: later days count on neither side.
         $world->change('kimai2_ext_drehzettel_engagement', $engagement, ['valid_to' => '2026-04-01']);
         $ended = weekPages($mia, $engagement);
@@ -65,6 +71,6 @@ return [
         same($ended, overviewTotals($mia), 'contract over');
 
         $world->change('kimai2_ext_drehzettel_engagement', $engagement, ['valid_from' => date('Y-m-d', strtotime('+1 month')), 'valid_to' => null]);
-        same([0, 0], overviewTotals($mia), 'not started');
+        same([0, 0, 0], overviewTotals($mia), 'not started');
     },
 ];
