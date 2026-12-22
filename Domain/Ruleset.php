@@ -69,10 +69,10 @@ final class Ruleset
         return $hours;
     }
 
-    // Minutes a day is paid and counted with. Travel time is no working time (TZ 12.1), it stays as it is.
+    // Minutes a begun day is paid and counted with. Travel time is no working time (TZ 12.1), it stays as it is.
     public function paidMinutes(DayType $type, int $workMinutes): int
     {
-        if ($type !== DayType::WORKDAY || $workMinutes === 0 || $this->shortDays === ShortDays::WORKED) {
+        if ($type !== DayType::WORKDAY || $this->shortDays === ShortDays::WORKED) {
             return $workMinutes;
         }
 

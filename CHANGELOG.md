@@ -22,7 +22,7 @@ The month next to the week, hours and pay so far for every engagement, a week pa
 - The browser asks before unsaved input on the week page is lost.
 - An unknown activity gets the API error code `unknown_activity` instead of a general 404 page.
 - A week of five working days pays at least the weekly gage, also below 50 hours (TV FFS TZ 5.3.1); a travel day counts as one of the five. The week page and the PDF name the hours filled up.
-- A begun working day under 8 hours is paid as 8 hours and counts so for weekly overtime (TV FFS TZ 5.2.4), with the TV FFS rulesets. Week page and PDF name the hours added.
+- A begun working day under 8 hours, even one shorter than its break, is paid as 8 hours and counts so for weekly overtime (TV FFS TZ 5.2.4), with the TV FFS rulesets. Week page and PDF name the hours added.
 - The note follows Kimai's locks, on the week page and in the API (`note_locked`): exported entries, lockdown periods and locked projects. Whoever may get around a lock in Kimai can do so here, too. All other fields of the day stay editable.
 #### Fixed
 - Saving a day's note made Kimai calculate the entry anew and could change an amount or a duration that was imported or set by hand. Times and amounts now stay as they are.
@@ -58,7 +58,7 @@ Der Monat neben der Woche, Stunden und Gage bis heute je Engagement, eine Wochen
 - Der Browser fragt nach, bevor ungespeicherte Eingaben der Wochenseite verloren gehen.
 - Eine unbekannte Tätigkeit bekommt in der API den Fehlercode `unknown_activity` statt einer allgemeinen 404-Seite.
 - Eine Woche mit fünf Arbeitstagen zeigt mindestens die Wochengage, auch unter 50 Stunden (TV FFS TZ 5.3.1); ein Reisetag zählt als einer der fünf. Wochenseite und PDF nennen die aufgefüllten Stunden.
-- Ein angefangener Arbeitstag unter 8 Stunden wird mit 8 Stunden bezahlt und zählt so für die Wochenmehrarbeit (TV FFS TZ 5.2.4), bei den TV-FFS-Regelwerken. Wochenseite und PDF nennen die Stunden, die dazukommen.
+- Ein angefangener Arbeitstag unter 8 Stunden, auch einer kürzer als seine Pause, wird mit 8 Stunden bezahlt und zählt so für die Wochenmehrarbeit (TV FFS TZ 5.2.4), bei den TV-FFS-Regelwerken. Wochenseite und PDF nennen die Stunden, die dazukommen.
 - Die Notiz folgt Kimais Sperren, auf der Wochenseite und in der API (`note_locked`): exportierte Einträge, Sperrzeiträume und gesperrte Projekte. Wer eine Sperre in Kimai umgehen darf, darf es auch hier. Alle anderen Felder des Tages bleiben änderbar.
 #### Behoben
 - Beim Speichern einer Tagesnotiz rechnete Kimai den Eintrag neu und konnte einen importierten oder von Hand gesetzten Betrag oder eine Dauer ändern. Zeiten und Beträge bleiben jetzt, wie sie sind.

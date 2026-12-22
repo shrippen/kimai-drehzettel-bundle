@@ -38,6 +38,9 @@ class DayCalculator
 
     public function calc(DayInput $day, Ruleset $rules, ?PayTerms $terms, int $dayNumber = 1): DayResult
     {
+        // Begun is a day with any time on set, also when its break takes it all up (TZ 5.2.4).
+        $begun = $this->grossMinutes($day) > 0;
+
         // Rounded clock times, so the timesheet row adds up: begin/end/break shown give the work time.
         $day = $day->withTimes(
             $rules->workRounding->clock($day->begin, true),
@@ -47,7 +50,7 @@ class DayCalculator
         $break = $this->deductedBreak($day, $rules, $gross);
         $work = $rules->workRounding->apply($gross - $break);
 
-        $paid = $rules->paidMinutes($day->type, $work);
+        $paid = $begun ? $rules->paidMinutes($day->type, $work) : $work;
 
         // Travel time is paid like work time, without surcharges (TV FFS 12.1).
         $surcharged = $day->type === DayType::WORKDAY;
@@ -75,7 +78,7 @@ class DayCalculator
             dayType: $day->type,
             category: $day->category,
             note: $day->note,
-            underMinutes: $surcharged && $work > 0 ? max(0, $rules->minDayMinutes - $work) : 0,
+            underMinutes: $surcharged && $begun ? max(0, $rules->minDayMinutes - $work) : 0,
             extraPayCents: $day->extraPayCents,
             shootingDayNumber: $day->shootingDayNumber,
             productionDay: $day->productionDay,
