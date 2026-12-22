@@ -72,18 +72,26 @@ class OverviewController extends AbstractController
      * the engagement cannot be calculated.
      *
      * @param list<Engagement> $engagements
-     * @return array<int, ?array{work: int, surcharges: int, pay: ?float}>
+     * @return array<int, ?array{work: int, surcharges: int, pay: ?float, account: ?array{seconds: int, value: ?float}}>
      */
     private function totalsByEngagement(array $engagements): array
     {
         $all = $this->totals->all($engagements);
         $totals = [];
         foreach ($engagements as $engagement) {
-            $sums = $all[$engagement->getId()];
-            $totals[$engagement->getId()] = $sums === null ? null : [
+            $total = $all[$engagement->getId()];
+            if ($total === null) {
+                $totals[$engagement->getId()] = null;
+                continue;
+            }
+
+            $sums = $total->sums;
+            $account = $total->account;
+            $totals[$engagement->getId()] = [
                 'work' => $sums->work * Units::SECONDS_PER_MINUTE,
                 'surcharges' => $sums->surcharges() * Units::SECONDS_PER_MINUTE,
                 'pay' => $engagement->getGageCents() > 0 ? Units::amount($sums->cents) : null,
+                'account' => $account === null ? null : ['seconds' => $account->minutes * Units::SECONDS_PER_MINUTE, 'value' => $account->cents === null ? null : Units::amount($account->cents)],
             ];
         }
 

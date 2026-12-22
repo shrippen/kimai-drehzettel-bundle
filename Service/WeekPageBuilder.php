@@ -9,6 +9,7 @@ use KimaiPlugin\DrehzettelBundle\Domain\Period;
 use KimaiPlugin\DrehzettelBundle\Domain\PeriodSums;
 use KimaiPlugin\DrehzettelBundle\Domain\Share;
 use KimaiPlugin\DrehzettelBundle\Domain\Tier;
+use KimaiPlugin\DrehzettelBundle\Domain\TimeAccount;
 use KimaiPlugin\DrehzettelBundle\Domain\Units;
 use KimaiPlugin\DrehzettelBundle\Domain\WeekResult;
 use KimaiPlugin\DrehzettelBundle\Entity\Engagement;
@@ -38,6 +39,7 @@ class WeekPageBuilder
         private readonly AzvService $azv,
         private readonly DayNotes $notes,
         private readonly DayInputBuilder $inputs,
+        private readonly TimeAccountService $accounts,
     ) {
     }
 
@@ -79,6 +81,7 @@ class WeekPageBuilder
             'warnings' => $this->compliance->check($result, $this->weeks->lastDayBefore($engagement, $period->from)),
             'mail_to' => $this->mailRecipients->findForEngagement($engagement)?->getEmail() ?? '',
             'azv' => $this->azvValues($engagement, $period, $drafts),
+            'account' => $this->accountValues($engagement, $period, $result),
         ];
     }
 
@@ -228,6 +231,25 @@ class WeekPageBuilder
             'seconds' => self::seconds($balance->minutes()),
             'days' => $balance->days(),
             'shooting_days' => $balance->shootingDays,
+        ];
+    }
+
+    /**
+     * Time account up to the end of the week, null when the engagement has none.
+     *
+     * @return ?array{seconds: int, value: ?float, week: int}
+     */
+    private function accountValues(Engagement $engagement, Period $period, WeekResult $result): ?array
+    {
+        $balance = $this->accounts->balance($engagement, $period->endExclusive(), $result);
+        if ($balance === null) {
+            return null;
+        }
+
+        return [
+            'seconds' => self::seconds($balance->minutes),
+            'value' => $balance->cents === null ? null : Units::amount($balance->cents),
+            'week' => self::seconds(TimeAccount::weekMinutes($result, $this->engagements->ruleset($engagement))),
         ];
     }
 

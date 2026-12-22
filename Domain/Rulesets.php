@@ -14,6 +14,12 @@ final class Rulesets
     private const NIGHT_TO = 6 * Units::MINUTES_PER_HOUR;
     private const HOUR = Units::MINUTES_PER_HOUR;
 
+    // A preset of the tariff, by the name an engagement keeps.
+    public static function isTvFfs(string $name): bool
+    {
+        return \in_array($name, [self::tvFfs2024()->name, self::tvFfs2024Reduced()->name], true);
+    }
+
     // TV FFS of 12.10.2024, TZ 5.3 to 5.8.
     public static function tvFfs2024(): Ruleset
     {

@@ -2,6 +2,7 @@
 
 namespace KimaiPlugin\DrehzettelBundle\Service;
 
+use KimaiPlugin\DrehzettelBundle\Domain\EngagementTotal;
 use KimaiPlugin\DrehzettelBundle\Domain\Period;
 use KimaiPlugin\DrehzettelBundle\Domain\PeriodSums;
 use KimaiPlugin\DrehzettelBundle\Entity\Engagement;
@@ -16,16 +17,17 @@ class EngagementTotals
     public function __construct(
         private readonly FilmWeekService $weeks,
         private readonly EngagementService $engagements,
+        private readonly TimeAccountService $accounts,
         private readonly LoggerInterface $logger,
     ) {
     }
 
     /**
-     * Sums by engagement id. One that cannot be calculated (e.g. rules with a
+     * Totals by engagement id. One that cannot be calculated (e.g. rules with a
      * weekly gage for 0 hours) is logged and null, the others still show.
      *
      * @param list<Engagement> $engagements
-     * @return array<int, ?PeriodSums>
+     * @return array<int, ?EngagementTotal>
      */
     public function all(array $engagements): array
     {
@@ -42,7 +44,7 @@ class EngagementTotals
         return $sums;
     }
 
-    public function current(Engagement $engagement): PeriodSums
+    public function current(Engagement $engagement): EngagementTotal
     {
         $rules = $this->engagements->ruleset($engagement);
         $zone = $engagement->getUser()->getDateTimezone();
@@ -52,12 +54,14 @@ class EngagementTotals
             $to = $this->midnight($engagement->getValidTo(), $zone);
         }
         if ($to < $from) {
-            return PeriodSums::none($rules);
+            return new EngagementTotal(PeriodSums::none($rules), $this->accounts->ofWeeks($engagement, [], $from));
         }
 
         $period = Period::range($from, $to);
 
-        return PeriodSums::ofWeeks($this->weeks->period($engagement, $period->from, $period->endExclusive()), $period, $rules);
+        $weeks = $this->weeks->period($engagement, $period->from, $period->endExclusive());
+
+        return new EngagementTotal(PeriodSums::ofWeeks($weeks, $period, $rules), $this->accounts->ofWeeks($engagement, $weeks, $period->endExclusive()));
     }
 
     private function midnight(\DateTimeImmutable $date, \DateTimeZone $zone): \DateTimeImmutable

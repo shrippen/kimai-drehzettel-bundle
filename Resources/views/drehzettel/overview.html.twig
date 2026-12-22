@@ -27,6 +27,7 @@
     {% else %}
         {# The managers' extra column takes the room of the dates below 1400 px. #}
         {% set dates = manages ? 'd-none d-xxl-table-cell' : 'd-none d-xl-table-cell' %}
+        {% set with_account = totals|filter(t => t.account is defined and t.account is not null) is not empty %}
         {% set columns = {
             'project': {class: 'alwaysVisible', orderBy: false, title: 'drehzettel.project'},
             'role': {class: 'd-none d-sm-table-cell', orderBy: false, title: 'drehzettel.role'},
@@ -37,12 +38,14 @@
             'work': {class: 'd-none d-md-table-cell w-min text-nowrap text-end', orderBy: false, title: 'drehzettel.pdf.work'},
             'surcharges': {class: 'd-none d-xl-table-cell w-min text-nowrap text-end', orderBy: false, title: 'drehzettel.rules.surcharge_rounding'},
             'pay': {class: 'd-none d-md-table-cell w-min text-nowrap text-end', orderBy: false, title: 'drehzettel.pdf.pay'},
+            'account': {class: with_account ? 'd-none d-xl-table-cell w-min text-nowrap text-end' : 'd-none', orderBy: false, title: 'drehzettel.account.short'},
             'azv': {class: 'd-none d-xl-table-cell w-min text-nowrap', orderBy: false, title: 'drehzettel.azv.short'},
             'actions': {class: 'actions alwaysVisible', orderBy: false},
         } %}
         {{ tables.datatable_header('drehzettel_engagements', columns, null, {boxClass: 'card', columnConfig: false, sticky: false}) }}
             {% for e in engagements %}
                 {% set total = totals[e.id] %}
+                {% set account = total ? total.account : null %}
                 {% set work = total ? total.work|duration : '–' %}
                 {% set surcharges = total ? total.surcharges|duration : '–' %}
                 {% set pay = total.pay is not defined or total.pay is null ? null : total.pay|money(e.currency) %}
@@ -52,6 +55,7 @@
                         <a href="{{ path('drehzettel_week', {id: e.id}) }}">{{ e.project.name }}</a>
                         <div class="d-sm-none small text-secondary">{{ e.role }}</div>
                         <div class="d-xl-none small text-secondary kpu-num"><span class="d-md-none">{{ work }}{% if pay is not null %} · {{ pay }}{% endif %} · </span>{{ 'drehzettel.rules.surcharge_rounding'|trans }} {{ surcharges }}</div>
+                        {% if account %}<div class="d-xl-none small text-secondary kpu-num">{{ 'drehzettel.account.short'|trans }} {{ account.seconds|duration }}</div>{% endif %}
                     </td>
                     <td class="{{ datatable_column_class('drehzettel_engagements', 'role') }}">{{ e.role }}</td>
                     <td class="{{ datatable_column_class('drehzettel_engagements', 'user') }}">{{ e.user.displayName }}</td>
@@ -61,6 +65,7 @@
                     <td class="{{ datatable_column_class('drehzettel_engagements', 'work') }} kpu-num" title="{{ 'drehzettel.totals.title'|trans }}">{{ work }}</td>
                     <td class="{{ datatable_column_class('drehzettel_engagements', 'surcharges') }} kpu-num" title="{{ 'drehzettel.totals.title'|trans }}">{{ surcharges }}</td>
                     <td class="{{ datatable_column_class('drehzettel_engagements', 'pay') }} kpu-num" title="{{ 'drehzettel.totals.title'|trans }}">{{ pay ?? '–' }}</td>
+                    <td class="{{ datatable_column_class('drehzettel_engagements', 'account') }} kpu-num" title="{{ 'drehzettel.account.title'|trans }}">{% if account %}{{ account.seconds|duration }}{% if account.value is not null %}<div class="small text-secondary">{{ account.value|money(e.currency) }}</div>{% endif %}{% else %}–{% endif %}</td>
                     {% set balance = azv[e.id] ?? null %}
                     <td class="{{ datatable_column_class('drehzettel_engagements', 'azv') }} kpu-num" title="{{ 'drehzettel.azv.title'|trans }}">{% if balance %}{{ (balance.minutes * 60)|duration }}<div class="small text-secondary">{{ 'drehzettel.azv.days'|trans({'%count%': balance.days}) }}</div>{% else %}–{% endif %}</td>
                     <td class="{{ datatable_column_class('drehzettel_engagements', 'actions') }}">

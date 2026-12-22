@@ -124,10 +124,11 @@ Exported reference timesheets were the source. The PDFs stay local (`reference/`
       Not covered by `php tests/run.php` (needs Kimai entities); checked manually with `kimai:reload` +
       `dev/check.php` + `drehzettel:pdf` on the dev instance without the holiday plugin installed. Still
       needs a manual check with the holiday plugin actually installed once that's convenient to set up.
-- [ ] Overtime time account, TV FFS Anlage Zeitkonto A.1.1 (hours > 50/week plus overtime surcharges as
-      time; dissolved after production in 8 h days at 1/50 weekly fee, A.1.3) — deferred. Examples in the source below. Asked of
-      the owner: display beside the pay, 6th day, 12th hour and days under 8 h.
-      Source `research/tv-ffs-zeitkonto-und-folgetage.md`.
+- [x] Overtime time account, TV FFS Anlage Zeitkonto: `Domain/TimeAccount`, `Service/TimeAccountService`. A second
+      view beside the pay, on the week page, in the overview and the PDF (owner, 2026-12-22); it is not stored and
+      never changes the pay. Days count at least 8 h, the 6th day after long ones starts at 50 h, below 50 h only
+      the surcharges go in. Still asked: the value of an hour with a reduced gage (no amount is shown there).
+      Not modelled: dissolving it after production (A.1.3). Source `research/tv-ffs-zeitkonto-und-folgetage.md`.
 - [x] AZV credit, TV FFS TZ 6.1-6.7 (D-9, PO decision 2026-09-25): `Domain/Azv`, `Service/AzvService`.
       2.5 h after 5 shooting days, 0.5 h per further one, per block of 20 (= 10 h = one AZV day); credit
       only, separate from the time account (TZ 6.2). Engagement flag `azv` (null = TV FFS 2024 and start

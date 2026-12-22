@@ -15,11 +15,11 @@ for, as a page, a PDF, a mail and an API for other programs.
 | Path | Its one task |
 |---|---|
 | `Enum/` | The fixed choices of the domain (day type, catering, rounding, mail rhythm). |
-| `Domain/` | Values and rules without framework: ruleset, period, rounding, tiers, results, AZV, mail template and schedule, and the API's values (`Api*`, `DaySummary`, `FilmDayPatch`). |
+| `Domain/` | Values and rules without framework: ruleset, period, rounding, tiers, results, AZV, time account, mail template and schedule, and the API's values (`Api*`, `DaySummary`, `FilmDayPatch`). |
 | `Entity/` | What is stored: engagement, film day, custom ruleset, mail settings and log, signature. |
 | `Repository/` | The queries for those entities and for Kimai's timesheet entries of a period (`TimesheetRangeRepository`). |
 | `Migrations/` | One version file per schema change; `Service/SchemaStatus` finds pending ones. |
-| `Service/` | Every use case. Calculation (`DayCalculator`, `WeekCalculator`, `PayCalculator`, `ComplianceChecker`), engagements and film days (`EngagementService`, `FilmDayService`, `FilmTime`, `FilmWeekService`, `EngagementAccess`), output (`WeekPageBuilder`, `MonthPageBuilder`, `TimesheetViewBuilder`, `PdfExporter`, `DaySummaryService`), mail (`MailComposer`, `TimesheetMailer`, `ScheduledMails`, `MailHistory`). `AmountKeeper` stops Kimai from calculating times and amounts anew when a note is saved. `Holiday/` holds the adapter to the holiday plugin. |
+| `Service/` | Every use case. Calculation (`DayCalculator`, `WeekCalculator`, `PayCalculator`, `ComplianceChecker`), engagements and film days (`EngagementService`, `FilmDayService`, `FilmTime`, `FilmWeekService`, `EngagementTotals`, `AzvService`, `TimeAccountService`, `EngagementAccess`), output (`WeekPageBuilder`, `MonthPageBuilder`, `TimesheetViewBuilder`, `PdfExporter`, `DaySummaryService`), mail (`MailComposer`, `TimesheetMailer`, `ScheduledMails`, `MailHistory`). `AmountKeeper` stops Kimai from calculating times and amounts anew when a note is saved. `Holiday/` holds the adapter to the holiday plugin. |
 | `Controller/` | The plugin's own pages: overview, week, engagement, ruleset, mail, signature. |
 | `Controller/Api/` | The REST API for other programs (e.g. the Plasmai widget). |
 | `Form/` | Symfony forms, and `TimesheetFormExtension`, which adds the film day fields to Kimai's own entry form. |

@@ -284,14 +284,15 @@ Q1 erneut im Wortlaut gelesen.
 
 - Wert (A.1.3 (1)): 1/50 der Wochengage je Stunde; 13:45 h bei 1500 sind 412,50, wenn der Rest unter 8 h minutengenau
   zählt (der Text sagt „stundenweise“). 13:45 h sind 2 Beschäftigungstage (8:00 und ein Rest ab 4 h).
-- **[offen, gefragt]**
-  - Stunden des 6./7. Tags und der 12. Tagesstunde (TZ 5.3.1 S. 3) in Wochen unter 50 h.
-  - 6. Tag nach langen Tagen: nach TZ 5.4.3.2 S. 3 fallen die langen Stunden aus der Wochenzählung, der
-    6. Tag beginnt bei 50 h (5 h zu 25 %, dann 50 %); A.1.1 (2) zählt ab der 56. Wochenstunde 50 %.
-    6 × 11 h: 21:15 oder 22:30.
-  - Mindestens 8 h je begonnenem Tag (TZ 5.2.4): 5 × 10 h und Samstag 4 h sind 5:00 oder 10:45.
-  - Darstellung neben der Gage.
-  - Verminderte Wochengage: Wert einer Stunde Guthaben 1/50 (A.1.3 (1)) oder 1/40 (TZ 5.7.1), bei 1040 also 20,80 oder 26,00.
+- **[Entscheidungen Eigentümer, 22.12.2026]**
+  - Zusatzanzeige neben der Gage, „in der Gage enthalten“.
+  - Unter 50 h nur die Zuschläge, nicht die Stunden des 6./7. Tags (6 × 8 h: 2:45) und nicht die 12. Tagesstunde
+    (12 h und 4 × 8 h: 0:45); beide stehen bei der Gage.
+  - 6. Tag nach langen Tagen: nach TZ 5.4.3.2 S. 3 fallen die langen Stunden aus der Wochenzählung, der 6. Tag beginnt
+    bei 50 h. 6 × 11 h: 21:15 (nach A.1.1 (2) wären es 22:30).
+  - Mindestens 8 h je begonnenem Tag (TZ 5.2.4): 5 × 10 h und Samstag 4 h sind 10:45.
+- **[offen, gefragt]** Verminderte Wochengage: Wert einer Stunde Guthaben 1/50 (A.1.3 (1)) oder 1/40 (TZ 5.7.1), bei 1040
+  also 20,80 oder 26,00. Bis dahin zeigt das Plugin dort nur Stunden.
 
 **AZV-Tage nehmen**
 
@@ -309,6 +310,3 @@ Q1 erneut im Wortlaut gelesen.
 - **[Entscheidung Eigentümer, 22.12.2026]** Fünf Arbeitstage zeigen mindestens die Wochengage: 5 × 8 h bei 1500 sind
   1500,00 (vorher 1200,00). Die 12. Tagesstunde füllt nicht auf (TZ 5.3.1 S. 3), der 6. und 7. Tag kommen dazu (TZ 5.4.3.1): mit Samstag 8 h 1882,50.
 - **[offen, gefragt]** Zählt ein Reisetag als einer der fünf Tage? Bis dahin nein, wie bei der Wochenmehrarbeit.
-
-Ein Entwurf des Codes (Regelwerk 80 %, Zeitkonto, Abzug) liegt auf dem Branch `tariff-draft`. Er entscheidet die offenen
-Fälle noch nicht richtig und gehört erst mit den Antworten in `main`.

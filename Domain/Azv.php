@@ -58,7 +58,7 @@ final class Azv
      */
     public static function byDefault(string $rulesetName, \DateTimeImmutable $validFrom): bool
     {
-        return \in_array($rulesetName, [Rulesets::tvFfs2024()->name, Rulesets::tvFfs2024Reduced()->name], true) && $validFrom->format('Y-m-d') >= self::EFFECTIVE_FROM;
+        return Rulesets::isTvFfs($rulesetName) && $validFrom->format('Y-m-d') >= self::EFFECTIVE_FROM;
     }
 
     public static function eligible(Engagement $engagement): bool

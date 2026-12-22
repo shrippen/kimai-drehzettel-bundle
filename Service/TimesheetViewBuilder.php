@@ -2,6 +2,7 @@
 
 namespace KimaiPlugin\DrehzettelBundle\Service;
 
+use KimaiPlugin\DrehzettelBundle\Domain\AccountBalance;
 use KimaiPlugin\DrehzettelBundle\Domain\AzvBalance;
 use KimaiPlugin\DrehzettelBundle\Domain\DayResult;
 use KimaiPlugin\DrehzettelBundle\Domain\Format;
@@ -55,7 +56,7 @@ class TimesheetViewBuilder
      * @param list<WeekResult> $weeks
      * @return array<string, mixed>
      */
-    public function build(TimesheetMeta $meta, Period $period, array $weeks, Ruleset $rules, PdfOptions $options, ?AzvBalance $azv = null): array
+    public function build(TimesheetMeta $meta, Period $period, array $weeks, Ruleset $rules, PdfOptions $options, ?AzvBalance $azv = null, ?AccountBalance $account = null): array
     {
         $locale = $meta->locale === 'de' ? 'de' : 'en';
         $this->currency = $meta->currency;
@@ -91,7 +92,8 @@ class TimesheetViewBuilder
             'signature_lines' => $options->has(PdfOption::SIGNATURE_LINES),
             'signature_image' => $options->has(PdfOption::SIGNATURE_IMAGE) ? $meta->signatureDataUri : null,
             'signature_size' => $options->has(PdfOption::SIGNATURE_IMAGE) ? $this->signatureSize($meta->signatureDataUri) : null,
-            'azv' => $azv !== null && $azv->eligible ? $this->azvLine($azv, $locale) : null,
+            'azv' => $this->azvLine($azv, $locale),
+            'account' => $this->accountLine($account, $locale, $showPay),
         ];
     }
 
@@ -115,13 +117,32 @@ class TimesheetViewBuilder
     }
 
     // "AZV-Guthaben (TV FFS TZ 6) bis 30.06.2026: 12:30 h aus 25 Drehtagen, davon 1 AZV-Tag (10 h)."
-    private function azvLine(AzvBalance $azv, string $locale): string
+    private function azvLine(?AzvBalance $azv, string $locale): ?string
     {
+        if ($azv === null || !$azv->eligible) {
+            return null;
+        }
+
         return $this->labels->t('drehzettel.azv.pdf_line', $locale, [
             '%date%' => $azv->until->format(self::SHORT_DATES[$locale]),
             '%hours%' => Format::hm($azv->minutes()),
             '%shooting%' => $azv->shootingDays,
             '%days%' => $this->labels->t('drehzettel.azv.days', $locale, ['%count%' => $azv->days()]),
+        ]);
+    }
+
+    // "Zeitkonto (TV FFS) bis 31.03.2026: 13:45 h = 412,50 EUR, in der Gage enthalten."
+    private function accountLine(?AccountBalance $account, string $locale, bool $showPay): ?string
+    {
+        if ($account === null) {
+            return null;
+        }
+
+        $value = $showPay && $account->cents !== null ? ' = ' . Format::money($account->cents, $locale, $this->currency) : '';
+
+        return $this->labels->t('drehzettel.account.pdf_line', $locale, [
+            '%date%' => $account->until->format(self::SHORT_DATES[$locale]),
+            '%balance%' => Format::hm($account->minutes) . ' h' . $value,
         ]);
     }
 

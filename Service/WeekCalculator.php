@@ -7,19 +7,13 @@ use KimaiPlugin\DrehzettelBundle\Domain\DayResult;
 use KimaiPlugin\DrehzettelBundle\Domain\PayTerms;
 use KimaiPlugin\DrehzettelBundle\Domain\Ruleset;
 use KimaiPlugin\DrehzettelBundle\Domain\Share;
-use KimaiPlugin\DrehzettelBundle\Domain\Tiers;
 use KimaiPlugin\DrehzettelBundle\Domain\Units;
+use KimaiPlugin\DrehzettelBundle\Domain\WeekPool;
 use KimaiPlugin\DrehzettelBundle\Domain\WeekResult;
 use KimaiPlugin\DrehzettelBundle\Enum\PayKind;
 
 /**
- * One calendar week: days plus weekly overtime.
- *
- *   pool = max(0, regular - base) + pooled days
- *
- * regular: counted minutes of days 1-5 (daily overtime excluded)
- * base:    first weekly tier, TV FFS 50 h
- * pooled:  6th and 7th day when the rules give them no fixed surcharge
+ * One calendar week: days plus weekly overtime (WeekPool).
  *
  * Day N counts working days only. Travel time is paid like work time without
  * surcharges and is no working time (TV FFS 12.1), so a travel day neither
@@ -30,8 +24,6 @@ use KimaiPlugin\DrehzettelBundle\Enum\PayKind;
  * Ruleset option TravelDays::COUNTED makes travel days count for both:
  *
  *   Mon travel, Tue-Sun shooting -> Mon = day 1 ... Sun = day 7
- *
- * The pool runs through the weekly tiers: TV FFS 25 % for 5 h, then 50 %.
  *
  * A weekly gage covers a five-day week whatever its hours (TV FFS 5.3.1), so
  * a short one is filled up to the gage's hours:
@@ -74,8 +66,8 @@ class WeekCalculator
             $days[] = $this->days->calc($input, $rules, $terms, $input->productionDay ?? $counted);
         }
 
-        $pool = $this->poolMinutes($days, $rules);
-        $shares = $this->weeklyShares($pool, $rules);
+        $pool = WeekPool::minutes($days, $rules);
+        $shares = WeekPool::shares($pool, $rules);
         $weeklyCents = $terms === null ? null : $this->weeklyCents($shares, $terms, $rules);
 
         $fill = $terms === null ? 0 : $this->fillMinutes($days, $terms, $rules);
@@ -115,35 +107,6 @@ class WeekCalculator
     }
 
     /**
-     * @param list<DayResult> $days
-     */
-    private function poolMinutes(array $days, Ruleset $rules): int
-    {
-        if ($rules->weeklyTiers === []) {
-            return 0;
-        }
-
-        $regular = 0;
-        $pooled = 0;
-        foreach ($days as $day) {
-            if (!$rules->countsAsDay($day->dayType)) {
-                continue;
-            }
-            if ($day->dayNumber <= Units::WEEK_WORKDAYS) {
-                $regular += $day->countedMinutes;
-                continue;
-            }
-
-            // 6th/7th day with a fixed surcharge is paid on its own, not pooled.
-            if ($day->dayCountShare === null) {
-                $pooled += $day->countedMinutes;
-            }
-        }
-
-        return max(0, $regular - $rules->weeklyTiers[0]->afterMinutes) + $pooled;
-    }
-
-    /**
      * Minutes missing to the weekly gage's hours in a week of five working days or more.
      * The first five count, whatever number a day got by hand.
      *
@@ -160,20 +123,6 @@ class WeekCalculator
         $offset = array_sum(array_map(static fn (DayResult $d): int => min($d->workMinutes, $limit), $working));
 
         return max(0, $rules->weeklyGageHours * Units::MINUTES_PER_HOUR - $offset);
-    }
-
-    /**
-     * @return list<Share>
-     */
-    private function weeklyShares(int $pool, Ruleset $rules): array
-    {
-        if ($rules->weeklyTiers === []) {
-            return [];
-        }
-
-        $base = $rules->weeklyTiers[0]->afterMinutes;
-
-        return Tiers::split($rules->weeklyTiers, $base, $base + $pool, $rules->surchargeRounding);
     }
 
     /**

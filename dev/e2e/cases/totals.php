@@ -102,9 +102,27 @@ return [
         // Rules without weekly overtime and only four days: nothing to say, the footer is empty and hidden.
         $id = $world->engagement('ben');
         $rules = json_decode($world->row('kimai2_ext_drehzettel_engagement', $id, 'rules')['rules'], true);
-        $world->change('kimai2_ext_drehzettel_engagement', $id, ['rules' => json_encode(['weeklyTiers' => []] + $rules)]);
+        $world->change('kimai2_ext_drehzettel_engagement', $id, ['ruleset_name' => 'Eigenes', 'rules' => json_encode(['weeklyTiers' => []] + $rules)]);
         $world->entry('ben', '2026-03-02 08:00', '2026-03-02 16:45');
         $page = $world->browser('ben')->get("/de/drehzettel/$id/week/2026/10")['body'];
         same(1, preg_match('/data-dz-live="weekly"><\/div>/', $page), 'empty footer');
+    },
+    'time account stands on the week page, in the overview and the PDF' => static function (World $world): void {
+        // Six days of 10 h: 13:45 h. A week of 5 x 11 h before it: 6:15 h.
+        foreach (['02', '03', '04', '05', '06'] as $day) {
+            $world->entry('mia', "2026-03-$day 08:00", "2026-03-$day 19:45");
+        }
+        foreach (['09', '10', '11', '12', '13', '14'] as $day) {
+            $world->entry('mia', "2026-03-$day 08:00", "2026-03-$day 18:45");
+        }
+        $id = $world->engagement('mia');
+        $mia = $world->browser('mia');
+        $week = $mia->get("/de/drehzettel/$id/week/2026/11")['body'];
+        same(1, preg_match('/Zeitkonto: 20:00 h = 600,00\s€, davon 13:45 h aus dieser Woche/u', $week), 'week page');
+        same('20:00', substr(textAt($mia->get('/de/drehzettel/')['body'], '//td[contains(@class, "col_account")]'), 0, 5), 'overview');
+
+        // Daily gage: no account, neither line nor column.
+        $world->change('kimai2_ext_drehzettel_engagement', $id, ['pay_kind' => 'daily']);
+        same(false, str_contains($mia->get("/de/drehzettel/$id/week/2026/11")['body'], 'Zeitkonto'), 'daily gage');
     },
 ];

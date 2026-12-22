@@ -106,6 +106,12 @@ $filled = $builder->build($payMeta, $period, [$fiveWeek], $rules, new PdfOptions
 check('view: filled up to the weekly gage', ['drehzettel.week.filled(%time%=10:00,%amount%=300,00 €)', '1.500,00 €'], [$filled['weekly'], $filled['sums']['pay']]);
 check('view: not without pay', null, $builder->build($meta, $period, [$fiveWeek], $rules, new PdfOptions([]))['weeks'][0]['weekly']);
 
+// Time account: a line below the table, its value only where pay is shown.
+$account = new KimaiPlugin\DrehzettelBundle\Domain\AccountBalance(at('2026-03-08', '00:00'), 825, 41250);
+$line = static fn (TimesheetMeta $m, PdfOptions $o): ?string => $builder->build($m, $period, [$fiveWeek], $rules, $o, null, $account)['account'];
+check('view: time account', 'drehzettel.account.pdf_line(%date%=08.03.2026,%balance%=13:45 h = 412,50 €)', $line($payMeta, new PdfOptions([PdfOption::PAY])));
+check('view: time account without pay', 'drehzettel.account.pdf_line(%date%=08.03.2026,%balance%=13:45 h)', $line($meta, new PdfOptions([])));
+
 // Helpers.
 check('options round trip', ['break', 'pay'], PdfOptions::fromKeys(['break', 'pay', 'bogus'])->toKeys());
 check('options default has signature', true, PdfOptions::defaults()->has(PdfOption::SIGNATURE_LINES));

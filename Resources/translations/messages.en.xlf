@@ -911,6 +911,22 @@ Best regards
         <source>drehzettel.week.filled_help</source>
         <target>The weekly gage covers a week of five working days, also with fewer hours (TV FFS TZ 5.3.1).</target>
       </trans-unit>
+      <trans-unit id="dz.account.short" resname="drehzettel.account.short">
+        <source>drehzettel.account.short</source>
+        <target>Time account</target>
+      </trans-unit>
+      <trans-unit id="dz.account.title" resname="drehzettel.account.title">
+        <source>drehzettel.account.title</source>
+        <target>TV FFS, annex Zeitkonto: hours over 50 a week (reduced gage: 40) and overtime surcharges as time. Included in the pay.</target>
+      </trans-unit>
+      <trans-unit id="dz.account.week_line" resname="drehzettel.account.week_line">
+        <source>drehzettel.account.week_line</source>
+        <target>Time account: %balance%, %week% of it from this week. Included in the pay.</target>
+      </trans-unit>
+      <trans-unit id="dz.account.pdf_line" resname="drehzettel.account.pdf_line">
+        <source>drehzettel.account.pdf_line</source>
+        <target>Time account (TV FFS, annex Zeitkonto) up to %date%: %balance%, included in the pay.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
