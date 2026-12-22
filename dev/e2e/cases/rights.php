@@ -77,10 +77,17 @@ return [
             'month PDF' => ['get', '/pdf/month/2026/3'],
             'mail' => ['get', '/week/2026/10/mail'],
             'mail settings' => ['get', '/mail/settings'],
+            'send mail' => ['post', '/week/2026/10/mail'],
+            'save mail settings' => ['post', '/mail/settings'],
         ];
+        foreach (['edit', 'rules', 'delete'] as $page) {
+            $pages[$page] = ['get', $page];
+            $pages["save $page"] = ['post', $page];
+        }
 
         foreach ($pages as $name => [$method, $path]) {
-            $answer = $method === 'post' ? $ben->post($base . $path, []) : $ben->get($base . $path);
+            $url = $path[0] === '/' ? $base . $path : '/de/drehzettel/engagement/' . $world->engagement('mia') . "/$path";
+            $answer = $method === 'post' ? $ben->post($url, []) : $ben->get($url);
             same(403, $answer['status'], $name);
         }
     },
