@@ -108,7 +108,8 @@ Exported reference timesheets were the source. The PDFs stay local (`reference/`
 
 - [x] Warnings: > 12 h/day, > 60 h/week, rest time < 11 h (11.5 h after a begun 12th hour), shown on the week page
 - [x] Mail the week's PDF to the production office, remembers the last address per engagement
-- [ ] Reduced weekly pay contract (80 %) — deferred. Hours 41-50 at 25 % and an hour of 1/40 are settled.
+- [ ] Reduced weekly pay contract (80 %) — deferred. Hours 41-50, Monday to Friday, at 25 % and an
+      hour of 1/40 are settled.
       Asked of the owner: days over 10 h (5.4.4.2 points to the daily tiers, A.1.2 says 25 % for all),
       6th/7th day and Saturday, long days in a short week. Examples in
       `research/tv-ffs-zeitkonto-und-folgetage.md`, last section. `Azv::byDefault()` has to know the

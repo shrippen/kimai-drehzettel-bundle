@@ -260,13 +260,14 @@ Q1 erneut im Wortlaut gelesen.
   | 5 × 10 h | 50 × 26 + 10 × 6,50 | 1365,00 |
 
 - **[offen, gefragt]** Tage über 10 h und Stunden über 50; Satz am 6./7. Tag und an einem Samstag, der erst der 5. Tag ist
-  (Di–Sa: 5.4.4.2 nennt nur Montag bis Freitag); Tage über 8 h in einer Woche unter 41 h.
+  (Di–Sa: 5.4.4.2 nennt nur Montag bis Freitag); Tage über 8 h in einer Woche unter 41 h;
+  Tage unter 8 h (TZ 5.2.4: „mit mindestens 8 Stunden berechnet“): 4 × 10 h und 4 h sind bei 1040 1170,00 oder 1300,00.
 - **[offen]** „angefangene Stunde“ steht nur in TZ 5.4.3.2/5.4.3.3, nicht in 5.4.4.2: 5 × 8:15 h sind aufgerundet 1085,50,
   minutengenau 1080,63.
 
 **Zeitkonto**
 
-- Eindeutig: Stunden über 50 je Woche (A.1.1 (1)), dazu die Zuschläge der täglichen und wöchentlichen Mehrarbeit als Zeit,
+- Eindeutig, für die volle Wochengage: Stunden über 50 je Woche (A.1.1 (1)), dazu die Zuschläge der täglichen und wöchentlichen Mehrarbeit als Zeit,
   auch unter 50 h (TZ 5.4.3.2 S. 2). Tägliche Mehrarbeit zählt nicht noch einmal je Woche (TZ 5.4.3.2 S. 3):
 
   | Woche | Rechnung | Guthaben |
@@ -281,10 +282,12 @@ Q1 erneut im Wortlaut gelesen.
   zählt (der Text sagt „stundenweise“). 13:45 h sind 2 Beschäftigungstage (8:00 und ein Rest ab 4 h).
 - **[offen, gefragt]**
   - Stunden des 6./7. Tags und der 12. Tagesstunde (TZ 5.3.1 S. 3) in Wochen unter 50 h.
-  - 6. Tag nach langen Tagen: TZ 5.4.3.4 zählt neu (5 h zu 25 %, dann 50 %), A.1.1 (2) zählt ab der 56. Wochenstunde 50 %.
+  - 6. Tag nach langen Tagen: nach TZ 5.4.3.2 S. 3 fallen die langen Stunden aus der Wochenzählung, der
+    6. Tag beginnt bei 50 h (5 h zu 25 %, dann 50 %); A.1.1 (2) zählt ab der 56. Wochenstunde 50 %.
     6 × 11 h: 21:15 oder 22:30.
   - Mindestens 8 h je begonnenem Tag (TZ 5.2.4): 5 × 10 h und Samstag 4 h sind 5:00 oder 10:45.
   - Darstellung neben der Gage.
+  - Verminderte Wochengage: Wert einer Stunde Guthaben 1/50 (A.1.3 (1)) oder 1/40 (TZ 5.7.1), bei 1040 also 20,80 oder 26,00.
 
 **AZV-Tage nehmen**
 
