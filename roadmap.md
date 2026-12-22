@@ -111,7 +111,8 @@ Exported reference timesheets were the source. The PDFs stay local (`reference/`
 - [x] Reduced weekly pay contract (80 %), TZ 5.3.3/5.4.4: preset `Rulesets::tvFfs2024Reduced()`, no model change:
       daily tiers after 8 h (25 %) and 11 h (50 %), weekly base 40 h (25 %), an hour is 1/40. The owner chose
       (2026-12-22) daily tiers for days over 10 h, 25 % over 8 h also in short weeks and 25 % on the 6th/7th
-      day. Still asked: the 12th hour of such a day (now 50 %), rounding of a begun hour, the 6th day below 41 h, days under 8 h. Examples in
+      day. The 12th hour is 50 % on those days too, a begun hour counts whole,
+      the 6th day gets 25 % also below 41 h, days under 8 h count 8 h. Examples in
       `research/tv-ffs-zeitkonto-und-folgetage.md`, last section, and `tests/cases/reduced_gage.php`.
 - [x] Holiday plugin integration for public holidays. `DayInputBuilder` now asks a `HolidayLookupInterface`
       before falling back to the weekday; a film day override still always wins. Default implementation
@@ -127,7 +128,7 @@ Exported reference timesheets were the source. The PDFs stay local (`reference/`
 - [x] Overtime time account, TV FFS Anlage Zeitkonto: `Domain/TimeAccount`, `Service/TimeAccountService`. A second
       view beside the pay, on the week page, in the overview and the PDF (owner, 2026-12-22); it is not stored and
       never changes the pay. Days count at least 8 h, the 6th day after long ones starts at 50 h, below 50 h only
-      the surcharges go in. Still asked: the value of an hour with a reduced gage (no amount is shown there).
+      the surcharges go in. With a reduced gage an hour is worth 1/40.
       Not modelled: dissolving it after production (A.1.3). Source `research/tv-ffs-zeitkonto-und-folgetage.md`.
 - [x] AZV credit, TV FFS TZ 6.1-6.7 (D-9, PO decision 2026-09-25): `Domain/Azv`, `Service/AzvService`.
       2.5 h after 5 shooting days, 0.5 h per further one, per block of 20 (= 10 h = one AZV day); credit
@@ -313,7 +314,7 @@ session, and `php tests/run.php` (261 checks, unaffected) — not just `php -l`.
 - Under-time (`Unterstunden`): assumed to be the work time missing to 8 h on a shooting day. The source's info text could not be read, and no sample sheet has a day under 8 h with that column.
 - Unverified against real PDFs (no example with these cases): weekly overtime above 50 h, 6th/7th day, Sunday/holiday pay, Saturday pay. Invented weeks worked out from the tariff text match (`tests/fixtures/production_weeks.json`); the owner compares settled weeks as `tests/fixtures/ABGLEICH.md` says. The "Quarter-Hour Ruleset" preset copies the reference source's settings, but assumes: 6th/7th day surcharges stack with Saturday/Sunday surcharges; Sunday/holiday use the day rate.
 - Half-cent ties: the reference source shows 578.125 as 578.12; the plugin rounds half up (578.13). Tests allow 1 cent there.
-- Daily gage pays at least a full day (7:15 h -> 400.00 EUR in the daily-gage example). Weekly gage pays worked time; from five working days on it is filled up to the gage's hours (TZ 5.3.1, owner 2026-12-22). The 12th hour of a day does not fill, travel days are no working days (asked of the owner), the 6th and 7th day come on top (TZ 5.4.3.1).
+- Daily gage pays at least a full day (7:15 h -> 400.00 EUR in the daily-gage example). Weekly gage pays worked time, a begun working day at least 8 h (TZ 5.2.4, `Enum/ShortDays`, owner 2026-12-22); from five working days on it is filled up to the gage's hours (TZ 5.3.1, owner 2026-12-22). The 12th hour of a day does not fill, a travel day is one of the five (owner), the 6th and 7th day come on top (TZ 5.4.3.1).
 - Timesheet entries of one date are merged into one span (earliest begin to latest end). Gaps between entries are not treated as break.
 - **UX question raised while reworking the week/rules pages (see `research/ux-flows-film-day-data.md`,
   2026-09-22) — decided and built (Phase 6, 2026-09-23; new-entry live re-check added Phase 6 follow-up

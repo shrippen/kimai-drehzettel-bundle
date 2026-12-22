@@ -164,6 +164,7 @@ class WeekPageBuilder
             'surcharges' => self::seconds($sums->surcharges()),
             'night' => self::seconds($sums->night),
             'under' => self::seconds($sums->under),
+            'short' => self::seconds($sums->short),
             'catering' => $sums->catering,
             'pay' => $hasPay ? Units::amount($sums->cents) : null,
         ];
@@ -256,7 +257,7 @@ class WeekPageBuilder
     /**
      * Time account up to the end of the week, null when the engagement has none.
      *
-     * @return ?array{seconds: int, value: ?float, week: int, unpaid: int}
+     * @return ?array{seconds: int, value: ?float, week: int}
      */
     private function accountValues(Engagement $engagement, Period $period, WeekResult $result): ?array
     {
@@ -269,7 +270,6 @@ class WeekPageBuilder
             'seconds' => self::seconds($balance->minutes),
             'value' => $balance->cents === null ? null : Units::amount($balance->cents),
             'week' => self::seconds(TimeAccount::weekMinutes($result, $this->engagements->ruleset($engagement))),
-            'unpaid' => self::seconds($balance->unpaidMinutes),
         ];
     }
 

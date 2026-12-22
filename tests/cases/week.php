@@ -4,10 +4,12 @@ require_once dirname(__DIR__) . '/support.php';
 
 use KimaiPlugin\DrehzettelBundle\Domain\DayInput;
 use KimaiPlugin\DrehzettelBundle\Domain\PayTerms;
+use KimaiPlugin\DrehzettelBundle\Domain\RulesetCodec;
 use KimaiPlugin\DrehzettelBundle\Domain\Rulesets;
 use KimaiPlugin\DrehzettelBundle\Enum\DayCategory;
 use KimaiPlugin\DrehzettelBundle\Enum\DayType;
 use KimaiPlugin\DrehzettelBundle\Enum\PayKind;
+use KimaiPlugin\DrehzettelBundle\Enum\ShortDays;
 
 $tv = Rulesets::tvFfs2024();
 $app = Rulesets::quarterHour();
@@ -77,9 +79,25 @@ check('full gage: the 6th day comes on top', [600, 188250], $full($hours([8, 8, 
 $sixth = $hours([8, 8, 8, 8]);
 $sixth[] = new DayInput(new DateTimeImmutable('2025-06-20 08:00'), new DateTimeImmutable('2025-06-20 16:00'), breakMinutes: 0, productionDay: 6);
 check('full gage: a day number set by hand keeps it', [600, 158250], $full($sixth));
-// Travel is no working time (TZ 12.1): four working days.
-check('full gage: a travel day is no working day', [0, 120000], $full($hours([8, 8, 8, 8, 8], DayType::TRAVEL)));
-check('full gage: not for a daily gage', [0, 150000], $full($hours([8, 8, 8, 8, 8]), new PayTerms(PayKind::DAILY, 30000)));
+// A travel day is one of the five (owner), its hours are paid like work (TZ 12.1): 40 h + 10 h.
+check('full gage: a travel day is one of the five', [600, 150000], $full($hours([8, 8, 8, 8, 8], DayType::TRAVEL)));
+// Not needed as the fifth day it comes on top: 5 x 8 h filled up, 5 h of travel, Saturday 8 h at 25 %.
+check('full gage: travel beside five working days', [600, 171000], $full($hours([5, 8, 8, 8, 8, 8], DayType::TRAVEL)));
+
+// TZ 5.2.4: a begun day counts 8 h, for pay and overtime. 1500 + 8 x 30 + 5 h at 25 %, 3 h at 50 %;
+// the Saturday surcharge stays on the 4 h worked.
+check('short day: the 6th day', [0, 185250], $full($hours([10, 10, 10, 10, 10, 4])));
+check('short day: two days', [0, 54000], $full($hours([10, 4])));
+check('short day: inside a full week', [120, 150000], $full($hours([10, 10, 10, 10, 4])));
+check('short day: travel time stays', [0, 42000], $full($hours([4, 10], DayType::TRAVEL)));
+check('short day: an entry without time', [0, 30000], $full($hours([10, 0])));
+// Shown as before: 4 h worked, 4 h missing.
+$short = weekCalc()->calc($hours([4]), $tv, $gage)->days[0];
+check('short day: figures', [240, 240, 480], [$short->workMinutes, $short->underMinutes, $short->paidMinutes]);
+// Stored rules without the option: TV FFS copies follow the tariff, own rulesets keep their amounts.
+$stored = RulesetCodec::toArray($tv);
+unset($stored['shortDays']);
+check('short day: stored rules', [ShortDays::MINIMUM, ShortDays::WORKED], [RulesetCodec::fromArray($stored)->shortDays, RulesetCodec::fromArray(['name' => 'Eigenes'] + $stored)->shortDays]);
 
 // Errors.
 try {

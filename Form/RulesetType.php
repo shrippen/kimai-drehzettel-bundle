@@ -8,6 +8,7 @@ use KimaiPlugin\DrehzettelBundle\Enum\BreakRule;
 use KimaiPlugin\DrehzettelBundle\Enum\RoundingMode;
 use KimaiPlugin\DrehzettelBundle\Enum\RoundingUnit;
 use KimaiPlugin\DrehzettelBundle\Enum\SurchargeBasis;
+use KimaiPlugin\DrehzettelBundle\Enum\ShortDays;
 use KimaiPlugin\DrehzettelBundle\Enum\TravelDays;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\CallbackTransformer;
@@ -99,6 +100,11 @@ final class RulesetType extends AbstractType
         $builder->add('weeklyGageHours', NumberType::class, $this->hours('drehzettel.rules.weekly_gage_hours', 1, self::MAX_WEEK_HOURS, true, self::MIN_GAGE_HOURS));
         $builder->add('dailyGageHours', NumberType::class, $this->hours('drehzettel.rules.daily_gage_hours', 1, self::MAX_DAY_HOURS, true, self::MIN_GAGE_HOURS));
         $builder->add('minDayHours', NumberType::class, $this->hours('drehzettel.rules.min_day_hours', self::DAILY_STEP, self::MAX_DAY_HOURS, true));
+        $builder->add('shortDays', ChoiceType::class, [
+            'label' => 'drehzettel.rules.short_days',
+            'help' => 'drehzettel.rules.short_days_help',
+            'choices' => $this->enumChoices(ShortDays::cases(), 'drehzettel.rules.short_days.'),
+        ]);
 
         // Night
         foreach (['nightFrom' => 'drehzettel.rules.night_from', 'nightTo' => 'drehzettel.rules.night_to'] as $name => $label) {

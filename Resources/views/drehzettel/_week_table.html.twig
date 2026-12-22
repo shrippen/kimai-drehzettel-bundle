@@ -198,6 +198,9 @@
                 {%- endfor -%}
                 <div>{{ 'drehzettel.pdf.weekly_overtime'|trans({'%parts%': parts|join(', ')}) }}</div>
             {%- endif -%}
+            {%- if v.has_pay and v.sums.short > 0 -%}
+                <div>{{ 'drehzettel.week.short_paid'|trans({'%time%': v.sums.short|duration}) }}</div>
+            {%- endif -%}
             {%- if v.filled -%}
                 <div title="{{ 'drehzettel.week.filled_help'|trans }}">{{ 'drehzettel.week.filled'|trans({'%time%': v.filled.seconds|duration, '%amount%': v.filled.pay|money(currency)}) }}</div>
             {%- endif -%}
@@ -205,7 +208,7 @@
                 <div title="{{ 'drehzettel.account.title'|trans }}">{{ 'drehzettel.account.week_line'|trans({
                     '%balance%': v.account.seconds|duration ~ ' h' ~ (v.account.value is null ? '' : ' = ' ~ v.account.value|money(currency)),
                     '%week%': v.account.week|duration ~ ' h',
-                }) }} {{ v.account.unpaid > 0 ? 'drehzettel.account.unpaid'|trans({'%time%': v.account.unpaid|duration ~ ' h'}) : 'drehzettel.account.included'|trans }}</div>
+                }) }} {{ 'drehzettel.account.included'|trans }}</div>
             {%- endif -%}
         </div>
     {% endif %}

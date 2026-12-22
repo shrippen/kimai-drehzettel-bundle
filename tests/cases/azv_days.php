@@ -16,6 +16,7 @@ use KimaiPlugin\DrehzettelBundle\Domain\Rulesets;
 use KimaiPlugin\DrehzettelBundle\Domain\TimeAccount;
 use KimaiPlugin\DrehzettelBundle\Domain\WeekResult;
 use KimaiPlugin\DrehzettelBundle\Entity\Engagement;
+use KimaiPlugin\DrehzettelBundle\Enum\DayType;
 use KimaiPlugin\DrehzettelBundle\Enum\PayKind;
 
 // AZV days taken, TV FFS TZ 6.2/6.3: free and paid, 1/5 of the weekly gage. Gage 1500, an hour is 30.
@@ -36,6 +37,10 @@ check('azv day: a full week', [0, 150000], $paid($week($four(10), ['06'])));
 check('azv day: a short week', [8, 150000], $paid($week($four(8), ['06'])));
 check('azv day: no full week', [0, 120000], $paid($week(['02' => 10, '03' => 10, '04' => 10], ['06'])));
 check('azv day: beside five working days', [10, 180000], $paid($week($four(8) + ['07' => 8], ['06'])));
+// Travel 8 h, 3 x 8 h and an AZV day: 32 h + 10 h + 8 h.
+$travel = new DayInput(at('2026-03-02', '08:00'), at('2026-03-02', '16:00'), breakMinutes: 0, type: DayType::TRAVEL);
+$three = array_map(static fn (string $date): DayInput => shift("2026-03-$date", '08:00', '16:00', 0), ['03', '04', '05']);
+check('azv day: with a travel day', [8, 150000], $paid(weekCalc()->calc([$travel, ...$three], Rulesets::tvFfs2024(), new PayTerms(PayKind::WEEKLY, 150000), [at('2026-03-06', '00:00')])));
 check('azv day: alone', [0, 30000], $paid($week([], ['06'])));
 check('azv day: reduced gage', [0, 104000], $paid($week($four(8), ['06'], Rulesets::tvFfs2024Reduced(), new PayTerms(PayKind::WEEKLY, 104000))));
 check('azv day: daily gage', 32000, $week([], ['06'], null, new PayTerms(PayKind::DAILY, 32000))->totalCents);

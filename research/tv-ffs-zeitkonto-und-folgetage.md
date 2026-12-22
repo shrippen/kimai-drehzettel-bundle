@@ -264,10 +264,10 @@ Q1 erneut im Wortlaut gelesen.
   - Über 8 h am Tag 25 % auch in einer Woche unter 41 h (TZ 5.4.4.1): 10 h und 4 × 7 h sind 2 h zu 25 %.
     Diese Stunden gleichen kurze Tage nicht aus („zusätzlich zur zeitanteiligen Gage“, TZ 5.4.4.2): bei 1040 sind das 1105,00.
   - 6./7. Tag und Samstag flach 25 % (wie A.1.2), Samstags- und Sonntagszuschlag dazu.
-- **[offen, gefragt]** „angefangene Stunde“ steht nur in TZ 5.4.3.2/5.4.3.3, nicht in 5.4.4.2: der Code rundet auf wie im
-  vollen Vertrag (8:15 h: 1 h zu 25 %). 6. Tag in einer Woche unter 41 h: der Code gibt 25 % auf alle Stunden (TZ 5.4.4.1).
-  12. Stunde am 6. oder 7. Tag: der Code gibt 50 % wie an jedem Tag, flach wären es 25 %.
-  Tage unter 8 h (TZ 5.2.4): der Code zahlt gearbeitete Zeit, wie im vollen Vertrag.
+  - Eine angefangene Stunde zählt voll, obwohl TZ 5.4.4.2 das Wort nicht nennt: 8:15 h sind 1 h zu 25 %.
+  - 6. Tag auch in einer Woche unter 41 h: 25 % auf alle Stunden (TZ 5.4.4.1).
+  - 12. Stunde am 6. oder 7. Tag: 50 % wie an jedem Tag.
+  - Tage unter 8 h zählen 8 h (TZ 5.2.4), wie im vollen Vertrag. 6 × 6 h: 48 × 26 + 8 × 6,50 + Samstag 6 × 6,50 = 1339,00.
 
 **Zeitkonto**
 
@@ -290,12 +290,12 @@ Q1 erneut im Wortlaut gelesen.
     (12 h und 4 × 8 h: 0:45); beide stehen bei der Gage.
   - 6. Tag nach langen Tagen: nach TZ 5.4.3.2 S. 3 fallen die langen Stunden aus der Wochenzählung, der 6. Tag beginnt
     bei 50 h. 6 × 11 h: 21:15 (nach A.1.1 (2) wären es 22:30).
-  - Mindestens 8 h je begonnenem Tag (TZ 5.2.4): 5 × 10 h und Samstag 4 h sind 10:45. Die Gage zählt den Tag wie gearbeitet (Frage 18): 5:45 davon stehen nicht darin,
-    die Oberfläche nennt das.
+  - Mindestens 8 h je begonnenem Tag (TZ 5.2.4): 5 × 10 h und Samstag 4 h sind 10:45. Die Gage zählt den Tag
+    ebenso (Antwort zu Frage 18), auch beim Kurzvertrag.
   - Verminderte Gage: 25 % für jede Mehrarbeitsstunde (A.1.2), auch wo die Gage nach der Antwort des Eigentümers 50 % hat.
     5 × 12 h: 25:00.
-- **[offen, gefragt]** Verminderte Wochengage: Wert einer Stunde Guthaben 1/50 (A.1.3 (1)) oder 1/40 (TZ 5.7.1), bei 1040
-  also 20,80 oder 26,00. Bis dahin zeigt das Plugin dort nur Stunden.
+  - Verminderte Gage: eine Stunde Guthaben ist 1/40 der Wochengage wert (TZ 5.7.1), bei 1040 also 26,00. A.1.3 (1) nennt
+    nur 1/50 (20,80).
 
 **AZV-Tage nehmen**
 
@@ -315,4 +315,5 @@ Q1 erneut im Wortlaut gelesen.
   Wochengage gilt 40 h „einschließlich von bis zu 10 weiteren Arbeitsstunden“ ab.
 - **[Entscheidung Eigentümer, 22.12.2026]** Fünf Arbeitstage zeigen mindestens die Wochengage: 5 × 8 h bei 1500 sind
   1500,00 (vorher 1200,00). Die 12. Tagesstunde füllt nicht auf (TZ 5.3.1 S. 3), der 6. und 7. Tag kommen dazu (TZ 5.4.3.1): mit Samstag 8 h 1882,50.
-- **[offen, gefragt]** Zählt ein Reisetag als einer der fünf Tage? Bis dahin nein, wie bei der Wochenmehrarbeit.
+- **[Entscheidung Eigentümer, 22.12.2026]** Ein Reisetag zählt als einer der fünf Tage (TZ 12.1: vergütet „wie normale
+  Arbeitszeit“): Reisetag und 4 × 8 h bei 1500 sind 1500,00. Für die Wochenmehrarbeit zählt er weiter nicht.

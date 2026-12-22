@@ -98,6 +98,23 @@ return [
         $page = $world->browser('ben')->get("/de/drehzettel/$id/week/2026/10")['body'];
         same(1, preg_match('/data-dz-live="weekly"><\/div>/', $page), 'empty footer');
     },
+    'a short day is paid as 8 h, unless the rules say otherwise' => static function (World $world): void {
+        $world->entry('mia', '2026-03-02 08:00', '2026-03-02 12:45');
+        $id = $world->engagement('mia');
+        // Rules as 0.3.0 stored them.
+        $rules = json_decode($world->row('kimai2_ext_drehzettel_engagement', $id, 'rules')['rules'], true);
+        $world->change('kimai2_ext_drehzettel_engagement', $id, ['rules' => json_encode(array_diff_key($rules, ['shortDays' => true]))]);
+        $mia = $world->browser('mia');
+        $page = $mia->get("/de/drehzettel/$id/week/2026/10")['body'];
+        same(24000, centsOf(textAt($page, '//tfoot//td[last()]')), 'pay of 4 h');
+        same(1, preg_match('/Mindest-Tagesstunden bezahlt \(TV FFS TZ 5.2.4\): 4:00 h mehr/u', $page), 'line below the table');
+
+        $form = $world->browser('kim')->get("/de/drehzettel/engagement/$id/rules")['body'];
+        same('Mindest-Tagesstunden bezahlen (Tarif, TZ 5.2.4)', textAt($form, '//select[contains(@name, "shortDays")]/option[@selected]'), 'rules form');
+
+        $world->change('kimai2_ext_drehzettel_engagement', $id, ['rules' => json_encode(['shortDays' => 'worked'] + $rules)]);
+        same(12000, centsOf(textAt($mia->get("/de/drehzettel/$id/week/2026/10")['body'], '//tfoot//td[last()]')), 'as worked');
+    },
     'time account stands on the week page, in the overview and the PDF' => static function (World $world): void {
         // Six days of 10 h: 13:45 h. A week of 5 x 11 h before it: 6:15 h.
         foreach (['02', '03', '04', '05', '06'] as $day) {

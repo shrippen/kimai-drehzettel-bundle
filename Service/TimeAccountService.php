@@ -54,15 +54,13 @@ class TimeAccountService
         $until = $to->modify('-1 day');
 
         $minutes = 0;
-        $unpaid = 0;
         foreach ($weeks as $week) {
             if (self::isOver($week, $until)) {
                 $minutes += TimeAccount::weekMinutes($week, $rules);
-                $unpaid += TimeAccount::unpaidMinutes($week, $rules);
             }
         }
 
-        return new AccountBalance($until, $minutes, TimeAccount::valueCents($minutes, $this->engagements->terms($engagement), $rules), $unpaid);
+        return new AccountBalance($until, $minutes, TimeAccount::valueCents($minutes, $this->engagements->terms($engagement), $rules));
     }
 
     // By calendar date, like Period: an entry's time zone can differ from the user's.

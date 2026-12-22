@@ -5,6 +5,7 @@ namespace KimaiPlugin\DrehzettelBundle\Domain;
 use KimaiPlugin\DrehzettelBundle\Enum\BreakRule;
 use KimaiPlugin\DrehzettelBundle\Enum\DayCategory;
 use KimaiPlugin\DrehzettelBundle\Enum\DayType;
+use KimaiPlugin\DrehzettelBundle\Enum\ShortDays;
 use KimaiPlugin\DrehzettelBundle\Enum\TravelDays;
 
 final class Ruleset
@@ -23,6 +24,7 @@ final class Ruleset
      * @param ?int $seventhDayBasisPoints fixed surcharge on 7th day; null pools it as weekly overtime
      * @param int $minDayMinutes shorter days count as under-time (TV FFS 5.3.1: a begun day counts 8 h)
      * @param TravelDays $travelDays whether travel days count for day N and weekly overtime (TZ 12.1: not)
+     * @param ShortDays $shortDays whether shorter days are paid as $minDayMinutes (TZ 5.2.4) or as worked
      */
     public function __construct(
         public readonly string $name,
@@ -43,6 +45,7 @@ final class Ruleset
         public readonly ?int $seventhDayBasisPoints,
         public readonly int $minDayMinutes = 480,
         public readonly TravelDays $travelDays = TravelDays::EXCLUDED,
+        public readonly ShortDays $shortDays = ShortDays::WORKED,
     ) {
         $this->dailyTiers = self::sorted($dailyTiers);
         $this->weeklyTiers = self::sorted($weeklyTiers);
@@ -52,6 +55,16 @@ final class Ruleset
     public function countsAsDay(DayType $type): bool
     {
         return $type === DayType::WORKDAY || $this->travelDays === TravelDays::COUNTED;
+    }
+
+    // Minutes a day is paid and counted with. Travel time is no working time (TZ 12.1), it stays as it is.
+    public function paidMinutes(DayType $type, int $workMinutes): int
+    {
+        if ($type !== DayType::WORKDAY || $workMinutes === 0 || $this->shortDays === ShortDays::WORKED) {
+            return $workMinutes;
+        }
+
+        return max($workMinutes, $this->minDayMinutes);
     }
 
     public function surchargeFor(DayCategory $category): ?CategorySurcharge

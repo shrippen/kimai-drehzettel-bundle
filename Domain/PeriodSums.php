@@ -19,6 +19,7 @@ final class PeriodSums
     /**
      * @param list<int> $tiers minutes per daily overtime tier
      * @param list<int> $weekly minutes per weekly overtime tier
+     * @param int $short minutes paid beyond the work time of short days (TZ 5.2.4)
      */
     private function __construct(
         public readonly int $days,
@@ -29,6 +30,7 @@ final class PeriodSums
         public readonly int $catering,
         public readonly array $weekly,
         public readonly int $cents,
+        public readonly int $short = 0,
     ) {
     }
 
@@ -82,7 +84,7 @@ final class PeriodSums
 
     private static function ofDay(DayResult $day): self
     {
-        return new self(1, $day->workMinutes, self::minutes($day->dailyShares), $day->nightMinutes, $day->underMinutes, $day->catering === Catering::YES ? 1 : 0, [], $day->amountCents ?? 0);
+        return new self(1, $day->workMinutes, self::minutes($day->dailyShares), $day->nightMinutes, $day->underMinutes, $day->catering === Catering::YES ? 1 : 0, [], $day->amountCents ?? 0, $day->paidMinutes - $day->workMinutes);
     }
 
     private function plus(self $other): self
@@ -96,6 +98,7 @@ final class PeriodSums
             $this->catering + $other->catering,
             self::add($this->weekly, $other->weekly),
             $this->cents + $other->cents,
+            $this->short + $other->short,
         );
     }
 

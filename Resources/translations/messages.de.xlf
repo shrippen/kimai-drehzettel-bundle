@@ -909,7 +909,7 @@ Viele Grüße
       </trans-unit>
       <trans-unit id="dz.week.filled_help" resname="drehzettel.week.filled_help">
         <source>drehzettel.week.filled_help</source>
-        <target>Die Wochengage deckt eine Woche mit fünf Arbeitstagen ab, auch mit weniger Stunden (TV FFS TZ 5.3.1).</target>
+        <target>Die Wochengage deckt eine Woche mit fünf Arbeits- oder Reisetagen ab, auch mit weniger Stunden (TV FFS TZ 5.3.1).</target>
       </trans-unit>
       <trans-unit id="dz.account.short" resname="drehzettel.account.short">
         <source>drehzettel.account.short</source>
@@ -931,10 +931,6 @@ Viele Grüße
         <source>drehzettel.account.included</source>
         <target>In der Gage enthalten.</target>
       </trans-unit>
-      <trans-unit id="dz.account.unpaid" resname="drehzettel.account.unpaid">
-        <source>drehzettel.account.unpaid</source>
-        <target>In der Gage enthalten bis auf %time%: Kürzere Tage zählen hier als Mindesttag, in der Gage wie gearbeitet.</target>
-      </trans-unit>
       <trans-unit id="dz.azv.day" resname="drehzettel.azv.day">
         <source>drehzettel.azv.day</source>
         <target>AZV-Tag</target>
@@ -954,6 +950,26 @@ Viele Grüße
       <trans-unit id="dz.azv.pdf_line_taken" resname="drehzettel.azv.pdf_line_taken">
         <source>drehzettel.azv.pdf_line_taken</source>
         <target>AZV-Guthaben (TV FFS TZ 6) bis %date%: %left% h. Verdient %hours% h aus %shooting% Drehtag(en), genommen %days%.</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.short_days" resname="drehzettel.rules.short_days">
+        <source>drehzettel.rules.short_days</source>
+        <target>Kürzere Tage als die Mindest-Tagesstunden</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.short_days_help" resname="drehzettel.rules.short_days_help">
+        <source>drehzettel.rules.short_days_help</source>
+        <target>TV FFS TZ 5.2.4: Ein angefangener Arbeitstag wird mit mindestens 8 Stunden berechnet, für Gage und Mehrarbeit.</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.short_days.minimum" resname="drehzettel.rules.short_days.minimum">
+        <source>drehzettel.rules.short_days.minimum</source>
+        <target>Mindest-Tagesstunden bezahlen (Tarif, TZ 5.2.4)</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.short_days.worked" resname="drehzettel.rules.short_days.worked">
+        <source>drehzettel.rules.short_days.worked</source>
+        <target>Gearbeitete Zeit bezahlen</target>
+      </trans-unit>
+      <trans-unit id="dz.week.short_paid" resname="drehzettel.week.short_paid">
+        <source>drehzettel.week.short_paid</source>
+        <target>Kurze Tage mit den Mindest-Tagesstunden bezahlt (TV FFS TZ 5.2.4): %time% h mehr</target>
       </trans-unit>
     </body>
   </file>

@@ -17,9 +17,8 @@ final class WeekPool
 {
     /**
      * @param list<DayResult> $days
-     * @param int $leastPerDay a begun day counts this much, see TimeAccount
      */
-    public static function minutes(array $days, Ruleset $rules, int $leastPerDay = 0): int
+    public static function minutes(array $days, Ruleset $rules): int
     {
         if ($rules->weeklyTiers === []) {
             return 0;
@@ -31,15 +30,14 @@ final class WeekPool
             if (!$rules->countsAsDay($day->dayType)) {
                 continue;
             }
-            $counted = $day->workMinutes > 0 ? max($day->countedMinutes, $leastPerDay) : 0;
             if ($day->dayNumber <= Units::WEEK_WORKDAYS) {
-                $regular += $counted;
+                $regular += $day->countedMinutes;
                 continue;
             }
 
             // 6th/7th day with a fixed surcharge is paid on its own, not pooled.
             if ($day->dayCountShare === null) {
-                $pooled += $counted;
+                $pooled += $day->countedMinutes;
             }
         }
 

@@ -106,13 +106,16 @@ $filled = $builder->build($payMeta, $period, [$fiveWeek], $rules, new PdfOptions
 check('view: filled up to the weekly gage', ['drehzettel.week.filled(%time%=10:00,%amount%=300,00 €)', '1.500,00 €'], [$filled['weekly'], $filled['sums']['pay']]);
 check('view: not without pay', null, $builder->build($meta, $period, [$fiveWeek], $rules, new PdfOptions([]))['weeks'][0]['weekly']);
 
+// A short day: the line explains why 4 h pay 240.
+$shortWeek = weekCalc()->calc([shift('2026-03-02', '08:00', '12:00', 0)], $rules, new KimaiPlugin\DrehzettelBundle\Domain\PayTerms(KimaiPlugin\DrehzettelBundle\Enum\PayKind::WEEKLY, 150000));
+$short = $builder->build($payMeta, $period, [$shortWeek], $rules, new PdfOptions([PdfOption::PAY]))['weeks'][0];
+check('view: a short day', ['drehzettel.week.short_paid(%time%=04:00)', '240,00 €'], [$short['weekly'], $short['sums']['pay']]);
+
 // Time account: a line below the table, its value only where pay is shown.
 $account = new KimaiPlugin\DrehzettelBundle\Domain\AccountBalance(at('2026-03-08', '00:00'), 825, 41250);
 $line = static fn (TimesheetMeta $m, PdfOptions $o): ?string => $builder->build($m, $period, [$fiveWeek], $rules, $o, null, $account)['account'];
 check('view: time account', 'drehzettel.account.pdf_line(%date%=08.03.2026,%balance%=13:45 h = 412,50 €) drehzettel.account.included', $line($payMeta, new PdfOptions([PdfOption::PAY])));
 check('view: time account without pay', 'drehzettel.account.pdf_line(%date%=08.03.2026,%balance%=13:45 h) drehzettel.account.included', $line($meta, new PdfOptions([])));
-$short = new KimaiPlugin\DrehzettelBundle\Domain\AccountBalance(at('2026-03-08', '00:00'), 645, null, 345);
-check('view: time account with a short day', 'drehzettel.account.unpaid(%time%=05:45 h)', strstr((string) $builder->build($meta, $period, [$fiveWeek], $rules, new PdfOptions([]), null, $short)['account'], 'drehzettel.account.unpaid'));
 
 // AZV day: a row of its own with its pay, also in a week without work.
 $azvWeek = weekCalc()->calc([], $rules, new KimaiPlugin\DrehzettelBundle\Domain\PayTerms(KimaiPlugin\DrehzettelBundle\Enum\PayKind::WEEKLY, 150000), [at('2026-03-06', '00:00')]);

@@ -6,6 +6,7 @@ use KimaiPlugin\DrehzettelBundle\Enum\BreakRule;
 use KimaiPlugin\DrehzettelBundle\Enum\DayCategory;
 use KimaiPlugin\DrehzettelBundle\Enum\RoundingMode;
 use KimaiPlugin\DrehzettelBundle\Enum\RoundingUnit;
+use KimaiPlugin\DrehzettelBundle\Enum\ShortDays;
 use KimaiPlugin\DrehzettelBundle\Enum\SurchargeBasis;
 
 final class Rulesets
@@ -44,6 +45,7 @@ final class Rulesets
             ],
             sixthDayBasisPoints: null,
             seventhDayBasisPoints: null,
+            shortDays: ShortDays::MINIMUM,
         );
     }
 
@@ -80,6 +82,7 @@ final class Rulesets
             categorySurcharges: $full->categorySurcharges,
             sixthDayBasisPoints: null,
             seventhDayBasisPoints: null,
+            shortDays: $full->shortDays,
         );
     }
 

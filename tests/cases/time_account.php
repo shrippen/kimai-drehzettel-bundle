@@ -19,18 +19,17 @@ use KimaiPlugin\DrehzettelBundle\Service\TimeAccountService;
 use KimaiPlugin\DrehzettelBundle\Entity\Engagement;
 
 // Overtime time account, TV FFS "Anlage Zeitkonto". Weeks from Monday on, credit as h:mm.
-$account = static function (Ruleset $rules, array $perDay, DayType $first = DayType::WORKDAY): array {
+$credit = static function (Ruleset $rules, array $perDay, DayType $first = DayType::WORKDAY): string {
     $days = [];
     foreach ($perDay as $i => $hours) {
         $begin = new DateTimeImmutable("2026-03-02 08:00 +$i days");
         $days[] = new DayInput($begin, $begin->modify("+$hours hours"), $i === 5 ? DayCategory::SATURDAY : DayCategory::WORKDAY, breakMinutes: 0, type: $i === 0 ? $first : DayType::WORKDAY);
     }
     $week = weekCalc()->calc($days, $rules, new PayTerms(PayKind::WEEKLY, 150000));
-    $hm = static fn (int $minutes): string => sprintf('%d:%02d', intdiv($minutes, 60), $minutes % 60);
+    $minutes = TimeAccount::weekMinutes($week, $rules);
 
-    return [$hm(TimeAccount::weekMinutes($week, $rules)), $hm(TimeAccount::unpaidMinutes($week, $rules))];
+    return sprintf('%d:%02d', intdiv($minutes, 60), $minutes % 60);
 };
-$credit = static fn (...$args): string => $account(...$args)[0];
 $full = Rulesets::tvFfs2024();
 // A.1.1 (1): nothing up to 50 h, then the hours and the surcharges as time.
 check('account: 5 x 10 h', '0:00', $credit($full, [10, 10, 10, 10, 10]));
@@ -59,28 +58,17 @@ check('account: reduced, 5 x 10 h', '12:30', $credit($reduced, [10, 10, 10, 10, 
 check('account: reduced, 5 x 12 h', '25:00', $credit($reduced, [12, 12, 12, 12, 12]));
 check('account: reduced, 5 x 8 h', '0:00', $credit($reduced, [8, 8, 8, 8, 8]));
 
-// The pay counts a short day as worked. 5 x 10 h and 4 h: 5 h over the gage are paid, 10:45 credited.
-check('account: not in the pay', [['10:45', '5:45'], ['3:00', '2:00'], ['13:45', '0:00']], [
-    $account($full, [10, 10, 10, 10, 10, 4]),
-    $account($full, [11, 11, 11, 11, 4]),
-    $account($full, [10, 10, 10, 10, 10, 10]),
-]);
-// Filled up to the weekly gage, a short day among the first five is paid. 54 h + 6 h filled = 60 h
-check('account: short day filled up', ['0:00', '0:00', '0:00', '0:00'], array_map(static fn (array $w): string => $account(...$w)[1], [
-    [$full, [10, 10, 10, 10, 4, 10]],
-    [$full, [10, 10, 10, 4, 4, 10]],
-    [Rulesets::tvFfs2024Reduced(), [11, 11, 11, 11, 4]],
-    [Rulesets::tvFfs2024Reduced(), [8, 8, 8, 8, 4, 8]],
-]));
 // An entry without duration is no begun day; own rules may have no minimum day.
 check('account: empty entry', '0:00', $credit($full, [10, 10, 10, 10, 10, 0]));
 $noMinimum = RulesetCodec::fromArray(['minDayMinutes' => 0] + RulesetCodec::toArray($full));
-check('account: no minimum day', ['5:00', '0:00'], $account($noMinimum, [10, 10, 10, 10, 10, 4]));
+check('account: no minimum day', '5:00', $credit($noMinimum, [10, 10, 10, 10, 10, 4]));
 
 // A.1.3 (1): 1/50 of the weekly gage per hour. 13:45 h x 30
 $terms = new PayTerms(PayKind::WEEKLY, 150000);
 check('account: value', 41250, TimeAccount::valueCents(825, $terms, $full));
-check('account: value open or unknown', [null, null], [TimeAccount::valueCents(825, $terms, $reduced), TimeAccount::valueCents(825, new PayTerms(PayKind::WEEKLY, 0), $full)]);
+// Reduced gage: 1/40 (TZ 5.7.1, owner). 13:45 h x 26
+check('account: value, reduced', 35750, TimeAccount::valueCents(825, new PayTerms(PayKind::WEEKLY, 104000), $reduced));
+check('account: value unknown', null, TimeAccount::valueCents(825, new PayTerms(PayKind::WEEKLY, 0), $full));
 check('account: applies', [true, true, false, false], [
     TimeAccount::appliesTo($full->name, PayKind::WEEKLY),
     TimeAccount::appliesTo($reduced->name, PayKind::WEEKLY),

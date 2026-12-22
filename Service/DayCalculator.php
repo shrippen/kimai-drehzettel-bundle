@@ -23,6 +23,7 @@ use KimaiPlugin\DrehzettelBundle\Enum\SurchargeBasis;
  *   gross = end - begin
  *   net   = gross - break          (break rule)
  *   work  = round(net)             (work rounding)
+ *   paid  = work, a short day the minimum day (TZ 5.2.4, Ruleset::paidMinutes)
  *   tiers = split(work), each share rounded (surcharge rounding)
  *   night = overlap(begin..end, 22:00..06:00)
  */
@@ -46,6 +47,8 @@ class DayCalculator
         $break = $this->deductedBreak($day, $rules, $gross);
         $work = $rules->workRounding->apply($gross - $break);
 
+        $paid = $rules->paidMinutes($day->type, $work);
+
         // Travel time is paid like work time, without surcharges (TV FFS 12.1).
         $surcharged = $day->type === DayType::WORKDAY;
         $tiers = $surcharged ? Tiers::split($rules->dailyTiers, 0, $work, $rules->surchargeRounding) : [];
@@ -53,7 +56,7 @@ class DayCalculator
         [$category, $categoryShares, $waived] = $surcharged && $work > 0
             ? $this->categorySurcharges($day, $rules, $gross, $work, $dayNumber)
             : [null, [], null];
-        $dayCount = $rules->countsAsDay($day->type) ? $this->dayCountShare($dayNumber, $work, $rules) : null;
+        $dayCount = $rules->countsAsDay($day->type) ? $this->dayCountShare($dayNumber, $paid, $rules) : null;
 
         $result = new DayResult(
             begin: $day->begin,
@@ -65,7 +68,7 @@ class DayCalculator
             nightMinutes: $night,
             categorySurcharge: $category,
             dayCountShare: $dayCount,
-            countedMinutes: $surcharged ? min($work, $this->weeklyCountLimit($rules)) : $work,
+            countedMinutes: $surcharged ? min($paid, $this->weeklyCountLimit($rules)) : $paid,
             dayNumber: $dayNumber,
             catering: $day->catering,
             amountCents: null,
@@ -78,6 +81,7 @@ class DayCalculator
             productionDay: $day->productionDay,
             categoryShares: $categoryShares,
             waivedCategory: $waived,
+            paidMinutes: $paid,
         );
 
         if ($terms === null) {
@@ -204,7 +208,7 @@ class DayCalculator
         return [[$day->category, $date, $work - $afterWork], [$day->nextCategory, $next, $afterWork]];
     }
 
-    private function dayCountShare(int $dayNumber, int $work, Ruleset $rules): ?Share
+    private function dayCountShare(int $dayNumber, int $minutes, Ruleset $rules): ?Share
     {
         $basisPoints = match (true) {
             $dayNumber >= Units::SEVENTH_DAY => $rules->seventhDayBasisPoints,
@@ -212,7 +216,7 @@ class DayCalculator
             default => null,
         };
 
-        return $basisPoints === null ? null : new Share($basisPoints, $work);
+        return $basisPoints === null ? null : new Share($basisPoints, $minutes);
     }
 
     // Daily overtime does not count toward the weekly base (TV FFS 5.4.3.2).
@@ -240,7 +244,7 @@ class DayCalculator
         }
 
         // Extra pay (Zusatzgage/Spesen) is a fixed amount on top: no surcharge, no rounding.
-        $cents = $this->pay->dayCents($day->workMinutes, $hourly, $dayRate, $day->catering, $terms, $rules) + $day->extraPayCents;
+        $cents = $this->pay->dayCents($day->paidMinutes, $hourly, $dayRate, $day->catering, $terms, $rules) + $day->extraPayCents;
 
         return new DayResult(
             $day->begin,
@@ -265,6 +269,7 @@ class DayCalculator
             $day->productionDay,
             $day->categoryShares,
             $day->waivedCategory,
+            $day->paidMinutes,
         );
     }
 }

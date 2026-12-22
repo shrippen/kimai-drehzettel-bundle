@@ -37,6 +37,9 @@ use KimaiPlugin\DrehzettelBundle\Enum\PayKind;
  * Auswirkung auf Zuschläge" (6.2), but one of the five of a full week:
  *
  *   4 x 8 h and an AZV day -> 32 h worked + 10 h AZV + 8 h filled
+ *
+ * So is a travel day where a working day is missing: its hours are paid like
+ * work (12.1) and count against the gage.
  */
 class WeekCalculator
 {
@@ -118,20 +121,23 @@ class WeekCalculator
 
     /**
      * Minutes missing to the weekly gage's hours in a week of five working days or more.
-     * The first five count, whatever number a day got by hand. AZV days stand in for missing ones.
+     * The first five count, whatever number a day got by hand. Travel days, then AZV days stand in
+     * for missing ones.
      *
      * @param list<DayResult> $days
      */
     private function fillMinutes(array $days, int $azvDays, PayTerms $terms, Ruleset $rules): int
     {
-        $working = \array_slice(array_filter($days, static fn (DayResult $d): bool => $rules->countsAsDay($d->dayType)), 0, Units::WEEK_WORKDAYS);
-        $missing = Units::WEEK_WORKDAYS - \count($working);
+        $working = array_filter($days, static fn (DayResult $d): bool => $rules->countsAsDay($d->dayType));
+        $travel = array_filter($days, static fn (DayResult $d): bool => !$rules->countsAsDay($d->dayType));
+        $five = \array_slice([...$working, ...$travel], 0, Units::WEEK_WORKDAYS);
+        $missing = Units::WEEK_WORKDAYS - \count($five);
         if ($terms->kind !== PayKind::WEEKLY || $missing > $azvDays) {
             return 0;
         }
 
         $limit = $rules->weeklyGageHours > self::REGULAR_WEEK_HOURS ? self::OFFSET_LIMIT_MINUTES : self::REGULAR_DAY_MINUTES;
-        $offset = array_sum(array_map(static fn (DayResult $d): int => min($d->workMinutes, $limit), $working));
+        $offset = array_sum(array_map(static fn (DayResult $d): int => min($d->paidMinutes, $limit), $five));
 
         $gage = $rules->weeklyGageHours * Units::MINUTES_PER_HOUR;
 

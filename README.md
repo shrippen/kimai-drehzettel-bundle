@@ -36,7 +36,7 @@ Everything is in Kimai's menu under **Drehzettel**. Every user sees their own en
 
 1. **New engagement:** user, project, crew role, ruleset, weekly or daily gage, first day and, if known, the last. The ruleset is copied: "Edit rules" changes it for this engagement only. For a reduced contract (TV FFS TZ 5.3.3) take "TV FFS 2024 (80 %)" and enter the reduced gage; there every hour over 8 a day comes on top of it (TZ 5.4.4).
 2. **Track the day:** a normal Kimai entry on the project. The form then shows the film fields (break, catering, category, extra pay). A travel day is set on the week page. Switch "Film day" off for an entry that is none (office, sick leave): it stays in Kimai but does not count in week, month, PDF, mail, AZV and API.
-3. **Week page:** the pencil opens a day's fields below it, "Save" or the check mark stores the week, "Cancel" takes the day's input back. Figures follow while you type; leaving with unsaved input asks first. With a weekly gage, five working days pay at least the full gage (TV FFS TZ 5.3.1); the hours filled up stand below the table. The 12th hour of a day and the 6th and 7th day come on top (TZ 5.3.1, 5.4.3.1); a travel day is not one of the five. A day number set by hand changes the surcharge, not which days are the five.
+3. **Week page:** the pencil opens a day's fields below it, "Save" or the check mark stores the week, "Cancel" takes the day's input back. Figures follow while you type; leaving with unsaved input asks first. With a weekly gage, five working days pay at least the full gage (TV FFS TZ 5.3.1), a travel day counts as one of them; the hours filled up stand below the table. A begun working day under 8 h is paid as 8 h (TZ 5.2.4). The 12th hour of a day and the 6th and 7th day come on top (TZ 5.3.1, 5.4.3.1). A day number set by hand changes the surcharge, not which days are the five.
 4. **Month page:** hours, surcharges and pay per calendar week and for the month, to compare with the production's monthly statement. A week across the turn of the month is split; its weekly overtime counts in the month of its last working day, as in the month PDF.
 5. **Overview:** hours, surcharges and pay of each engagement so far: the sum of its weeks up to this one.
 6. **Signature:** upload once, it is printed on every PDF of your own engagements.
@@ -75,6 +75,8 @@ Without a cron job the due mails go out with the first Kimai request after the s
 ## 6th and 7th day
 
 Day N is the n-th working day of the ISO calendar week (TV FFS TZ 5.4.3.1/5.4.3.4: "Arbeit am 6. und 7. Tag der Kalenderwoche"), 1-7. A day off does not reset the count, and weeks never carry over: Mon, Tue, (Wed off), Thu-Sun makes Sunday day 6; Wed-Tue worked makes Monday and Tuesday day 1 and 2 of the new week. A day is the local date an entry begins on. Travel days are no working days: travel time is paid "wie normale Arbeitszeit ohne Zuschläge" (TZ 12.1) and is no working time (Produktionsallianz FAQ), so a travel day neither advances N nor counts toward weekly overtime. Mon travel, Tue-Sun shooting makes Sunday day 6.
+
+**Short days** (TZ 5.2.4: "Jeder angefangene Arbeitstag [...] wird mit mindestens 8 Stunden berechnet"). A working day of 4 h is paid as 8 h and counts 8 h for weekly overtime. Work time, night and category surcharges and the working-time warnings keep the time worked; the difference stands below the table and in the PDF. Travel days are paid as they are. Ruleset option "Kürzere Tage als die Mindest-Tagesstunden" (`shortDays`): `minimum` or `worked`. Stored TV FFS rules follow the tariff, own rulesets from before 0.4.0 keep the worked time until you change it.
 
 Ruleset option "Reisetage beim 6./7. Tag und bei Wochenmehrarbeit" (`travelDays`): `excluded` (default, the tariff reading above) or `counted`, for a deviating agreement. Counted, a travel day advances N and its time feeds weekly overtime (and gets a fixed 6th/7th-day surcharge where the ruleset has one); it still gets no daily, night, Saturday, Sunday or holiday surcharge (TZ 12.1) and still counts 0 for the working-time warnings and AZV. Mon travel, Tue-Sun shooting then makes Sunday day 7. Rulesets stored before the option read as `excluded`.
 
@@ -123,18 +125,18 @@ Arbeitszeitverkürzung per TV FFS TZ 6, and the AZV days taken for it:
 
 ## Time account
 
-TV FFS, annex Zeitkonto: overtime is collected as time and paid out after the production. The plugin shows that account beside the pay; it **never changes the pay**, and what it holds is included there, apart from the last row below. For engagements with a TV FFS ruleset and a weekly gage, on the week page, in the overview and in the PDF.
+TV FFS, annex Zeitkonto: overtime is collected as time and paid out after the production. The plugin shows that account beside the pay; it **never changes the pay**, and what it holds is included there. For engagements with a TV FFS ruleset and a weekly gage, on the week page, in the overview and in the PDF.
 
 | Week | Goes in | Credit |
 |---|---|---|
 | 5 × 11 h | 5 h over 50, 5 h at 25 % | 6:15 h |
 | 6 × 10 h | 10 h over 50, 5 h at 25 %, 5 h at 50 % | 13:45 h |
 | 6 × 8 h | under 50 h only the surcharge of the 6th day | 2:45 h |
-| 5 × 10 h, Saturday 4 h | the Saturday counts 8 h (TZ 5.2.4); the pay counts 4 h, so 5:45 h are not in it and the page says so | 10:45 h |
+| 5 × 10 h, Saturday 4 h | the Saturday counts 8 h, here and in the pay (TZ 5.2.4) | 10:45 h |
 
 - Only surcharges of daily and weekly overtime go in, not those for nights, Saturdays, Sundays and holidays (A.1.1). AZV credit is separate (A.1.1).
 - With a reduced gage (A.1.2) hours over 40 go in, each overtime hour with 25 %, also where the pay has 50 %.
-- An hour is worth 1/50 of the weekly gage (A.1.3). With a reduced gage only hours are shown: the clauses name two values.
+- An hour is worth 1/50 of the weekly gage (A.1.3). With a reduced gage it is 1/40 like every other hour of that contract (TZ 5.7.1); A.1.3 names 1/50 only.
 - A week counts once its last worked day is in the period, like weekly overtime.
 
 ## Working and rest time warnings

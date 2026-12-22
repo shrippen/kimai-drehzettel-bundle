@@ -909,7 +909,7 @@ Best regards
       </trans-unit>
       <trans-unit id="dz.week.filled_help" resname="drehzettel.week.filled_help">
         <source>drehzettel.week.filled_help</source>
-        <target>The weekly gage covers a week of five working days, also with fewer hours (TV FFS TZ 5.3.1).</target>
+        <target>The weekly gage covers a week of five working or travel days, also with fewer hours (TV FFS TZ 5.3.1).</target>
       </trans-unit>
       <trans-unit id="dz.account.short" resname="drehzettel.account.short">
         <source>drehzettel.account.short</source>
@@ -931,10 +931,6 @@ Best regards
         <source>drehzettel.account.included</source>
         <target>Included in the pay.</target>
       </trans-unit>
-      <trans-unit id="dz.account.unpaid" resname="drehzettel.account.unpaid">
-        <source>drehzettel.account.unpaid</source>
-        <target>Included in the pay except for %time%: shorter days count as the minimum day here, as worked in the pay.</target>
-      </trans-unit>
       <trans-unit id="dz.azv.day" resname="drehzettel.azv.day">
         <source>drehzettel.azv.day</source>
         <target>AZV day</target>
@@ -954,6 +950,26 @@ Best regards
       <trans-unit id="dz.azv.pdf_line_taken" resname="drehzettel.azv.pdf_line_taken">
         <source>drehzettel.azv.pdf_line_taken</source>
         <target>AZV credit (TV FFS TZ 6) up to %date%: %left% h. Earned %hours% h from %shooting% shooting day(s), taken %days%.</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.short_days" resname="drehzettel.rules.short_days">
+        <source>drehzettel.rules.short_days</source>
+        <target>Days below the minimum day</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.short_days_help" resname="drehzettel.rules.short_days_help">
+        <source>drehzettel.rules.short_days_help</source>
+        <target>TV FFS TZ 5.2.4: a begun working day counts at least 8 hours, for pay and overtime.</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.short_days.minimum" resname="drehzettel.rules.short_days.minimum">
+        <source>drehzettel.rules.short_days.minimum</source>
+        <target>Pay the minimum day (tariff, TZ 5.2.4)</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.short_days.worked" resname="drehzettel.rules.short_days.worked">
+        <source>drehzettel.rules.short_days.worked</source>
+        <target>Pay the time worked</target>
+      </trans-unit>
+      <trans-unit id="dz.week.short_paid" resname="drehzettel.week.short_paid">
+        <source>drehzettel.week.short_paid</source>
+        <target>Short days paid as the minimum day (TV FFS TZ 5.2.4): %time% h more</target>
       </trans-unit>
     </body>
   </file>

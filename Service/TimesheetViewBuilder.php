@@ -145,11 +145,8 @@ class TimesheetViewBuilder
             '%date%' => $account->until->format(self::SHORT_DATES[$locale]),
             '%balance%' => Format::hm($account->minutes) . ' h' . $value,
         ]);
-        $note = $account->unpaidMinutes > 0
-            ? $this->labels->t('drehzettel.account.unpaid', $locale, ['%time%' => Format::hm($account->unpaidMinutes) . ' h'])
-            : $this->labels->t('drehzettel.account.included', $locale);
 
-        return $line . ' ' . $note;
+        return $line . ' ' . $this->labels->t('drehzettel.account.included', $locale);
     }
 
     /**
@@ -177,12 +174,14 @@ class TimesheetViewBuilder
 
         $owns = PeriodSums::ownsWeekly($week, $period);
         $weekly = $owns && $options->has(PdfOption::WEEKLY_OVERTIME) ? $this->weeklyLine($week, $rules, $locale) : null;
+        $sums = PeriodSums::ofWeek($week, $period, $rules);
+        $short = $showPay && $sums->short > 0 ? $this->labels->t('drehzettel.week.short_paid', $locale, ['%time%' => Format::hm($sums->short)]) : null;
         $filled = $owns && $showPay ? $this->filledLine($week, $locale) : null;
 
         return [
             'rows' => $rows,
-            'weekly' => implode(' · ', array_filter([$weekly, $filled])) ?: null,
-            'sums' => $this->formatSums(PeriodSums::ofWeek($week, $period, $rules), $locale, $showPay),
+            'weekly' => implode(' · ', array_filter([$weekly, $short, $filled])) ?: null,
+            'sums' => $this->formatSums($sums, $locale, $showPay),
         ];
     }
 
