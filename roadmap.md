@@ -108,12 +108,11 @@ Exported reference timesheets were the source. The PDFs stay local (`reference/`
 
 - [x] Warnings: > 12 h/day, > 60 h/week, rest time < 11 h (11.5 h after a begun 12th hour), shown on the week page
 - [x] Mail the week's PDF to the production office, remembers the last address per engagement
-- [ ] Reduced weekly pay contract (80 %) — deferred. Hours 41-50, Monday to Friday, at 25 % and an
-      hour of 1/40 are settled.
-      Asked of the owner: days over 10 h (5.4.4.2 points to the daily tiers, A.1.2 says 25 % for all),
-      6th/7th day and Saturday, long days in a short week. Examples in
-      `research/tv-ffs-zeitkonto-und-folgetage.md`, last section. `Azv::byDefault()` has to know the
-      new ruleset's name.
+- [x] Reduced weekly pay contract (80 %), TZ 5.3.3/5.4.4: preset `Rulesets::tvFfs2024Reduced()`, no model change:
+      daily tiers after 8 h (25 %) and 11 h (50 %), weekly base 40 h (25 %), an hour is 1/40. The owner chose
+      (2026-12-22) daily tiers for days over 10 h, 25 % over 8 h also in short weeks and 25 % flat on the 6th/7th
+      day. Still asked: rounding of a begun hour, the 6th day below 41 h, days under 8 h. Examples in
+      `research/tv-ffs-zeitkonto-und-folgetage.md`, last section, and `tests/cases/reduced_gage.php`.
 - [x] Holiday plugin integration for public holidays. `DayInputBuilder` now asks a `HolidayLookupInterface`
       before falling back to the weekday; a film day override still always wins. Default implementation
       (`NullHolidayLookup`) says no to everything, so the plugin behaves exactly as before when no holiday

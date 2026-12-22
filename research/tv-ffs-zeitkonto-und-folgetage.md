@@ -259,11 +259,13 @@ Q1 erneut im Wortlaut gelesen.
   | 5 × 9 h | 45 × 26 + 5 × 6,50 | 1202,50 |
   | 5 × 10 h | 50 × 26 + 10 × 6,50 | 1365,00 |
 
-- **[offen, gefragt]** Tage über 10 h und Stunden über 50; Satz am 6./7. Tag und an einem Samstag, der erst der 5. Tag ist
-  (Di–Sa: 5.4.4.2 nennt nur Montag bis Freitag); Tage über 8 h in einer Woche unter 41 h;
-  Tage unter 8 h (TZ 5.2.4: „mit mindestens 8 Stunden berechnet“): 4 × 10 h und 4 h sind bei 1040 1170,00 oder 1300,00.
-- **[offen]** „angefangene Stunde“ steht nur in TZ 5.4.3.2/5.4.3.3, nicht in 5.4.4.2: 5 × 8:15 h sind aufgerundet 1085,50,
-  minutengenau 1080,63.
+- **[Entscheidungen Eigentümer, 22.12.2026]** Regelwerk „TV FFS 2024 (80 %)“:
+  - Tage über 10 h wie TZ 5.4.3.2: 12 h und 4 × 8 h sind 3 h zu 25 %, 1 h zu 50 %.
+  - Über 8 h am Tag 25 % auch in einer Woche unter 41 h (TZ 5.4.4.1): 10 h und 4 × 7 h sind 2 h zu 25 %.
+  - 6./7. Tag und Samstag flach 25 % (wie A.1.2), Samstags- und Sonntagszuschlag dazu.
+- **[offen, gefragt]** „angefangene Stunde“ steht nur in TZ 5.4.3.2/5.4.3.3, nicht in 5.4.4.2: der Code rundet auf wie im
+  vollen Vertrag (8:15 h: 1 h zu 25 %). 6. Tag in einer Woche unter 41 h: der Code gibt 25 % auf alle Stunden (TZ 5.4.4.1).
+  Tage unter 8 h (TZ 5.2.4): der Code zahlt gearbeitete Zeit, wie im vollen Vertrag.
 
 **Zeitkonto**
 

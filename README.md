@@ -34,7 +34,7 @@ The folder name must stay `DrehzettelBundle`. In the official Docker image use `
 
 Everything is in Kimai's menu under **Drehzettel**. Every user sees their own engagements; creating and editing engagements and rulesets needs the permission `drehzettel_manage` (administrators have it).
 
-1. **New engagement:** user, project, crew role, ruleset, weekly or daily gage, first day and, if known, the last. The ruleset is copied: "Edit rules" changes it for this engagement only.
+1. **New engagement:** user, project, crew role, ruleset, weekly or daily gage, first day and, if known, the last. The ruleset is copied: "Edit rules" changes it for this engagement only. For a reduced contract (TV FFS TZ 5.3.3) take "TV FFS 2024 (80 %)" and enter the reduced gage.
 2. **Track the day:** a normal Kimai entry on the project. The form then shows the film fields (break, catering, category, extra pay). A travel day is set on the week page. Switch "Film day" off for an entry that is none (office, sick leave): it stays in Kimai but does not count in week, month, PDF, mail, AZV and API.
 3. **Week page:** the pencil opens a day's fields below it, "Save" or the check mark stores the week, "Cancel" takes the day's input back. Figures follow while you type; leaving with unsaved input asks first. With a weekly gage, five working days pay at least the full gage (TV FFS TZ 5.3.1); the hours filled up stand below the table. The 12th hour of a day and the 6th and 7th day come on top (TZ 5.3.1, 5.4.3.1); a travel day is not one of the five. A day number set by hand changes the surcharge, not which days are the five.
 4. **Month page:** hours, surcharges and pay per calendar week and for the month, to compare with the production's monthly statement. A week across the turn of the month is split; its weekly overtime counts in the month of its last working day, as in the month PDF.
@@ -111,7 +111,7 @@ Arbeitszeitverkürzung per TV FFS TZ 6, credit only (taking AZV days is not mode
 | 21-25, 26, 27-40, ... | the same per block of 20, but the 2.5 h for days 21-25 come "ab dem 26. Drehtag" (TZ 6.4): 25 days = 10 h, 26 = 13 h. The Produktionsallianz FAQ credits them with day 25 ("Erst ab 25 Drehtagen"); the plugin follows the tariff text |
 
 - A shooting day is a working-day entry of the engagement, any length. Travel days and days off do not count and do not break the row (TZ 6.1 footnote 2: "an mindestens 5 aufeinanderfolgenden Drehtagen"). The row ends with the engagement.
-- Applies to crew behind the camera, not to high-frequency series (TZ 6.1, 6.5), for shoots from 2025-05-01 (TZ 6.7). Default: on for engagements with the TV FFS 2024 ruleset starting on or after 2025-05-01; the engagement form changes it (e.g. a production running before May 2025 with fewer than 5 shooting days). Days before 2025-05-01 never count.
+- Applies to crew behind the camera, not to high-frequency series (TZ 6.1, 6.5), for shoots from 2025-05-01 (TZ 6.7). Default: on for engagements with a TV FFS 2024 ruleset starting on or after 2025-05-01; the engagement form changes it (e.g. a production running before May 2025 with fewer than 5 shooting days). Days before 2025-05-01 never count.
 - Shown on the week page (work time tile, up to the end of the week), in the PDF (up to the end of the period) and on the overview (up to today or the engagement end).
 
 ## Working and rest time warnings

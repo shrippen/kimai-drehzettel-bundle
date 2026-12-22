@@ -692,7 +692,7 @@
       </trans-unit>
       <trans-unit id="dz.azv.eligible_help" resname="drehzettel.azv.eligible_help">
         <source>drehzettel.azv.eligible_help</source>
-        <target>Default: on for TV FFS 2024 starting from 2025-05-01 (TZ 6.7). 2.5 h after 5 shooting days, then 0.5 h per shooting day, per 20 shooting days; 10 h = one AZV day. Travel days do not count.</target>
+        <target>Default: on for the TV FFS 2024 rulesets starting from 2025-05-01 (TZ 6.7). 2.5 h after 5 shooting days, then 0.5 h per shooting day, per 20 shooting days; 10 h = one AZV day. Travel days do not count.</target>
       </trans-unit>
       <trans-unit id="dz.azv.pdf_line" resname="drehzettel.azv.pdf_line">
         <source>drehzettel.azv.pdf_line</source>

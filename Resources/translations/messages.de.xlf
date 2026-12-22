@@ -692,7 +692,7 @@
       </trans-unit>
       <trans-unit id="dz.azv.eligible_help" resname="drehzettel.azv.eligible_help">
         <source>drehzettel.azv.eligible_help</source>
-        <target>Voreinstellung: an bei TV FFS 2024 mit Beginn ab 01.05.2025 (TZ 6.7). 2,5 h nach 5 Drehtagen, dann 0,5 h je Drehtag, je 20 Drehtage; 10 h = ein AZV-Tag. Reisetage zählen nicht.</target>
+        <target>Voreinstellung: an bei den Regelwerken TV FFS 2024 mit Beginn ab 01.05.2025 (TZ 6.7). 2,5 h nach 5 Drehtagen, dann 0,5 h je Drehtag, je 20 Drehtage; 10 h = ein AZV-Tag. Reisetage zählen nicht.</target>
       </trans-unit>
       <trans-unit id="dz.azv.pdf_line" resname="drehzettel.azv.pdf_line">
         <source>drehzettel.azv.pdf_line</source>

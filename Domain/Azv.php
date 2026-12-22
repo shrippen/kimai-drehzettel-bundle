@@ -53,12 +53,12 @@ final class Azv
     }
 
     /**
-     * Without an explicit choice: TV FFS 2024 engagements starting from 2025-05-01 (TZ 6.7).
+     * Without an explicit choice: engagements with a TV FFS 2024 preset starting from 2025-05-01 (TZ 6.7).
      * Crew behind the camera and no high-frequency series (TZ 6.1, 6.5) are assumed.
      */
     public static function byDefault(string $rulesetName, \DateTimeImmutable $validFrom): bool
     {
-        return $rulesetName === Rulesets::tvFfs2024()->name && $validFrom->format('Y-m-d') >= self::EFFECTIVE_FROM;
+        return \in_array($rulesetName, [Rulesets::tvFfs2024()->name, Rulesets::tvFfs2024Reduced()->name], true) && $validFrom->format('Y-m-d') >= self::EFFECTIVE_FROM;
     }
 
     public static function eligible(Engagement $engagement): bool

@@ -71,8 +71,9 @@ function weekRules(array $week): Ruleset
 {
     return match ($week['ruleset']) {
         'tv_ffs_2024' => Rulesets::tvFfs2024(),
+        'tv_ffs_2024_reduced' => Rulesets::tvFfs2024Reduced(),
         'quarter_hour' => Rulesets::quarterHour(),
-        default => throw new InvalidArgumentException("Unknown ruleset '{$week['ruleset']}'. Known: tv_ffs_2024, quarter_hour."),
+        default => throw new InvalidArgumentException("Unknown ruleset '{$week['ruleset']}'. Known: tv_ffs_2024, tv_ffs_2024_reduced, quarter_hour."),
     };
 }
 

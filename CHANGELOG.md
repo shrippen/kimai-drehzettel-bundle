@@ -13,6 +13,7 @@ The month next to the week, hours and pay so far for every engagement, a week pa
 - Month page: the switch "Week | Month" shows the month's figures and one row per calendar week, to check against the production's monthly settlement. Weekly overtime counts in the month of the week's last working day, as in the month PDF.
 - The overview shows hours, surcharges and pay so far for each engagement.
 - Hint for system administrators when a newer version exists. Their browser fetches `https://shrippen.github.io/versions.json` for it; turn it off under System > Settings > Drehzettel.
+- Ruleset "TV FFS 2024 (80 %)" for contracts with a reduced weekly gage (TZ 5.3.3): +25 % from the 9th hour of a day and the 41st of a week, +50 % from the 12th hour of a day, an hour is 1/40 of the gage. Enter the reduced gage in the engagement.
 #### Improved
 - Week page: more room per day, fields in a row below the day with "Save" and "Cancel", and no sideways scrolling on a phone or laptop.
 - The browser asks before unsaved input on the week page is lost.
@@ -40,6 +41,7 @@ Der Monat neben der Woche, Stunden und Gage bis heute je Engagement, eine Wochen
 - Monatsseite: Der Umschalter „Woche | Monat“ zeigt die Zahlen des Monats und eine Zeile je Kalenderwoche, zum Abgleich mit der Monatsabrechnung der Produktion. Wochenmehrarbeit zählt im Monat des letzten Arbeitstags der Woche, wie im Monats-PDF.
 - Die Übersicht zeigt je Engagement Stunden, Zuschläge und Gage bis heute.
 - Hinweis für System-Admins, wenn es eine neuere Version gibt. Ihr Browser ruft dafür `https://shrippen.github.io/versions.json` ab; abschaltbar unter System > Einstellungen > Drehzettel.
+- Regelwerk „TV FFS 2024 (80 %)“ für Verträge mit verminderter Wochengage (TZ 5.3.3): +25 % ab der 9. Tages- und der 41. Wochenstunde, +50 % ab der 12. Tagesstunde, eine Stunde ist 1/40 der Gage. Im Engagement die verminderte Gage eintragen.
 #### Verbessert
 - Wochenseite: mehr Platz je Tag, Eingabefelder in einer Zeile unter dem Tag mit „Speichern“ und „Abbrechen“, kein seitliches Scrollen auf Handy und Laptop.
 - Der Browser fragt nach, bevor ungespeicherte Eingaben der Wochenseite verloren gehen.
