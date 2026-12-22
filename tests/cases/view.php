@@ -114,6 +114,12 @@ check('view: time account without pay', 'drehzettel.account.pdf_line(%date%=08.0
 $short = new KimaiPlugin\DrehzettelBundle\Domain\AccountBalance(at('2026-03-08', '00:00'), 645, null, 345);
 check('view: time account with a short day', 'drehzettel.account.unpaid(%time%=05:45 h)', strstr((string) $builder->build($meta, $period, [$fiveWeek], $rules, new PdfOptions([]), null, $short)['account'], 'drehzettel.account.unpaid'));
 
+// AZV day: a row of its own with its pay, also in a week without work.
+$azvWeek = weekCalc()->calc([], $rules, new KimaiPlugin\DrehzettelBundle\Domain\PayTerms(KimaiPlugin\DrehzettelBundle\Enum\PayKind::WEEKLY, 150000), [at('2026-03-06', '00:00')]);
+$azvView = $builder->build($payMeta, Period::week(2026, 10, new DateTimeZone(date_default_timezone_get())), [$azvWeek], $rules, new PdfOptions([PdfOption::PAY]), new KimaiPlugin\DrehzettelBundle\Domain\AzvBalance(true, null, at('2026-03-08', '00:00'), 5, 1));
+check('view: azv day', [['2026-03-06', 'drehzettel.azv.day', '300,00 €'], '300,00 €'], [[$azvView['weeks'][0]['rows'][0]['key'], $azvView['weeks'][0]['rows'][0]['azv_day'], $azvView['weeks'][0]['rows'][0]['pay']], $azvView['weeks'][0]['sums']['pay']]);
+check('view: azv day taken ahead', [true, true], [str_starts_with($azvView['azv'], 'drehzettel.azv.pdf_line_taken('), str_contains($azvView['azv'], '%left%=-07:30')]);
+
 // Helpers.
 check('options round trip', ['break', 'pay'], PdfOptions::fromKeys(['break', 'pay', 'bogus'])->toKeys());
 check('options default has signature', true, PdfOptions::defaults()->has(PdfOption::SIGNATURE_LINES));

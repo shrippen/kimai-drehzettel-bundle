@@ -119,7 +119,7 @@ $engagements = new class extends EngagementService {
     {
     }
 };
-$weeks = new FilmWeekService($inputs, weekCalc(), dayCalc(), $engagements);
+$weeks = new FilmWeekService($inputs, weekCalc(), dayCalc(), $engagements, azvDays());
 $service = new TimeAccountService($weeks, $engagements);
 $until = static fn (string $date): DateTimeImmutable => new DateTimeImmutable($date, new DateTimeZone('Europe/Berlin'));
 check('account: up to a week', [375, 375 + 825], [$service->balance($engagement, $until('2026-03-09'))->minutes, $service->balance($engagement, $until('2026-03-16'))->minutes]);

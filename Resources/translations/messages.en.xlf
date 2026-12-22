@@ -680,7 +680,7 @@
       </trans-unit>
       <trans-unit id="dz.azv.title" resname="drehzettel.azv.title">
         <source>drehzettel.azv.title</source>
-        <target>AZV credit per TV FFS TZ 6 up to today: earned, AZV days taken not deducted</target>
+        <target>AZV credit per TV FFS TZ 6 up to today, less AZV days taken</target>
       </trans-unit>
       <trans-unit id="dz.azv.days" resname="drehzettel.azv.days">
         <source>drehzettel.azv.days</source>
@@ -696,7 +696,7 @@
       </trans-unit>
       <trans-unit id="dz.azv.pdf_line" resname="drehzettel.azv.pdf_line">
         <source>drehzettel.azv.pdf_line</source>
-        <target>AZV credit (TV FFS TZ 6) up to %date%: %hours% h from %shooting% shooting day(s), i.e. %days% of 10 h. AZV days taken are not deducted.</target>
+        <target>AZV credit (TV FFS TZ 6) up to %date%: %hours% h from %shooting% shooting day(s), i.e. %days% of 10 h.</target>
       </trans-unit>
       <trans-unit id="dz.rules.travel_days" resname="drehzettel.rules.travel_days">
         <source>drehzettel.rules.travel_days</source>
@@ -934,6 +934,26 @@ Best regards
       <trans-unit id="dz.account.unpaid" resname="drehzettel.account.unpaid">
         <source>drehzettel.account.unpaid</source>
         <target>Included in the pay except for %time%: shorter days count as the minimum day here, as worked in the pay.</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.day" resname="drehzettel.azv.day">
+        <source>drehzettel.azv.day</source>
+        <target>AZV day</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.day_help" resname="drehzettel.azv.day_help">
+        <source>drehzettel.azv.day_help</source>
+        <target>Free and paid day (TV FFS TZ 6.3): 1/5 of the weekly gage, 10 h less credit</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.give_back" resname="drehzettel.azv.give_back">
+        <source>drehzettel.azv.give_back</source>
+        <target>Give back</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.ahead" resname="drehzettel.azv.ahead">
+        <source>drehzettel.azv.ahead</source>
+        <target>ahead</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.pdf_line_taken" resname="drehzettel.azv.pdf_line_taken">
+        <source>drehzettel.azv.pdf_line_taken</source>
+        <target>AZV credit (TV FFS TZ 6) up to %date%: %left% h. Earned %hours% h from %shooting% shooting day(s), taken %days%.</target>
       </trans-unit>
     </body>
   </file>

@@ -4,6 +4,7 @@ namespace KimaiPlugin\DrehzettelBundle\Service;
 
 use KimaiPlugin\DrehzettelBundle\Domain\AccountBalance;
 use KimaiPlugin\DrehzettelBundle\Domain\AzvBalance;
+use KimaiPlugin\DrehzettelBundle\Domain\AzvDayPay;
 use KimaiPlugin\DrehzettelBundle\Domain\DayResult;
 use KimaiPlugin\DrehzettelBundle\Domain\Format;
 use KimaiPlugin\DrehzettelBundle\Domain\PdfOptions;
@@ -66,13 +67,12 @@ class TimesheetViewBuilder
         $worked = [];
         foreach ($weeks as $week) {
             $days = array_values(array_filter($week->days, fn (DayResult $d): bool => $period->contains($d->begin)));
-            if ($days === []) {
+            $dates = $this->shownDates($days, $week->azvDaysIn($period));
+            if ($dates === []) {
                 continue;
             }
-            foreach ($days as $day) {
-                $worked[] = $day->begin;
-            }
-            $blocks[] = $this->weekBlock($week, $days, $period, $rules, $options, $locale, $showPay);
+            array_push($worked, ...$dates);
+            $blocks[] = $this->weekBlock($week, $days, $dates, $period, $rules, $options, $locale, $showPay);
         }
 
         $from = $worked === [] ? $period->from : min($worked);
@@ -123,11 +123,12 @@ class TimesheetViewBuilder
             return null;
         }
 
-        return $this->labels->t('drehzettel.azv.pdf_line', $locale, [
+        return $this->labels->t($azv->takenDays === 0 ? 'drehzettel.azv.pdf_line' : 'drehzettel.azv.pdf_line_taken', $locale, [
             '%date%' => $azv->until->format(self::SHORT_DATES[$locale]),
             '%hours%' => Format::hm($azv->minutes()),
             '%shooting%' => $azv->shootingDays,
-            '%days%' => $this->labels->t('drehzettel.azv.days', $locale, ['%count%' => $azv->days()]),
+            '%days%' => $this->labels->t('drehzettel.azv.days', $locale, ['%count%' => $azv->takenDays ?: $azv->days()]),
+            '%left%' => Format::hm($azv->remaining()),
         ]);
     }
 
@@ -153,19 +154,25 @@ class TimesheetViewBuilder
 
     /**
      * @param list<DayResult> $days days of this week inside the period
+     * @param list<\DateTimeImmutable> $dates of these and of the AZV days
      * @return array<string, mixed>
      */
-    private function weekBlock(WeekResult $week, array $days, Period $period, Ruleset $rules, PdfOptions $options, string $locale, bool $showPay): array
+    private function weekBlock(WeekResult $week, array $days, array $dates, Period $period, Ruleset $rules, PdfOptions $options, string $locale, bool $showPay): array
     {
         $byDate = [];
         foreach ($days as $day) {
             $byDate[$day->begin->format(self::DATE_KEY)] = $day;
         }
+        $free = [];
+        foreach ($week->azvDaysIn($period) as $day) {
+            $free[$day->date->format(self::DATE_KEY)] = $day;
+        }
 
         $rows = [];
-        foreach ($this->dates($days, $period, $options) as $date) {
-            $day = $byDate[$date->format(self::DATE_KEY)] ?? null;
-            $rows[] = $day === null ? ['empty' => true, 'key' => $date->format(self::DATE_KEY), 'date' => $this->dateLabel($date, $locale)] : $this->row($day, $rules, $locale, $showPay);
+        foreach ($this->dates($dates, $period, $options) as $date) {
+            $key = $date->format(self::DATE_KEY);
+            $day = $byDate[$key] ?? null;
+            $rows[] = $day === null ? $this->emptyRow($date, $free[$key] ?? null, $locale, $showPay) : $this->row($day, $rules, $locale, $showPay);
         }
 
         $owns = PeriodSums::ownsWeekly($week, $period);
@@ -179,18 +186,46 @@ class TimesheetViewBuilder
         ];
     }
 
+    // A day without work: blank, or an AZV day with its pay.
+    /** @return array<string, mixed> */
+    private function emptyRow(\DateTimeImmutable $date, ?AzvDayPay $azvDay, string $locale, bool $showPay): array
+    {
+        return [
+            'empty' => true,
+            'key' => $date->format(self::DATE_KEY),
+            'date' => $this->dateLabel($date, $locale),
+            'azv_day' => $azvDay === null ? '' : $this->labels->t('drehzettel.azv.day', $locale),
+            'pay' => $showPay && $azvDay?->cents !== null ? Format::money($azvDay->cents, $locale, $this->currency) : '',
+        ];
+    }
+
     /**
      * @param list<DayResult> $days
+     * @param list<AzvDayPay> $free
+     * @return list<\DateTimeImmutable> midnight of each, in order
+     */
+    private function shownDates(array $days, array $free): array
+    {
+        $dates = [
+            ...array_map(static fn (DayResult $d): \DateTimeImmutable => $d->begin->setTime(0, 0), $days),
+            ...array_map(static fn (AzvDayPay $d): \DateTimeImmutable => $d->date, $free),
+        ];
+        sort($dates);
+
+        return $dates;
+    }
+
+    /**
+     * @param list<\DateTimeImmutable> $shown
      * @return list<\DateTimeImmutable>
      */
-    private function dates(array $days, Period $period, PdfOptions $options): array
+    private function dates(array $shown, Period $period, PdfOptions $options): array
     {
         if (!$options->has(PdfOption::ALL_WEEKDAYS)) {
-            return array_map(static fn (DayResult $d): \DateTimeImmutable => $d->begin->setTime(0, 0), $days);
+            return $shown;
         }
 
-        $first = $days[0]->begin->setTime(0, 0);
-        $monday = $first->modify('monday this week');
+        $monday = $shown[0]->modify('monday this week');
         $dates = [];
         for ($i = 0; $i < 7; ++$i) {
             $date = $monday->modify("+$i days");

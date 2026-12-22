@@ -3,9 +3,11 @@
 namespace KimaiPlugin\DrehzettelBundle\Domain;
 
 /**
- * AZV credit of one engagement up to a date (Azv): earned, not taken.
+ * AZV credit of one engagement up to a date (Azv): earned, and what AZV days left of it.
  *
- *   26 shooting days -> minutes 780, days 1, openMinutes 180
+ *   26 shooting days              -> minutes 780, days 1, openMinutes 180
+ *   26 shooting days, 1 day taken -> remaining 180, remainingDays 0
+ *    5 shooting days, 1 day taken -> remaining -450: taken ahead (TZ 6.3)
  */
 final class AzvBalance
 {
@@ -18,6 +20,7 @@ final class AzvBalance
         public readonly ?\DateTimeImmutable $countsFrom,
         public readonly \DateTimeImmutable $until,
         public readonly int $shootingDays,
+        public readonly int $takenDays = 0,
     ) {
     }
 
@@ -29,6 +32,17 @@ final class AzvBalance
     public function minutes(): int
     {
         return Azv::minutes($this->shootingDays);
+    }
+
+    // Below zero when a day was taken ahead of its credit.
+    public function remaining(): int
+    {
+        return $this->minutes() - $this->takenDays * Azv::DAY_MINUTES;
+    }
+
+    public function remainingDays(): int
+    {
+        return intdiv(max(0, $this->remaining()), Azv::DAY_MINUTES);
     }
 
     // Whole AZV days of 10 h.

@@ -304,7 +304,10 @@ Q1 erneut im Wortlaut gelesen.
   16. Drehtag“. Ausnahmen: am Ende bei Reiseproduktionen (TZ 6.6), Anhängen (TZ 10.4, 10.5).
 - Eindeutig: ein Tag kostet 10:00 h Guthaben. 26 Drehtage (13:00 h) und ein Tag genommen: 3:00 h. Nach TZ 6.3 liegt der Tag
   meist vor dem vollen Guthaben (20. Drehtag); 5 Drehtage (2:30 h) und ein Tag genommen: −7:30 h.
-- **[offen, gefragt]** wie der Tag eingetragen wird, ob mit Vorgriff, ob mit 1/5 der Wochengage in der Woche.
+- **[Entscheidungen Eigentümer, 22.12.2026]** Knopf auf leeren Tagen Montag bis Freitag der Wochenseite, kein
+  Kimai-Eintrag; Vorgriff erlaubt, Guthaben dann negativ mit Hinweis; der Tag zeigt 1/5 der Wochengage ohne Zuschläge.
+- **[Annahmen]** Bei fünf Arbeitstagen und einem AZV-Tag kommt das Fünftel dazu; bei vier ersetzt der AZV-Tag den
+  fünften Tag der vollen Wochengage (TZ 5.3.1). Bei einer Tagesgage zahlt er eine Tagesgage.
 
 **Wochengage unter 50 Stunden**
 

@@ -101,7 +101,7 @@ Work minutes split like presence (the break spread over both parts); pro-rata sh
 
 ## AZV credit
 
-Arbeitszeitverkürzung per TV FFS TZ 6, credit only (taking AZV days is not modelled yet):
+Arbeitszeitverkürzung per TV FFS TZ 6, and the AZV days taken for it:
 
 | Shooting days | Credit |
 |---|---|
@@ -113,6 +113,13 @@ Arbeitszeitverkürzung per TV FFS TZ 6, credit only (taking AZV days is not mode
 - A shooting day is a working-day entry of the engagement, any length. Travel days and days off do not count and do not break the row (TZ 6.1 footnote 2: "an mindestens 5 aufeinanderfolgenden Drehtagen"). The row ends with the engagement.
 - Applies to crew behind the camera, not to high-frequency series (TZ 6.1, 6.5), for shoots from 2025-05-01 (TZ 6.7). Default: on for engagements with a TV FFS 2024 ruleset starting on or after 2025-05-01; the engagement form changes it (e.g. a production running before May 2025 with fewer than 5 shooting days). Days before 2025-05-01 never count.
 - Shown on the week page (work time tile, up to the end of the week), in the PDF (up to the end of the period) and on the overview (up to today or the engagement end).
+
+**Taking an AZV day** (TZ 6.3: "einen freien und bezahlten Tag (in der Zeit von Montag bis Freitag)"): button "AZV day" on an empty day of the week page, Monday to Friday; "Give back" removes it. No Kimai entry is made, and an entry added on that date later wins.
+
+- The day costs 10 h of credit (TZ 6.2). Allowed ahead of the credit, as TZ 6.3 puts it before the 20th shooting day; the credit is then shown below zero as "ahead".
+- It pays 1/5 of the weekly gage, or one daily gage, without surcharges.
+- It has "keine Auswirkung auf Zuschläge" (TZ 6.2): it is no working day for the 6th/7th day, weekly overtime and the time account. For the full weekly gage it stands in for a missing one of the five days: 4 × 8 h and an AZV day are 32 h + 10 h + 8 h filled up.
+- Shown in week, month, PDF, overview and API.
 
 ## Time account
 
@@ -177,7 +184,7 @@ Film day (`GET`/`PUT`):
 
 Day summary: `{date, engagementId, hasEntry, begin, end, workMinutes, breakMinutes, overtime: [{percent, minutes}], nightMinutes, underMinutes, category, categoryPercent, categoryShares: [{percent, minutes}], waivedCategory, dayNumber, shootingDayNumber, weeklyOvertimeMinutes, warnings: [{issue, minutes, limitMinutes}], payCents, extraPayCents, currency, azvMinutesToDate}`. `dayNumber` is the day of the calendar week behind the 6th/7th-day surcharge (counted or `productionDay`). `payCents` is the day's pay including extra pay and excluding weekly overtime and the hours a short week is filled up with; null without a gage. `azvMinutesToDate` is the AZV credit up to and including the date, null when the engagement earns none. `categoryPercent` is the whole-day Saturday/Sunday/holiday surcharge, `categoryShares` the pro-rata ones of a day past midnight, `waivedCategory` the Sunday/holiday surcharge a staggered shoot waived (see [Night shoots, Sundays and holidays](#night-shoots-sundays-and-holidays)). Warning issues also include `staggered_shoot` and `night_cutoff`.
 
-AZV: `{engagementId, eligible, countsFrom, date, shootingDays, minutes, days, openMinutes, dayMinutes: 600, blockDays: 20}`; `days` = whole AZV days (`minutes` / 600), `openMinutes` the rest. Not eligible: `eligible: false`, `countsFrom: null`, zeros. Another user's engagement needs `drehzettel_manage` (403); unknown id is 404 `unknown_engagement`. See [AZV credit](#azv-credit).
+AZV: `{engagementId, eligible, countsFrom, date, shootingDays, minutes, days, openMinutes, dayMinutes: 600, blockDays: 20, takenDays, balanceMinutes}`; `days` = whole AZV days (`minutes` / 600), `openMinutes` the rest. Not eligible: `eligible: false`, `countsFrom: null`, zeros. Another user's engagement needs `drehzettel_manage` (403); unknown id is 404 `unknown_engagement`. See [AZV credit](#azv-credit).
 
 Errors are `{"error": "...", "code": "..."}`:
 

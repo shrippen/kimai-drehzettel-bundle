@@ -71,7 +71,8 @@
             {% if row.empty %}
                 <tr class="empty">
                     <td class="date">{{ row.date }}</td>
-                    <td colspan="{{ 2 + (c.break ? 1 : 0) + 1 + tierCount + (c.night ? 1 : 0) + (c.under ? 1 : 0) + (c.catering ? 1 : 0) + (c.day_type ? 1 : 0) + (c.pay ? 1 : 0) }}">&nbsp;</td>
+                    <td colspan="{{ 2 + (c.break ? 1 : 0) + 1 + tierCount + (c.night ? 1 : 0) + (c.under ? 1 : 0) + (c.catering ? 1 : 0) + (c.day_type ? 1 : 0) }}">{{ row.azv_day ?: '&nbsp;'|raw }}</td>
+                    {% if c.pay %}<td>{{ row.pay ?: '&nbsp;'|raw }}</td>{% endif %}
                 </tr>
             {% else %}
                 <tr>

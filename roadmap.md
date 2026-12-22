@@ -131,7 +131,7 @@ Exported reference timesheets were the source. The PDFs stay local (`reference/`
       Not modelled: dissolving it after production (A.1.3). Source `research/tv-ffs-zeitkonto-und-folgetage.md`.
 - [x] AZV credit, TV FFS TZ 6.1-6.7 (D-9, PO decision 2026-09-25): `Domain/Azv`, `Service/AzvService`.
       2.5 h after 5 shooting days, 0.5 h per further one, per block of 20 (= 10 h = one AZV day); credit
-      only, separate from the time account (TZ 6.2). Engagement flag `azv` (null = TV FFS 2024 and start
+      is separate from the time account (TZ 6.2). Engagement flag `azv` (null = TV FFS 2024 and start
       from 2025-05-01), editable in the engagement form. Week page (work tile), month PDF, overview, API
       `GET /v1/engagements/{id}/azv`, `azvMinutesToDate`, `azvEligible`, ping `azv`.
       Assumptions (tariff text is silent, PO/production to confirm):
@@ -144,13 +144,10 @@ Exported reference timesheets were the source. The PDFs stay local (`reference/`
       also when the flag is set by hand for a running production (TZ 6.7). The 2.5 h for days 21-25 are
       credited with day 26 per TZ 6.4 "ab dem 26. Drehtag" (D-14, 2026-09-25); the PA FAQ says "ab 25
       Drehtagen" (one day earlier, same total from day 26).
-- [ ] Taking AZV days (D-17: later) — how a day is entered, taken early and paid is
-      asked of the owner. TZ 6.3: a "freien und bezahlten Tag (in der Zeit von Montag bis
-      Freitag) zwischen dem 2. und 16. Drehtag", announced at least 5 days ahead by the employer; TZ 6.6:
-      travel productions may give it at the end; TZ 10.4/10.5: AZV days can be appended after the contract
-      end. Needs a day type "AZV-Tag" (no timesheet entry or a 0 h entry?), how it is paid under a weekly
-      gage (the week's gage keeps paying it, TZ 6.3 "bezahlt") and deduction of 600 min from the balance.
-      Leftover credit (< 10 h) is paid through the time account (PA FAQ), which does not exist yet either.
+- [x] Taking AZV days, TV FFS TZ 6.2/6.3 (owner, 2026-12-22): `Entity/AzvDay`, `Service/AzvDays`. A button on an
+      empty Monday to Friday of the week page, no Kimai entry; also ahead of the credit; pays 1/5 of the weekly gage
+      and changes no surcharge. Not modelled: AZV days appended after the contract end (TZ 6.6, 10.4, 10.5) and paying
+      leftover credit below 10 h (PA FAQ).
 - [x] Staggered shoot, TZ 5.6.3 S. 2 (D-15, 2026-09-25): `Domain/StaggeredShoot`. "Sofern es sich um einen
       Sonntag oder die Feiertage Heilige Drei Könige, Fronleichnam, Mariä Himmelfahrt oder Allerheiligen
       innerhalb der Phase des 1. bis 5. Produktionstages einer Kalenderwoche handelt (versetzter Dreh), wird

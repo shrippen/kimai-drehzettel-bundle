@@ -9,12 +9,14 @@ use KimaiPlugin\DrehzettelBundle\Entity\Engagement;
 
 /**
  * AZV credit of an engagement (Domain\Azv): counts its shooting days
- * from the engagement start (not before 2025-05-01) up to a date.
+ * from the engagement start (not before 2025-05-01) up to a date, less the AZV days taken.
  */
 class AzvService
 {
-    public function __construct(private readonly DayInputBuilder $inputs)
-    {
+    public function __construct(
+        private readonly DayInputBuilder $inputs,
+        private readonly AzvDays $days,
+    ) {
     }
 
     /**
@@ -31,9 +33,11 @@ class AzvService
         }
 
         $from = Azv::countsFrom($engagement);
-        $days = $from < $to ? $this->inputs->shootingDays($engagement, $from, $to, $drafts) : 0;
+        if ($from >= $to) {
+            return new AzvBalance(true, $from, $until, 0);
+        }
 
-        return new AzvBalance(true, $from, $until, $days);
+        return new AzvBalance(true, $from, $until, $this->inputs->shootingDays($engagement, $from, $to, $drafts), \count($this->days->dates($engagement, $from, $to)));
     }
 
     // Up to today, or to the engagement's last day when it ended before.

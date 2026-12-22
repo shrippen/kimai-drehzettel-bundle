@@ -46,7 +46,7 @@ $totals = static function (?string $validTo, string $validFrom, string ...$days)
             return array_values(array_filter($this->all, static fn (DayInput $i): bool => $i->begin >= $from && $i->begin < $to));
         }
     };
-    $weeks = new FilmWeekService($inputs, weekCalc(), dayCalc(), $engagements);
+    $weeks = new FilmWeekService($inputs, weekCalc(), dayCalc(), $engagements, azvDays());
     $sums = (new EngagementTotals($weeks, $engagements, new TimeAccountService($weeks, $engagements), $logger))->current($engagement)->sums;
 
     return [$sums->days, $sums->work, $sums->cents > 0];
@@ -90,6 +90,6 @@ $monday = new class extends DayInputBuilder {
     }
 };
 $rules = RulesetCodec::toArray(Rulesets::tvFfs2024());
-$weeks = new FilmWeekService($monday, weekCalc(), dayCalc(), $engagements);
+$weeks = new FilmWeekService($monday, weekCalc(), dayCalc(), $engagements, azvDays());
 $all = (new EngagementTotals($weeks, $engagements, new TimeAccountService($weeks, $engagements), $logger))->all([$one(1, ['weeklyGageHours' => 0] + $rules), $one(2, $rules)]);
 check('totals: one that cannot be calculated', [null, 11 * 60, ['Division by zero']], [$all[1], $all[2]?->sums->work, $logger->lines]);

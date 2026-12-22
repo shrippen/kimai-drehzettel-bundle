@@ -66,6 +66,17 @@ final class Azv
         return $engagement->getAzv() ?? self::byDefault($engagement->getRulesetName(), $engagement->getValidFrom());
     }
 
+    // Whether the date can be an AZV day: Monday to Friday (TZ 6.3), inside the engagement.
+    public static function allows(Engagement $engagement, \DateTimeImmutable $date): bool
+    {
+        $end = $engagement->getValidTo();
+
+        return self::eligible($engagement)
+            && (int) $date->format('N') <= Units::WEEK_WORKDAYS
+            && $date >= self::countsFrom($engagement)
+            && ($end === null || $date->format('Y-m-d') <= $end->format('Y-m-d'));
+    }
+
     // First day that counts: the engagement start, not before TZ 6 came into force.
     public static function countsFrom(Engagement $engagement): \DateTimeImmutable
     {

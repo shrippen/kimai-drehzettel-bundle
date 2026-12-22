@@ -101,6 +101,16 @@ class DayInputBuilder
     }
 
     /**
+     * Dates (Y-m-d) in [from, to) with film time, travel days included.
+     *
+     * @return list<string>
+     */
+    public function workedDates(Engagement $engagement, \DateTimeImmutable $from, \DateTimeImmutable $to): array
+    {
+        return array_map(strval(...), array_keys($this->spans($engagement, $from, $to)));
+    }
+
+    /**
      * Dates (Y-m-d) in [from, to) with an entry whose switch "Film day" is off.
      *
      * @return list<string>

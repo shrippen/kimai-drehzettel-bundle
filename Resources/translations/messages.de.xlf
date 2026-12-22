@@ -680,7 +680,7 @@
       </trans-unit>
       <trans-unit id="dz.azv.title" resname="drehzettel.azv.title">
         <source>drehzettel.azv.title</source>
-        <target>AZV-Guthaben nach TV FFS TZ 6 bis heute: verdient, genommene AZV-Tage nicht abgezogen</target>
+        <target>AZV-Guthaben nach TV FFS TZ 6 bis heute, genommene AZV-Tage abgezogen</target>
       </trans-unit>
       <trans-unit id="dz.azv.days" resname="drehzettel.azv.days">
         <source>drehzettel.azv.days</source>
@@ -696,7 +696,7 @@
       </trans-unit>
       <trans-unit id="dz.azv.pdf_line" resname="drehzettel.azv.pdf_line">
         <source>drehzettel.azv.pdf_line</source>
-        <target>AZV-Guthaben (TV FFS TZ 6) bis %date%: %hours% h aus %shooting% Drehtag(en), entspricht %days% à 10 h. Genommene AZV-Tage sind nicht abgezogen.</target>
+        <target>AZV-Guthaben (TV FFS TZ 6) bis %date%: %hours% h aus %shooting% Drehtag(en), entspricht %days% à 10 h.</target>
       </trans-unit>
       <trans-unit id="dz.rules.travel_days" resname="drehzettel.rules.travel_days">
         <source>drehzettel.rules.travel_days</source>
@@ -934,6 +934,26 @@ Viele Grüße
       <trans-unit id="dz.account.unpaid" resname="drehzettel.account.unpaid">
         <source>drehzettel.account.unpaid</source>
         <target>In der Gage enthalten bis auf %time%: Kürzere Tage zählen hier als Mindesttag, in der Gage wie gearbeitet.</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.day" resname="drehzettel.azv.day">
+        <source>drehzettel.azv.day</source>
+        <target>AZV-Tag</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.day_help" resname="drehzettel.azv.day_help">
+        <source>drehzettel.azv.day_help</source>
+        <target>Freier, bezahlter Tag (TV FFS TZ 6.3): 1/5 der Wochengage, 10 h weniger Guthaben</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.give_back" resname="drehzettel.azv.give_back">
+        <source>drehzettel.azv.give_back</source>
+        <target>Zurücknehmen</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.ahead" resname="drehzettel.azv.ahead">
+        <source>drehzettel.azv.ahead</source>
+        <target>Vorgriff</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.pdf_line_taken" resname="drehzettel.azv.pdf_line_taken">
+        <source>drehzettel.azv.pdf_line_taken</source>
+        <target>AZV-Guthaben (TV FFS TZ 6) bis %date%: %left% h. Verdient %hours% h aus %shooting% Drehtag(en), genommen %days%.</target>
       </trans-unit>
     </body>
   </file>

@@ -2,6 +2,7 @@
 
 namespace KimaiPlugin\DrehzettelBundle\Service;
 
+use KimaiPlugin\DrehzettelBundle\Domain\AzvDayPay;
 use KimaiPlugin\DrehzettelBundle\Domain\DayInput;
 use KimaiPlugin\DrehzettelBundle\Domain\DayResult;
 use KimaiPlugin\DrehzettelBundle\Domain\PayTerms;
@@ -31,6 +32,11 @@ use KimaiPlugin\DrehzettelBundle\Enum\PayKind;
  *   5 x 8 h, gage for 50 h -> 40 h worked + 10 h filled
  *
  * The 6th and 7th day are paid on top (TV FFS 5.4.3.1).
+ *
+ * An AZV day is free and paid (TV FFS 6.3). It is no working day and has "keine
+ * Auswirkung auf Zuschläge" (6.2), but one of the five of a full week:
+ *
+ *   4 x 8 h and an AZV day -> 32 h worked + 10 h AZV + 8 h filled
  */
 class WeekCalculator
 {
@@ -52,8 +58,9 @@ class WeekCalculator
 
     /**
      * @param list<DayInput> $inputs entries of one ISO calendar week
+     * @param list<\DateTimeImmutable> $azvDays free days of the same week, none with an entry
      */
-    public function calc(array $inputs, Ruleset $rules, ?PayTerms $terms): WeekResult
+    public function calc(array $inputs, Ruleset $rules, ?PayTerms $terms, array $azvDays = []): WeekResult
     {
         usort($inputs, static fn (DayInput $a, DayInput $b): int => $a->begin <=> $b->begin);
         $this->validate($inputs);
@@ -70,8 +77,10 @@ class WeekCalculator
         $shares = WeekPool::shares($pool, $rules);
         $weeklyCents = $terms === null ? null : $this->weeklyCents($shares, $terms, $rules);
 
-        $fill = $terms === null ? 0 : $this->fillMinutes($days, $terms, $rules);
+        $fill = $terms === null ? 0 : $this->fillMinutes($days, \count($azvDays), $terms, $rules);
         $fillCents = $fill === 0 ? 0 : $this->pay->timeCents($fill, $terms, $rules);
+
+        $free = array_map(fn (\DateTimeImmutable $date): AzvDayPay => new AzvDayPay($date, $terms === null ? null : $this->pay->freeDayCents($terms)), $azvDays);
 
         return new WeekResult(
             days: $days,
@@ -80,9 +89,10 @@ class WeekCalculator
             workMinutes: array_sum(array_map(static fn (DayResult $d): int => $d->workMinutes, $days)),
             nightMinutes: array_sum(array_map(static fn (DayResult $d): int => $d->nightMinutes, $days)),
             weeklyCents: $weeklyCents,
-            totalCents: $terms === null ? null : $weeklyCents + $fillCents + $this->dayCents($days),
+            totalCents: $terms === null ? null : $weeklyCents + $fillCents + $this->dayCents($days) + array_sum(array_map(static fn (AzvDayPay $d): int => (int) $d->cents, $free)),
             fillMinutes: $fill,
             fillCents: $fillCents,
+            azvDays: $free,
         );
     }
 
@@ -108,21 +118,24 @@ class WeekCalculator
 
     /**
      * Minutes missing to the weekly gage's hours in a week of five working days or more.
-     * The first five count, whatever number a day got by hand.
+     * The first five count, whatever number a day got by hand. AZV days stand in for missing ones.
      *
      * @param list<DayResult> $days
      */
-    private function fillMinutes(array $days, PayTerms $terms, Ruleset $rules): int
+    private function fillMinutes(array $days, int $azvDays, PayTerms $terms, Ruleset $rules): int
     {
         $working = \array_slice(array_filter($days, static fn (DayResult $d): bool => $rules->countsAsDay($d->dayType)), 0, Units::WEEK_WORKDAYS);
-        if ($terms->kind !== PayKind::WEEKLY || \count($working) < Units::WEEK_WORKDAYS) {
+        $missing = Units::WEEK_WORKDAYS - \count($working);
+        if ($terms->kind !== PayKind::WEEKLY || $missing > $azvDays) {
             return 0;
         }
 
         $limit = $rules->weeklyGageHours > self::REGULAR_WEEK_HOURS ? self::OFFSET_LIMIT_MINUTES : self::REGULAR_DAY_MINUTES;
         $offset = array_sum(array_map(static fn (DayResult $d): int => min($d->workMinutes, $limit), $working));
 
-        return max(0, $rules->weeklyGageHours * Units::MINUTES_PER_HOUR - $offset);
+        $gage = $rules->weeklyGageHours * Units::MINUTES_PER_HOUR;
+
+        return max(0, $gage - $offset - intdiv($missing * $gage, Units::WEEK_WORKDAYS));
     }
 
     /**

@@ -85,6 +85,7 @@
                                 <td class="text-nowrap">
                                     <a class="fw-medium" href="{{ path('drehzettel_week', {id: e.id, year: row.week.year, week: row.week.week}) }}">{{ 'stats.workingTimeWeekShort'|trans({'%week%': row.week.week}) }}</a>
                                     <div class="small text-secondary kpu-num">{{ row.date|date_short }}{% if row.last != row.date %} – {{ row.last|date_short }}{% endif %}{% if row.split %} *{% endif %}</div>
+                                    {% if row.azv_days > 0 %}<div class="small text-secondary">{{ 'drehzettel.azv.days'|trans({'%count%': row.azv_days}) }}</div>{% endif %}
                                 </td>
                                 {{ _self.figures(row, v) }}
                             </tr>

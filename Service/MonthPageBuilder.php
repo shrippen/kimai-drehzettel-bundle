@@ -2,6 +2,7 @@
 
 namespace KimaiPlugin\DrehzettelBundle\Service;
 
+use KimaiPlugin\DrehzettelBundle\Domain\AzvDayPay;
 use KimaiPlugin\DrehzettelBundle\Domain\DayResult;
 use KimaiPlugin\DrehzettelBundle\Domain\Format;
 use KimaiPlugin\DrehzettelBundle\Domain\Period;
@@ -13,7 +14,7 @@ use KimaiPlugin\DrehzettelBundle\Domain\WeekResult;
 use KimaiPlugin\DrehzettelBundle\Entity\Engagement;
 
 /**
- * Everything the month page shows: one row per calendar week with film days,
+ * Everything the month page shows: one row per calendar week with film or AZV days,
  * and the month's sums. The figures are those of the month PDF (PeriodSums).
  *
  * Values stay raw for Kimai's filters, as in WeekPageBuilder.
@@ -68,14 +69,17 @@ class MonthPageBuilder
         $rows = [];
         foreach ($results as $week) {
             $days = array_values(array_filter($week->days, static fn (DayResult $d): bool => $period->contains($d->begin)));
-            if ($days === []) {
+            $free = $week->azvDaysIn($period);
+            $dates = [...array_map(static fn (DayResult $d): \DateTimeImmutable => $d->begin->setTime(0, 0), $days), ...array_map(static fn (AzvDayPay $d): \DateTimeImmutable => $d->date, $free)];
+            if ($dates === []) {
                 continue;
             }
             $rows[] = [
-                'week' => $this->weekOf($days[0]->begin),
-                'date' => Format::calendarDate($days[0]->begin),
-                'last' => Format::calendarDate($days[array_key_last($days)]->begin),
-                'split' => \count($days) < \count($week->days),
+                'week' => $this->weekOf(min($dates)),
+                'date' => Format::calendarDate(min($dates)),
+                'last' => Format::calendarDate(max($dates)),
+                'split' => \count($dates) < \count($week->days) + \count($week->azvDays),
+                'azv_days' => \count($free),
             ] + $this->values(PeriodSums::ofWeek($week, $period, $rules));
         }
 

@@ -15,6 +15,7 @@ The month next to the week, hours and pay so far for every engagement, a week pa
 - Hint for system administrators when a newer version exists. Their browser fetches `https://shrippen.github.io/versions.json` for it; turn it off under System > Settings > Drehzettel.
 - Ruleset "TV FFS 2024 (80 %)" for contracts with a reduced weekly gage (TZ 5.3.3): +25 % from the 9th hour of a day and the 41st of a week, +50 % from the 12th hour of a day, an hour is 1/40 of the gage. Enter the reduced gage in the engagement.
 - Overtime time account (TV FFS, annex Zeitkonto) for engagements with a TV FFS ruleset and a weekly gage: hours over 50 a week and the overtime surcharges as time, with their value, on the week page, in the overview and in the PDF. It is a second view and does not change the pay.
+- AZV days can be taken: a button on an empty Monday to Friday of the week page. The day pays 1/5 of the weekly gage and costs 10 h of AZV credit, also ahead of it (TV FFS TZ 6.2, 6.3).
 #### Improved
 - Week page: more room per day, fields in a row below the day with "Save" and "Cancel", and no sideways scrolling on a phone or laptop.
 - The browser asks before unsaved input on the week page is lost.
@@ -29,7 +30,7 @@ The month next to the week, hours and pay so far for every engagement, a week pa
 #### Note
 - The day's note has 500 characters everywhere; the week page took 10,000 before. Longer descriptions already in Kimai stay whole until you edit the note.
 - Entries whose film day switch was turned off before 0.4.0 still count: it was not stored. Turn it off once more.
-- No new tables: after updating, `bin/console kimai:reload -n` is enough.
+- One new table (AZV days): after updating, run `bin/console kimai:bundle:drehzettel:install` and `bin/console kimai:reload -n`.
 - Pay shown for past weeks with five working days and fewer hours than the weekly gage covers goes up. PDFs already sent stay as they are.
 
 All changes: https://github.com/shrippen/kimai-drehzettel-bundle/compare/v0.3.0...v0.4.0
@@ -44,6 +45,7 @@ Der Monat neben der Woche, Stunden und Gage bis heute je Engagement, eine Wochen
 - Hinweis für System-Admins, wenn es eine neuere Version gibt. Ihr Browser ruft dafür `https://shrippen.github.io/versions.json` ab; abschaltbar unter System > Einstellungen > Drehzettel.
 - Regelwerk „TV FFS 2024 (80 %)“ für Verträge mit verminderter Wochengage (TZ 5.3.3): +25 % ab der 9. Tages- und der 41. Wochenstunde, +50 % ab der 12. Tagesstunde, eine Stunde ist 1/40 der Gage. Im Engagement die verminderte Gage eintragen.
 - Überstunden-Zeitkonto (TV FFS, Anlage Zeitkonto) für Engagements mit TV-FFS-Regelwerk und Wochengage: Stunden über 50 je Woche und die Mehrarbeitszuschläge als Zeit, mit ihrem Wert, auf der Wochenseite, in der Übersicht und im PDF. Es ist eine zweite Sicht und ändert die Gage nicht.
+- AZV-Tage lassen sich nehmen: ein Knopf auf leeren Tagen von Montag bis Freitag der Wochenseite. Der Tag bringt 1/5 der Wochengage und kostet 10 h AZV-Guthaben, auch im Voraus (TV FFS TZ 6.2, 6.3).
 #### Verbessert
 - Wochenseite: mehr Platz je Tag, Eingabefelder in einer Zeile unter dem Tag mit „Speichern“ und „Abbrechen“, kein seitliches Scrollen auf Handy und Laptop.
 - Der Browser fragt nach, bevor ungespeicherte Eingaben der Wochenseite verloren gehen.
@@ -58,7 +60,7 @@ Der Monat neben der Woche, Stunden und Gage bis heute je Engagement, eine Wochen
 #### Hinweis
 - Die Tagesnotiz hat überall 500 Zeichen; die Wochenseite nahm vorher 10.000. Längere Beschreibungen, die schon in Kimai stehen, bleiben ganz, bis du die Notiz bearbeitest.
 - Einträge, deren Schalter „Drehtag“ vor 0.4.0 ausgeschaltet wurde, zählen weiter, denn das wurde nicht gespeichert. Bitte noch einmal ausschalten.
-- Keine neuen Tabellen: Nach dem Update genügt `bin/console kimai:reload -n`.
+- Eine neue Tabelle (AZV-Tage): Nach dem Update `bin/console kimai:bundle:drehzettel:install` und `bin/console kimai:reload -n` ausführen.
 - Angezeigte Gagen früherer Wochen mit fünf Arbeitstagen und weniger Stunden, als die Wochengage abdeckt, steigen. Schon verschickte PDFs bleiben, wie sie sind.
 
 Alle Änderungen: https://github.com/shrippen/kimai-drehzettel-bundle/compare/v0.3.0...v0.4.0

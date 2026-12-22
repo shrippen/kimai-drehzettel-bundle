@@ -53,6 +53,12 @@ class PayCalculator
         return $this->weighted($minutes, [], $terms, $rules);
     }
 
+    // A free and paid day: 1/5 of the weekly gage, or the daily gage.
+    public function freeDayCents(PayTerms $terms): int
+    {
+        return $this->dayRateCents(Units::BASIS_POINTS, $terms);
+    }
+
     // A daily gage pays at least a full day, a weekly gage worked time (WeekCalculator fills a full week).
     private function paidMinutes(int $workMinutes, PayTerms $terms, Ruleset $rules): int
     {

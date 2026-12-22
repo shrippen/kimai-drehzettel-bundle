@@ -67,7 +67,7 @@
                     <td class="{{ datatable_column_class('drehzettel_engagements', 'pay') }} kpu-num" title="{{ 'drehzettel.totals.title'|trans }}">{{ pay ?? '–' }}</td>
                     <td class="{{ datatable_column_class('drehzettel_engagements', 'account') }} kpu-num" title="{{ 'drehzettel.account.title'|trans }}">{% if account %}{{ account.seconds|duration }}{% if account.value is not null %}<div class="small text-secondary">{{ account.value|money(e.currency) }}</div>{% endif %}{% else %}–{% endif %}</td>
                     {% set balance = azv[e.id] ?? null %}
-                    <td class="{{ datatable_column_class('drehzettel_engagements', 'azv') }} kpu-num" title="{{ 'drehzettel.azv.title'|trans }}">{% if balance %}{{ (balance.minutes * 60)|duration }}<div class="small text-secondary">{{ 'drehzettel.azv.days'|trans({'%count%': balance.days}) }}</div>{% else %}–{% endif %}</td>
+                    <td class="{{ datatable_column_class('drehzettel_engagements', 'azv') }} kpu-num" title="{{ 'drehzettel.azv.title'|trans }}">{% if balance %}{{ (balance.remaining * 60)|duration }}<div class="small text-secondary">{{ balance.remaining < 0 ? 'drehzettel.azv.ahead'|trans : 'drehzettel.azv.days'|trans({'%count%': balance.remainingDays}) }}</div>{% else %}–{% endif %}</td>
                     <td class="{{ datatable_column_class('drehzettel_engagements', 'actions') }}">
                         {% set event = actions(app.user, 'drehzettel_engagement', 'index', {engagement: e}) %}
                         {{ widgets.table_actions(event.actions) }}

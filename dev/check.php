@@ -26,10 +26,12 @@ use KimaiPlugin\DrehzettelBundle\Domain\PayTerms;
 use KimaiPlugin\DrehzettelBundle\Entity\FilmDay;
 use KimaiPlugin\DrehzettelBundle\Enum\DayType;
 use KimaiPlugin\DrehzettelBundle\Enum\PayKind;
+use KimaiPlugin\DrehzettelBundle\Repository\AzvDayRepository;
 use KimaiPlugin\DrehzettelBundle\Repository\EngagementRepository;
 use KimaiPlugin\DrehzettelBundle\Repository\FilmDayRepository;
 use KimaiPlugin\DrehzettelBundle\Repository\FilmRulesetRepository;
 use KimaiPlugin\DrehzettelBundle\Repository\TimesheetRangeRepository;
+use KimaiPlugin\DrehzettelBundle\Service\AzvDays;
 use KimaiPlugin\DrehzettelBundle\Service\DayCalculator;
 use KimaiPlugin\DrehzettelBundle\Service\DayInputBuilder;
 use KimaiPlugin\DrehzettelBundle\Service\DayNotes;
@@ -68,11 +70,13 @@ $service = new EngagementService($engagements, new RulesetCatalog(new FilmRulese
 $pay = new PayCalculator();
 $dayCalc = new DayCalculator($pay);
 $notes = new DayNotes(new TimesheetRangeRepository($registry), new FlushTimesheetWriter($em));
+$inputs = new DayInputBuilder(new TimesheetRangeRepository($registry), new FilmDayRepository($registry), new NullHolidayLookup(), $notes);
 $weeks = new FilmWeekService(
-    new DayInputBuilder(new TimesheetRangeRepository($registry), new FilmDayRepository($registry), new NullHolidayLookup(), $notes),
+    $inputs,
     new WeekCalculator($dayCalc, $pay),
     $dayCalc,
     $service,
+    new AzvDays(new AzvDayRepository($registry), $inputs),
 );
 
 // Overlap is rejected.

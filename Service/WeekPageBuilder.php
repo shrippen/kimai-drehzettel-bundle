@@ -2,6 +2,7 @@
 
 namespace KimaiPlugin\DrehzettelBundle\Service;
 
+use KimaiPlugin\DrehzettelBundle\Domain\Azv;
 use KimaiPlugin\DrehzettelBundle\Domain\DayResult;
 use KimaiPlugin\DrehzettelBundle\Domain\FilmDayDraft;
 use KimaiPlugin\DrehzettelBundle\Domain\Format;
@@ -71,7 +72,7 @@ class WeekPageBuilder
             'currency' => $engagement->getCurrency(),
             'tiers' => array_map(static fn (Tier $t): float => Units::percent($t->basisPoints), $rules->dailyTiers),
             'night_percent' => Units::percent($rules->nightBasisPoints),
-            'rows' => $this->rows($result, $period, count($rules->dailyTiers), $hasPay, $this->inputs->leftOutDates($engagement, $period->from, $period->endExclusive())),
+            'rows' => $this->rows($engagement, $result, $period, count($rules->dailyTiers), $this->inputs->leftOutDates($engagement, $period->from, $period->endExclusive())),
             'film' => $this->filmValues($engagement, $period, $drafts),
             'sums' => $this->sums(PeriodSums::ofWeek($result, $period, $rules), $hasPay),
             'weekly' => $rules->weeklyTiers === [] ? null : $this->weekly($result, $rules->weeklyTiers),
@@ -91,11 +92,16 @@ class WeekPageBuilder
      * @param list<string> $leftOut dates with an entry marked as no shooting day
      * @return list<array<string, mixed>>
      */
-    private function rows(WeekResult $result, Period $period, int $tierCount, bool $hasPay, array $leftOut): array
+    private function rows(Engagement $engagement, WeekResult $result, Period $period, int $tierCount, array $leftOut): array
     {
+        $hasPay = $engagement->getGageCents() > 0;
         $byDate = [];
         foreach ($result->days as $day) {
             $byDate[$day->begin->format(self::DATE_KEY)] = $day;
+        }
+        $free = [];
+        foreach ($result->azvDays as $day) {
+            $free[$day->date->format(self::DATE_KEY)] = $day;
         }
 
         $rows = [];
@@ -103,7 +109,21 @@ class WeekPageBuilder
             $date = $period->from->modify("+$i days");
             $key = $date->format(self::DATE_KEY);
             $day = $byDate[$key] ?? null;
-            $rows[] = $day === null ? ['empty' => true, 'key' => $key, 'date' => Format::calendarDate($date), 'left_out' => \in_array($key, $leftOut, true)] : $this->row($day, $key, $date, $tierCount, $hasPay);
+            if ($day !== null) {
+                $rows[] = $this->row($day, $key, $date, $tierCount, $hasPay);
+                continue;
+            }
+
+            $azvDay = $free[$key] ?? null;
+            $rows[] = [
+                'empty' => true,
+                'key' => $key,
+                'date' => Format::calendarDate($date),
+                'left_out' => \in_array($key, $leftOut, true),
+                'azv_day' => $azvDay !== null,
+                'azv_allowed' => Azv::allows($engagement, $date),
+                'pay' => $hasPay && $azvDay?->cents !== null ? Units::amount($azvDay->cents) : null,
+            ];
         }
 
         return $rows;
@@ -215,10 +235,10 @@ class WeekPageBuilder
     }
 
     /**
-     * AZV credit earned up to the end of the week, null when the engagement has none.
+     * AZV credit left at the end of the week, below zero when taken ahead; null when the engagement has none.
      *
      * @param array<string, FilmDayDraft> $drafts
-     * @return ?array{seconds: int, days: int, shooting_days: int}
+     * @return ?array{seconds: int, days: int}
      */
     private function azvValues(Engagement $engagement, Period $period, array $drafts): ?array
     {
@@ -228,9 +248,8 @@ class WeekPageBuilder
         }
 
         return [
-            'seconds' => self::seconds($balance->minutes()),
-            'days' => $balance->days(),
-            'shooting_days' => $balance->shootingDays,
+            'seconds' => self::seconds($balance->remaining()),
+            'days' => $balance->remainingDays(),
         ];
     }
 

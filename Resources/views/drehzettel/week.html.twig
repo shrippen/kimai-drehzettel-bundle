@@ -190,4 +190,8 @@
             {% include '@Drehzettel/drehzettel/_week_table.html.twig' %}
         </div>
     </form>
+    {# Buttons "AZV day" of the empty days. A form of its own: they save nothing typed above. #}
+    <form method="post" id="dz-azv-form" action="{{ path('drehzettel_week_azv', {id: e.id, year: v.year, week: v.week}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('drehzettel_week') }}">
+    </form>
 {% endblock %}

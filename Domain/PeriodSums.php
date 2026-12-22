@@ -5,7 +5,7 @@ namespace KimaiPlugin\DrehzettelBundle\Domain;
 use KimaiPlugin\DrehzettelBundle\Enum\Catering;
 
 /**
- * Sums of calculated days inside a period, in minutes and cents.
+ * Sums of calculated days inside a period, in minutes and cents. AZV days add pay only.
  *
  * Weekly overtime comes from a whole calendar week, so does the pay that fills
  * a short week up to the weekly gage. Minutes and pay of both count
@@ -44,6 +44,9 @@ final class PeriodSums
             if ($period->contains($day->begin)) {
                 $sums = $sums->plus(self::ofDay($day));
             }
+        }
+        foreach ($week->azvDaysIn($period) as $day) {
+            $sums = $sums->plus(new self(0, 0, [], 0, 0, 0, [], $day->cents ?? 0));
         }
         if (!self::ownsWeekly($week, $period)) {
             return $sums;

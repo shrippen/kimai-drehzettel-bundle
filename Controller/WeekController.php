@@ -7,6 +7,7 @@ use KimaiPlugin\DrehzettelBundle\Domain\PdfOptions;
 use KimaiPlugin\DrehzettelBundle\Domain\Period;
 use KimaiPlugin\DrehzettelBundle\Entity\Engagement;
 use KimaiPlugin\DrehzettelBundle\Repository\EngagementRepository;
+use KimaiPlugin\DrehzettelBundle\Service\AzvDays;
 use KimaiPlugin\DrehzettelBundle\Service\EngagementAccess;
 use KimaiPlugin\DrehzettelBundle\Service\FilmDayService;
 use KimaiPlugin\DrehzettelBundle\Service\MonthPageBuilder;
@@ -38,6 +39,7 @@ class WeekController extends AbstractController
         private readonly FilmDayService $filmDays,
         private readonly PdfExporter $pdfExporter,
         private readonly PageSetups $pages,
+        private readonly AzvDays $azvDays,
     ) {
     }
 
@@ -93,6 +95,31 @@ class WeekController extends AbstractController
         }
 
         $this->flashSuccess('action.update.success');
+
+        return $this->redirectToRoute('drehzettel_week', ['id' => $id, 'year' => $year, 'week' => $week]);
+    }
+
+    // Buttons of an empty day: "take" or "give_back" holds its date.
+    #[Route(path: '/week/{year}/{week}/azv', name: 'drehzettel_week_azv', requirements: ['year' => '\d+', 'week' => '\d+'], methods: ['POST'])]
+    public function azvDay(Request $request, int $id, int $year, int $week): Response
+    {
+        $engagement = $this->findEngagement($id);
+        $period = Period::week($year, $week, $engagement->getUser()->getDateTimezone());
+        $take = $period->day($request->request->getString('take'));
+        $giveBack = $period->day($request->request->getString('give_back'));
+
+        $done = false;
+        if ($this->isCsrfTokenValid(self::CSRF_ID, $request->request->get('_token'))) {
+            if ($take !== null) {
+                $done = $this->azvDays->take($engagement, $take);
+            }
+            if ($giveBack !== null) {
+                $this->azvDays->giveBack($engagement, $giveBack);
+                $done = true;
+            }
+        }
+
+        $done ? $this->flashSuccess('action.update.success') : $this->flashError('action.update.error');
 
         return $this->redirectToRoute('drehzettel_week', ['id' => $id, 'year' => $year, 'week' => $week]);
     }
