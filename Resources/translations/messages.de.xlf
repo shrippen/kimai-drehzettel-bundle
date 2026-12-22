@@ -901,7 +901,7 @@ Viele Grüße
       </trans-unit>
       <trans-unit id="dz.settings.update_check_help" resname="drehzettel.settings.update_check_help">
         <source>drehzettel.settings.update_check_help</source>
-        <target>Zeigt Administratoren in der Übersicht einen Hinweis, wenn es eine neuere Version gibt. Dafür ruft ihr Browser höchstens einmal am Tag https://shrippen.github.io/versions.json ab.</target>
+        <target>Zeigt System-Admins in der Übersicht einen Hinweis, wenn es eine neuere Version gibt. Dafür ruft ihr Browser https://shrippen.github.io/versions.json ab und merkt sich die Antwort einen Tag.</target>
       </trans-unit>
     </body>
   </file>

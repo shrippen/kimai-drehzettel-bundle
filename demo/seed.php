@@ -9,8 +9,8 @@
  * demo/start.sh runs both.
  */
 
-use App\Entity\Configuration;
 use App\Entity\Activity;
+use App\Entity\Configuration;
 use App\Entity\Project;
 use App\Entity\Timesheet;
 use App\Entity\User;
@@ -44,6 +44,7 @@ $em = $registry->getManager();
 $settings = $em->getRepository(Configuration::class);
 $updates = $settings->findOneBy(['name' => UpdateCheck::SETTING]) ?? (new Configuration())->setName(UpdateCheck::SETTING);
 $settings->saveConfiguration($updates->setValue('0'));
+$kernel->getContainer()->get('cache.app')->delete('configurations'); // Kimai keeps its settings there for a day
 
 $world = new DemoWorld(getenv('DEMO_LANG') ?: 'de', null, 'today');
 $w = $world->data;

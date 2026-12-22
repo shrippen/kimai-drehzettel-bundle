@@ -901,7 +901,7 @@ Best regards
       </trans-unit>
       <trans-unit id="dz.settings.update_check_help" resname="drehzettel.settings.update_check_help">
         <source>drehzettel.settings.update_check_help</source>
-        <target>Shows administrators a hint on the overview when a newer release exists. Their browser fetches https://shrippen.github.io/versions.json for it, at most once a day.</target>
+        <target>Shows system administrators a hint on the overview when a newer release exists. Their browser fetches https://shrippen.github.io/versions.json for it and keeps the answer for a day.</target>
       </trans-unit>
     </body>
   </file>
