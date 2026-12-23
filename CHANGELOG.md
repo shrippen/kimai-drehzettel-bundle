@@ -20,6 +20,7 @@ The month next to the week, hours and pay so far for every engagement, a week pa
 #### Improved
 - Week page: more room per day, fields in a row below the day with "Save" and "Cancel", and no sideways scrolling on a phone or laptop.
 - The browser asks before unsaved input on the week page is lost.
+- Signature page: in dark mode a signature with a transparent background shows without a white box.
 - An unknown activity gets the API error code `unknown_activity` instead of a general 404 page.
 - A week of five working days pays at least the weekly gage, also below 50 hours (TV FFS TZ 5.3.1); a travel day counts as one of the five. The week page and the PDF name the hours filled up.
 - A begun working day under 8 hours, even one shorter than its break, is paid as 8 hours and counts so for weekly overtime (TV FFS TZ 5.2.4), with the TV FFS rulesets. Week page and PDF name the hours added. For a day shorter than its break the missing hours now show 8:00, with every ruleset; a Sunday or holiday of that kind gets its whole-day surcharge, unless it runs past midnight or is a staggered shoot.
@@ -56,6 +57,7 @@ Der Monat neben der Woche, Stunden und Gage bis heute je Engagement, eine Wochen
 #### Verbessert
 - Wochenseite: mehr Platz je Tag, Eingabefelder in einer Zeile unter dem Tag mit „Speichern“ und „Abbrechen“, kein seitliches Scrollen auf Handy und Laptop.
 - Der Browser fragt nach, bevor ungespeicherte Eingaben der Wochenseite verloren gehen.
+- Unterschrift: im dunklen Design erscheint eine Unterschrift mit durchsichtigem Hintergrund ohne weißen Kasten.
 - Eine unbekannte Tätigkeit bekommt in der API den Fehlercode `unknown_activity` statt einer allgemeinen 404-Seite.
 - Eine Woche mit fünf Arbeitstagen zeigt mindestens die Wochengage, auch unter 50 Stunden (TV FFS TZ 5.3.1); ein Reisetag zählt als einer der fünf. Wochenseite und PDF nennen die aufgefüllten Stunden.
 - Ein angefangener Arbeitstag unter 8 Stunden, auch einer kürzer als seine Pause, wird mit 8 Stunden bezahlt und zählt so für die Wochenmehrarbeit (TV FFS TZ 5.2.4), bei den TV-FFS-Regelwerken. Wochenseite und PDF nennen die Stunden, die dazukommen. Bei einem Tag kürzer als seine Pause stehen jetzt 8:00 Unterstunden, bei jedem Regelwerk; war es ein Sonn- oder Feiertag, gibt es den vollen Tageszuschlag, außer über Mitternacht und bei versetztem Dreh.

@@ -1,6 +1,11 @@
 {# Own signature for timesheet PDFs: upload (replaces the stored one), remove via header action. #}
 {% extends 'base.html.twig' %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    {% include '@Drehzettel/_kit/assets.html.twig' with {kpu_part: 'css'} %}
+{% endblock %}
+
 {% block main %}
     {% embed 'default/_form.html.twig' with {
         title: 'drehzettel.signature'|trans,
@@ -10,11 +15,12 @@
         submit_button: 'drehzettel.signature.upload',
     } %}
         {% block form_body %}
+            {% import '@Drehzettel/_kit/macros.html.twig' as kit %}
             <p class="form-hint">{{ 'drehzettel.signature.help'|trans }}</p>
             {% if signature %}
                 <div class="mb-3">
                     <div class="form-label">{{ 'drehzettel.signature.stored'|trans }}</div>
-                    <img src="{{ signature }}" alt="{{ 'drehzettel.signature'|trans }}" class="img-fluid border rounded p-2 bg-white dz-signature">
+                    {{ kit.ink(signature, 'drehzettel.signature'|trans) }}
                 </div>
             {% endif %}
             {{ form_rest(form) }}
