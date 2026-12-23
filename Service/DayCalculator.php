@@ -56,7 +56,7 @@ class DayCalculator
         $surcharged = $day->type === DayType::WORKDAY;
         $tiers = $surcharged ? Tiers::split($rules->dailyTiers, 0, $work, $rules->surchargeRounding) : [];
         $night = $surcharged ? $this->nightMinutes($day, $gross, $rules) : 0;
-        [$category, $categoryShares, $waived] = $surcharged && $work > 0
+        [$category, $categoryShares, $waived] = $surcharged && $begun
             ? $this->categorySurcharges($day, $rules, $gross, $work, $dayNumber)
             : [null, [], null];
         $dayCount = $rules->countsAsDay($day->type) ? $this->dayCountShare($dayNumber, $paid, $rules) : null;
@@ -175,7 +175,8 @@ class DayCalculator
             }
 
             $surcharge = $rules->surchargeFor($category);
-            if ($surcharge === null || $minutes === 0) {
+            // Within one calendar day a begun one is enough, a part past midnight needs working time.
+            if ($surcharge === null || ($split && $minutes === 0)) {
                 continue;
             }
 
@@ -200,7 +201,7 @@ class DayCalculator
     private function calendarParts(DayInput $day, int $gross, int $work): array
     {
         $date = $day->begin->setTime(0, 0);
-        if ($day->nextCategory === null) {
+        if ($day->nextCategory === null || $gross === 0) {
             return [[$day->category, $date, $work]];
         }
 

@@ -99,6 +99,21 @@ check('short day: shorter than its break', [0, 24000], $full([$aborted]));
 check('short day: a sixth day shorter than its break', [0, 182250], $full([...$hours([10, 10, 10, 10, 10]), shift('2025-06-21', '08:00', '08:30')]));
 $aborted = weekCalc()->calc([$aborted], $tv, $gage)->days[0];
 check('short day: figures of a day shorter than its break', [0, 480, 480], [$aborted->workMinutes, $aborted->underMinutes, $aborted->paidMinutes]);
+// Owner: a begun Sunday or holiday has its whole-day surcharge, however short.
+// 1 May: 8 x 30 + 100 % of 300. Sunday as 6th day: 1500 + 8 x 30 + 5 h at 25 %, 3 h at 50 % + 75 % of 300.
+$holiday = shift('2025-05-01', '08:00', '08:30', category: DayCategory::HOLIDAY);
+check('short holiday: whole surcharge', [0, 54000], $full([$holiday]));
+check('short holiday: with a daily gage', [0, 60000], $full([$holiday], new PayTerms(PayKind::DAILY, 30000)));
+check('short holiday: Sunday as sixth day', [0, 204750], $full([...$hours([10, 10, 10, 10, 10]), shift('2025-06-22', '08:00', '08:30', category: DayCategory::SUNDAY)]));
+check('short holiday: an entry without time', [0, 0], $full([new DayInput(at('2025-05-01', '08:00'), at('2025-05-01', '08:00'), DayCategory::HOLIDAY)]));
+// Past midnight the surcharge is pro rata up to 4 h (TZ 5.6.3 S. 3): of no working time nothing. 8 x 30 + the night at 25 %, 30 min rounded up to 1 h.
+$night = new DayInput(at('2025-06-22', '23:45'), at('2025-06-23', '00:15'), DayCategory::SUNDAY, nextCategory: DayCategory::WORKDAY);
+check('short holiday: past midnight pro rata', [0, 24750], $full([$night]));
+// Rounded to the nearest quarter both ends are midnight: no presence left to split.
+$nearest = RulesetCodec::toArray($tv);
+$nearest['workRounding'] = ['unit' => 15, 'mode' => 'nearest'];
+$minute = new DayInput(at('2025-06-22', '23:59'), at('2025-06-23', '00:01'), DayCategory::SUNDAY, nextCategory: DayCategory::WORKDAY);
+check('short holiday: rounded away', 24000, weekCalc()->calc([$minute], RulesetCodec::fromArray($nearest), $gage)->totalCents);
 // Shown as before: 4 h worked, 4 h missing.
 $short = weekCalc()->calc($hours([4]), $tv, $gage)->days[0];
 check('short day: figures', [240, 240, 480], [$short->workMinutes, $short->underMinutes, $short->paidMinutes]);
