@@ -83,7 +83,7 @@ class EngagementController extends AbstractController
 
         $form = $this->createForm(EngagementType::class, $data, [
             'action' => $this->generateUrl('drehzettel_engagement_edit', ['id' => $id]),
-            'currency' => $engagement->getProject()?->getCustomer()?->getCurrency(),
+            'currency' => $engagement->getCurrency(),
             'attr' => ['data-form-event' => 'kpu.reload'],
         ]);
         $form->handleRequest($request);

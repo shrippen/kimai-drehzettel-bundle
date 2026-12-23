@@ -1,6 +1,7 @@
 <?php
 
 require_once dirname(__DIR__) . '/support.php';
+require_once dirname(__DIR__) . '/kimai.php';
 
 use KimaiPlugin\DrehzettelBundle\Domain\ApiError;
 use KimaiPlugin\DrehzettelBundle\Domain\ApiInfo;
@@ -27,6 +28,8 @@ check('api project array', 'invalid_project', apiParse(fn () => ApiQuery::projec
 // User: absent means the token owner.
 check('api user absent', null, apiParse(fn () => ApiQuery::userId(null)));
 check('api user', 3, apiParse(fn () => ApiQuery::userId('3')));
+check('api activity', [null, null, 12], [apiParse(fn () => ApiQuery::activityId(null)), apiParse(fn () => ApiQuery::activityId('')), apiParse(fn () => ApiQuery::activityId('12'))]);
+check('api activity bad', 'invalid_activity', apiParse(fn () => ApiQuery::activityId('12abc'))[1]['code']);
 check('api user bad', 'invalid_user', apiParse(fn () => ApiQuery::userId('-3'))[1]['code']);
 
 // Date: missing takes the default, overflow and garbage are 400.
@@ -47,11 +50,7 @@ check('api ping permissions', ['view' => true, 'manage' => false], $ping['permis
 check('api ping v1', true, in_array('v1', $ping['apiVersions'], true));
 check('api ping error codes', true, in_array('errorCodes', $ping['features'], true));
 
-// Engagement list entry. Kimai's Project/Customer are stubbed: tests run without Kimai.
-if (!class_exists('App\Entity\Project')) {
-    eval('namespace App\Entity; class Customer { public function getName(): string { return "ACME"; } public function getCurrency(): string { return "EUR"; } }
-        class Project { public function getId(): int { return 7; } public function getName(): string { return "Musterfilm"; } public function getCustomer(): Customer { return new Customer(); } }');
-}
+// Engagement list entry.
 $engagement = new KimaiPlugin\DrehzettelBundle\Entity\Engagement();
 $engagement->setProject(new App\Entity\Project());
 $engagement->setRole('Oberbeleuchterin');

@@ -15,20 +15,20 @@ for, as a page, a PDF, a mail and an API for other programs.
 | Path | Its one task |
 |---|---|
 | `Enum/` | The fixed choices of the domain (day type, catering, rounding, mail rhythm). |
-| `Domain/` | Values and rules without framework: ruleset, period, rounding, tiers, results, AZV, mail template and schedule, and the API's values (`Api*`, `DaySummary`, `FilmDayPatch`). |
-| `Entity/` | What is stored: engagement, film day, custom ruleset, mail settings and log, signature. |
+| `Domain/` | Values and rules without framework: ruleset, period, rounding, tiers, results, AZV, time account, mail template and schedule, and the API's values (`Api*`, `DaySummary`, `FilmDayPatch`). |
+| `Entity/` | What is stored: engagement, film day, AZV day, custom ruleset, mail settings and log, signature. |
 | `Repository/` | The queries for those entities and for Kimai's timesheet entries of a period (`TimesheetRangeRepository`). |
 | `Migrations/` | One version file per schema change; `Service/SchemaStatus` finds pending ones. |
-| `Service/` | Every use case. Calculation (`DayCalculator`, `WeekCalculator`, `PayCalculator`, `ComplianceChecker`), engagements and film days (`EngagementService`, `FilmDayService`, `FilmWeekService`, `EngagementAccess`), output (`WeekPageBuilder`, `TimesheetViewBuilder`, `PdfExporter`, `DaySummaryService`), mail (`MailComposer`, `TimesheetMailer`, `ScheduledMails`, `MailHistory`). `Holiday/` holds the adapter to the holiday plugin. |
+| `Service/` | Every use case. Calculation (`DayCalculator`, `WeekCalculator`, `PayCalculator`, `ComplianceChecker`), engagements and film days (`EngagementService`, `FilmDayService`, `FilmTime`, `FilmWeekService`, `EngagementTotals`, `AzvService`, `AzvDays`, `TimeAccountService`, `EngagementAccess`), output (`WeekPageBuilder`, `MonthPageBuilder`, `TimesheetViewBuilder`, `PdfExporter`, `DaySummaryService`), mail (`MailComposer`, `TimesheetMailer`, `ScheduledMails`, `MailHistory`). `EntryLock` knows which entries Kimai has locked. `AmountKeeper` stops Kimai from calculating times and amounts anew when a note is saved. `Holiday/` holds the adapter to the holiday plugin. |
 | `Controller/` | The plugin's own pages: overview, week, engagement, ruleset, mail, signature. |
 | `Controller/Api/` | The REST API for other programs (e.g. the Plasmai widget). |
 | `Form/` | Symfony forms, and `TimesheetFormExtension`, which adds the film day fields to Kimai's own entry form. |
-| `EventSubscriber/` | Hooks into Kimai: menu, permissions, page actions (`Actions/`), entry saved or deleted, film days on Kimai's working time page, theme, pending migrations, automatic mails. |
+| `EventSubscriber/` | Hooks into Kimai: menu, permissions, system settings, page actions (`Actions/`), entry saved or deleted, film days on Kimai's working time page, theme, pending migrations, rules that cannot be calculated, automatic mails. |
 | `Command/` | Console commands: install, week, PDF, due mails. |
-| `Resources/views/` | Templates: pages (`drehzettel/`), PDF (`pdf/`), mail (`mail/`). `_kit/` is the vendored Kimai plugin kit, never edited here. |
+| `Resources/views/` | Templates: pages (`drehzettel/`), PDF (`pdf/`), mail (`mail/`), the script for Kimai's own pages (`theme/`). `_kit/` is the vendored Kimai plugin kit, never edited here. |
 | `Resources/translations/` | All texts, German and English. |
 | `DrehzettelBundle.php`, `DependencyInjection/`, `Resources/config/` | Registration in Kimai: services (`services.yaml`) and routes, web and `/api` apart (`routes.yaml`). |
-| `tests/` | Dependency-free tests (`php tests/run.php`), one file per topic in `cases/`. |
+| `tests/` | Dependency-free tests (`php tests/run.php`), one file per topic in `cases/`. `dev/e2e/` tests the plugin inside a running Kimai (`dev/e2e.sh`) and in a browser (`node dev/e2e/browser.cjs`, needs Playwright). |
 | `demo/`, `dev/`, `docs/`, `scripts/`, `tools/` | Not part of the plugin zip: demo data, local Kimai, landing page, release and check scripts. |
 
 ## Layers
@@ -62,15 +62,16 @@ for, as a page, a PDF, a mail and an API for other programs.
 - Each service of Kimai is used from exactly one class in `Service/`, so a Kimai change
   touches one class: writing entries behind `TimesheetWriter`, holidays behind
   `HolidayLookupInterface`, PDF in `PdfExporter`, mail in
-  `TimesheetMailer`, page setup in `PageSetups`.
+  `TimesheetMailer`, page setup in `PageSetups`, system settings and plugin version in
+  `UpdateCheck`.
 
 ## Where new things go
 
 | Change | Touch |
 |---|---|
-| A field on the film day | `Entity/FilmDay` and a migration; its limits once in `Domain/`; `Service/FilmDayService` and `DayInputBuilder`; the three inputs (`_week_table.html.twig`, `Form/TimesheetFormExtension`, `Domain/FilmDayPatch`); the three outputs (week page, PDF, API: see the rows below); if it counts, `Domain/DayInput`, `DayResult` and `Service/DayCalculator`; translations; a test in `tests/cases/`. |
+| A field on the film day | `Entity/FilmDay` and a migration; its limits once in `Domain/`; `Service/FilmDayService` and `DayInputBuilder`; the three inputs (`_week_day_edit.html.twig`, `Form/TimesheetFormExtension`, `Domain/FilmDayPatch`); the three outputs (week page, PDF, API: see the rows below); if it counts, `Domain/DayInput`, `DayResult` and `Service/DayCalculator`; translations; a test in `tests/cases/`. |
 | A tariff rule or surcharge | The rule as a `Domain/` value in `Ruleset`; its key in `RulesetCodec` and `RulesetFormMapper`; the calculator in `Service/`; `Form/RulesetType` and `ruleset_form.html.twig`; the API answer (see below); translations; the source in `README.md`; `tests/cases/tariff.php`. |
-| A sum or column of the week | The service that calculates the week; then `WeekPageBuilder` and `TimesheetViewBuilder` format it; the templates `_week_table.html.twig` and `pdf/timesheet.html.twig`; translations; for the PDF also `Enum/PdfOption`. |
+| A sum or column of the week | The service that calculates the week; a sum in `Domain/PeriodSums`; then `WeekPageBuilder`, `MonthPageBuilder` and `TimesheetViewBuilder` format it; the templates `_week_table.html.twig`, `month.html.twig` and `pdf/timesheet.html.twig`; translations; for the PDF also `Enum/PdfOption`. |
 | A page | `Controller/`, a template in `Resources/views/drehzettel/`, `Service/PageSetups`, its actions in `EventSubscriber/Actions/`, the menu entry in `EventSubscriber/MenuSubscriber`, the permission in `Service/EngagementAccess`, translations. |
 | An API endpoint or field | `Controller/Api/`, the answer as a `Domain/` value (`ApiJson`), a feature name in `Domain/ApiInfo`, errors through `Domain/ApiError`, the API section of `README.md`, `tests/cases/api.php`. |
 | A mail option | `Enum/Mail*`, `Domain/MailSchedule` or `MailTemplate`, the mail services, `Form/MailSettingsType`, `Resources/views/mail/`; if stored, `Entity/MailRecipient` and a migration; translations; `tests/cases/mail.php`. |
@@ -85,11 +86,4 @@ A change that needs more places than its row lists is a finding for the next aud
   (ten files); `WeekController` and `MailController` load the engagement with a copied
   permission check, and `MailController` sends the mail itself. `AUDIT.md` finding 6.
 - The film day fields are read and limited separately by the week page, Kimai's form and
-  the API; the note allows 10 000 characters in one and 500 in the other. Finding 3.
-- The week's sums are calculated twice, in `WeekPageBuilder` and `TimesheetViewBuilder`.
-  Finding 4.
-- Currency, percent and cent conversions are repeated instead of living in `Domain/`.
-  Finding 1.
-- An unknown activity leaves the API as Symfony's error, not as an `ApiError`. Finding 2.
-- `ThemeSubscriber` carries about 150 lines of JavaScript as a PHP string instead of a
-  template. Finding 5.
+  the API; only the note has one limit (`DayNote::MAX_LENGTH`). Finding 3.

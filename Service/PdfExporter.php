@@ -3,7 +3,6 @@
 namespace KimaiPlugin\DrehzettelBundle\Service;
 
 use App\Pdf\HtmlToPdfConverter;
-use KimaiPlugin\DrehzettelBundle\Domain\Format;
 use KimaiPlugin\DrehzettelBundle\Domain\PdfDocument;
 use KimaiPlugin\DrehzettelBundle\Domain\PdfOptions;
 use KimaiPlugin\DrehzettelBundle\Domain\Period;
@@ -39,6 +38,7 @@ class PdfExporter
         private readonly Environment $twig,
         private readonly HtmlToPdfConverter $converter,
         private readonly AzvService $azv,
+        private readonly TimeAccountService $accounts,
     ) {
     }
 
@@ -69,10 +69,10 @@ class PdfExporter
             locale: $locale ?? $user->getLanguage(),
             hasPay: $engagement->getGageCents() > 0,
             signatureDataUri: $signature,
-            currency: $engagement->getProject()?->getCustomer()?->getCurrency() ?? Format::CURRENCY,
+            currency: $engagement->getCurrency(),
         );
 
-        return $this->views->build($meta, $period, $weeks, $rules, $options, $this->azv->balance($engagement, $period->endExclusive()));
+        return $this->views->build($meta, $period, $weeks, $rules, $options, $this->azv->balance($engagement, $period->endExclusive()), $this->accounts->balance($engagement, $period->endExclusive()));
     }
 
     // Timesheet_Surname_Project_20260615-20260618.pdf

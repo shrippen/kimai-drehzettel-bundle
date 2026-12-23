@@ -2,6 +2,7 @@
 
 require_once dirname(__DIR__) . '/support.php';
 
+use KimaiPlugin\DrehzettelBundle\Domain\DayNote;
 use KimaiPlugin\DrehzettelBundle\Domain\FilmDayPatch;
 use KimaiPlugin\DrehzettelBundle\Entity\FilmDay;
 use KimaiPlugin\DrehzettelBundle\Enum\Catering;
@@ -67,9 +68,10 @@ check('patch category', 'Unknown category "bogus".', patchError(['category' => '
 check('patch day type', 'Unknown dayType "holiday".', patchError(['dayType' => 'holiday']));
 check('patch day type null', 'Unknown dayType "".', patchError(['dayType' => null]));
 check('patch production day', 'productionDay must be an integer from 1 to 7.', patchError(['productionDay' => 8]));
-check('patch note long', 'note must be a string of at most 500 characters.', patchError(['note' => str_repeat('x', 501)]));
+check('patch note long', 'note must be a string of at most 500 characters.', patchError(['note' => str_repeat('x', DayNote::MAX_LENGTH + 1)]));
 check('patch note type', 'note must be a string of at most 500 characters.', patchError(['note' => ['x']]));
-check('patch note 500 ok', null, patchError(['note' => str_repeat('ä', 500)]));
+check('patch note longest ok', null, patchError(['note' => str_repeat('ä', DayNote::MAX_LENGTH)]));
+check('patch note counts a browser line break once', null, patchError(['note' => str_repeat("a\r\n", 200)]));
 
 // Extra pay: integer cents 0..10,000,000, null resets to 0.
 $day = travelDay();

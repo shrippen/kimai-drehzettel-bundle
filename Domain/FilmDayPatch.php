@@ -22,7 +22,6 @@ final class FilmDayPatch
 {
     public const MAX_BREAK_MINUTES = 720;
     public const MAX_PRODUCTION_DAY = 7;
-    public const MAX_NOTE_LENGTH = 500;
     public const MAX_EXTRA_PAY_CENTS = 10_000_000;
     public const MAX_SHOOTING_DAY = 999;
 
@@ -152,18 +151,17 @@ final class FilmDayPatch
         return $type;
     }
 
-    // Blank means no note. Length is counted after trimming, in characters.
+    // Blank means no note. Too long is refused, not cut.
     private static function note(mixed $value): ?string
     {
         if ($value === null) {
             return null;
         }
 
-        $text = is_string($value) ? trim($value) : null;
-        if ($text === null || mb_strlen($text) > self::MAX_NOTE_LENGTH) {
-            throw new \InvalidArgumentException(sprintf('note must be a string of at most %d characters.', self::MAX_NOTE_LENGTH));
+        if (!is_string($value) || DayNote::length($value) > DayNote::MAX_LENGTH) {
+            throw new \InvalidArgumentException(sprintf('note must be a string of at most %d characters.', DayNote::MAX_LENGTH));
         }
 
-        return $text === '' ? null : $text;
+        return DayNote::clean($value);
     }
 }

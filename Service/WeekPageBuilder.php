@@ -2,11 +2,15 @@
 
 namespace KimaiPlugin\DrehzettelBundle\Service;
 
+use KimaiPlugin\DrehzettelBundle\Domain\Azv;
 use KimaiPlugin\DrehzettelBundle\Domain\DayResult;
 use KimaiPlugin\DrehzettelBundle\Domain\FilmDayDraft;
+use KimaiPlugin\DrehzettelBundle\Domain\Format;
 use KimaiPlugin\DrehzettelBundle\Domain\Period;
+use KimaiPlugin\DrehzettelBundle\Domain\PeriodSums;
 use KimaiPlugin\DrehzettelBundle\Domain\Share;
 use KimaiPlugin\DrehzettelBundle\Domain\Tier;
+use KimaiPlugin\DrehzettelBundle\Domain\TimeAccount;
 use KimaiPlugin\DrehzettelBundle\Domain\Units;
 use KimaiPlugin\DrehzettelBundle\Domain\WeekResult;
 use KimaiPlugin\DrehzettelBundle\Entity\Engagement;
@@ -26,8 +30,6 @@ class WeekPageBuilder
 {
     private const DATE_KEY = 'Y-m-d';
     private const DAYS_PER_WEEK = 7;
-    private const CENTS = 100;
-    private const DEFAULT_CURRENCY = 'EUR';
 
     public function __construct(
         private readonly FilmWeekService $weeks,
@@ -37,6 +39,8 @@ class WeekPageBuilder
         private readonly MailRecipientRepository $mailRecipients,
         private readonly AzvService $azv,
         private readonly DayNotes $notes,
+        private readonly DayInputBuilder $inputs,
+        private readonly TimeAccountService $accounts,
     ) {
     }
 
@@ -58,38 +62,47 @@ class WeekPageBuilder
             'engagement' => $engagement,
             'year' => $isoYear,
             'week' => $isoWeek,
-            'monday' => $monday,
-            'sunday' => $period->to,
+            'monday' => Format::calendarDate($monday),
+            'sunday' => Format::calendarDate($period->to),
             'month' => (int) $monday->format('n'),
             'month_year' => (int) $monday->format('Y'),
             'previous' => $this->weekOf($monday->modify('-7 days')),
             'next' => $this->weekOf($monday->modify('+7 days')),
             'is_current' => $period->contains($today),
-            'currency' => $engagement->getProject()?->getCustomer()?->getCurrency() ?? self::DEFAULT_CURRENCY,
-            'tiers' => array_map(static fn (Tier $t): float => self::percent($t->basisPoints), $rules->dailyTiers),
-            'night_percent' => self::percent($rules->nightBasisPoints),
-            'rows' => $this->rows($result, $period, count($rules->dailyTiers), $hasPay),
+            'currency' => $engagement->getCurrency(),
+            'tiers' => array_map(static fn (Tier $t): float => Units::percent($t->basisPoints), $rules->dailyTiers),
+            'night_percent' => Units::percent($rules->nightBasisPoints),
+            'rows' => $this->rows($engagement, $result, $period, count($rules->dailyTiers), $this->inputs->leftOutDates($engagement, $period->from, $period->endExclusive())),
             'film' => $this->filmValues($engagement, $period, $drafts),
-            'sums' => $this->sums($result, count($rules->dailyTiers), $hasPay),
+            'locked_notes' => $this->notes->lockedDates($engagement, $period->from, $period->endExclusive()),
+            'sums' => $this->sums(PeriodSums::ofWeek($result, $period, $rules), $hasPay),
             'weekly' => $rules->weeklyTiers === [] ? null : $this->weekly($result, $rules->weeklyTiers),
+            'filled' => $hasPay && $result->fillMinutes > 0 ? ['seconds' => self::seconds($result->fillMinutes), 'pay' => Units::amount($result->fillCents)] : null,
             'default_break' => $rules->defaultBreakMinutes,
             'has_pay' => $hasPay,
             'warnings' => $this->compliance->check($result, $this->weeks->lastDayBefore($engagement, $period->from)),
             'mail_to' => $this->mailRecipients->findForEngagement($engagement)?->getEmail() ?? '',
             'azv' => $this->azvValues($engagement, $period, $drafts),
+            'account' => $this->accountValues($engagement, $period, $result),
         ];
     }
 
     /**
-     * Seven rows Monday to Sunday; days without a timesheet entry are "empty".
+     * Seven rows Monday to Sunday; days without a timesheet entry that counts are "empty".
      *
+     * @param list<string> $leftOut dates with an entry marked as no shooting day
      * @return list<array<string, mixed>>
      */
-    private function rows(WeekResult $result, Period $period, int $tierCount, bool $hasPay): array
+    private function rows(Engagement $engagement, WeekResult $result, Period $period, int $tierCount, array $leftOut): array
     {
+        $hasPay = $engagement->getGageCents() > 0;
         $byDate = [];
         foreach ($result->days as $day) {
             $byDate[$day->begin->format(self::DATE_KEY)] = $day;
+        }
+        $free = [];
+        foreach ($result->azvDays as $day) {
+            $free[$day->date->format(self::DATE_KEY)] = $day;
         }
 
         $rows = [];
@@ -97,7 +110,21 @@ class WeekPageBuilder
             $date = $period->from->modify("+$i days");
             $key = $date->format(self::DATE_KEY);
             $day = $byDate[$key] ?? null;
-            $rows[] = $day === null ? ['empty' => true, 'key' => $key, 'date' => $date] : $this->row($day, $key, $date, $tierCount, $hasPay);
+            if ($day !== null) {
+                $rows[] = $this->row($day, $key, $date, $tierCount, $hasPay);
+                continue;
+            }
+
+            $azvDay = $free[$key] ?? null;
+            $rows[] = [
+                'empty' => true,
+                'key' => $key,
+                'date' => Format::calendarDate($date),
+                'left_out' => \in_array($key, $leftOut, true),
+                'azv_day' => $azvDay !== null,
+                'azv_allowed' => Azv::allows($engagement, $date),
+                'pay' => $hasPay && $azvDay?->cents !== null ? Units::amount($azvDay->cents) : null,
+            ];
         }
 
         return $rows;
@@ -114,47 +141,33 @@ class WeekPageBuilder
         return [
             'empty' => false,
             'key' => $key,
-            'date' => $date,
+            'date' => Format::calendarDate($date),
             'begin' => $day->begin,
             'end' => $day->end,
             'work' => self::seconds($day->workMinutes),
             'tiers' => array_pad(array_map(static fn (Share $s): int => self::seconds($s->minutes), $day->dailyShares), $tierCount, 0),
             'night' => self::seconds($day->nightMinutes),
             'under' => self::seconds($day->underMinutes),
-            'pay' => $hasPay && $day->amountCents !== null ? $day->amountCents / self::CENTS : null,
+            'pay' => $hasPay && $day->amountCents !== null ? Units::amount($day->amountCents) : null,
             'day_number' => $day->dayNumber,
             'day_number_shown' => $day->showsDayNumber(),
         ];
     }
 
     /**
-     * Week sums. In the week view the week always owns its weekly overtime pay.
-     *
      * @return array<string, mixed>
      */
-    private function sums(WeekResult $result, int $tierCount, bool $hasPay): array
+    private function sums(PeriodSums $sums, bool $hasPay): array
     {
-        $tiers = array_fill(0, $tierCount, 0);
-        $work = $night = $under = $catering = $cents = 0;
-        foreach ($result->days as $day) {
-            $work += $day->workMinutes;
-            $night += $day->nightMinutes;
-            $under += $day->underMinutes;
-            $catering += $day->catering === Catering::YES ? 1 : 0;
-            $cents += $day->amountCents ?? 0;
-            foreach ($day->dailyShares as $i => $share) {
-                $tiers[$i] += $share->minutes;
-            }
-        }
-
         return [
-            'work' => self::seconds($work),
-            'tiers' => array_map(static fn (int $m): int => self::seconds($m), $tiers),
-            'surcharges' => self::seconds(array_sum($tiers)),
-            'night' => self::seconds($night),
-            'under' => self::seconds($under),
-            'catering' => $catering,
-            'pay' => $hasPay ? ($cents + ($result->weeklyCents ?? 0)) / self::CENTS : null,
+            'work' => self::seconds($sums->work),
+            'tiers' => array_map(self::seconds(...), $sums->tiers),
+            'surcharges' => self::seconds($sums->surcharges()),
+            'night' => self::seconds($sums->night),
+            'under' => self::seconds($sums->under),
+            'short' => self::seconds($sums->short),
+            'catering' => $sums->catering,
+            'pay' => $hasPay ? Units::amount($sums->cents) : null,
         ];
     }
 
@@ -168,7 +181,7 @@ class WeekPageBuilder
         foreach ($tiers as $i => $tier) {
             $parts[] = [
                 'seconds' => self::seconds($result->weeklyShares[$i]->minutes ?? 0),
-                'percent' => self::percent($tier->basisPoints),
+                'percent' => Units::percent($tier->basisPoints),
             ];
         }
 
@@ -202,7 +215,7 @@ class WeekPageBuilder
                 'type' => $day->getDayType()->value,
                 'production_day' => $day->getProductionDay(),
                 'note' => $notes[$day->getDate()->format(self::DATE_KEY)] ?? '',
-                'extra_pay' => $day->getExtraPayCents() / self::CENTS,
+                'extra_pay' => Units::amount($day->getExtraPayCents()),
                 'shooting_day' => $day->getShootingDayNumber(),
             ];
         }
@@ -215,7 +228,7 @@ class WeekPageBuilder
                 'type' => $draft->type->value,
                 'production_day' => $draft->productionDay,
                 'note' => (string) $draft->note,
-                'extra_pay' => $draft->extraPayCents / self::CENTS,
+                'extra_pay' => Units::amount($draft->extraPayCents),
                 'shooting_day' => $draft->shootingDayNumber,
             ];
         }
@@ -224,10 +237,10 @@ class WeekPageBuilder
     }
 
     /**
-     * AZV credit earned up to the end of the week, null when the engagement has none.
+     * AZV credit left at the end of the week, below zero when taken ahead; null when the engagement has none.
      *
      * @param array<string, FilmDayDraft> $drafts
-     * @return ?array{seconds: int, days: int, shooting_days: int}
+     * @return ?array{seconds: int, days: int}
      */
     private function azvValues(Engagement $engagement, Period $period, array $drafts): ?array
     {
@@ -237,9 +250,27 @@ class WeekPageBuilder
         }
 
         return [
-            'seconds' => self::seconds($balance->minutes()),
-            'days' => $balance->days(),
-            'shooting_days' => $balance->shootingDays,
+            'seconds' => self::seconds($balance->remaining()),
+            'days' => $balance->remainingDays(),
+        ];
+    }
+
+    /**
+     * Time account up to the end of the week, null when the engagement has none.
+     *
+     * @return ?array{seconds: int, value: ?float, week: int}
+     */
+    private function accountValues(Engagement $engagement, Period $period, WeekResult $result): ?array
+    {
+        $balance = $this->accounts->balance($engagement, $period->endExclusive(), $result);
+        if ($balance === null) {
+            return null;
+        }
+
+        return [
+            'seconds' => self::seconds($balance->minutes),
+            'value' => $balance->cents === null ? null : Units::amount($balance->cents),
+            'week' => self::seconds(TimeAccount::weekMinutes($result, $this->engagements->ruleset($engagement))),
         ];
     }
 
@@ -254,11 +285,5 @@ class WeekPageBuilder
     private static function seconds(int $minutes): int
     {
         return $minutes * Units::SECONDS_PER_MINUTE;
-    }
-
-    // 2500 basis points -> 25.0
-    private static function percent(int $basisPoints): float
-    {
-        return $basisPoints / (Units::BASIS_POINTS / 100);
     }
 }

@@ -6,19 +6,22 @@
 
 namespace KimaiPlugin\DrehzettelBundle\DependencyInjection;
 
+use App\Plugin\AbstractPluginExtension;
 use KimaiPlugin\DrehzettelBundle\Service\Holiday\HolidayBundleLookup;
 use KimaiPlugin\DrehzettelBundle\Service\HolidayLookupInterface;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader;
-use Symfony\Component\HttpKernel\DependencyInjection\Extension;
 
-class DrehzettelExtension extends Extension implements PrependExtensionInterface
+class DrehzettelExtension extends AbstractPluginExtension implements PrependExtensionInterface
 {
     // drehzettel: own engagements, weeks, PDFs and signature. drehzettel_manage: all engagements and rulesets.
     private const PERMISSION_OWN = 'drehzettel';
     private const PERMISSION_MANAGE = 'drehzettel_manage';
+
+    // Defaults of the system settings (EventSubscriber\SettingsSubscriber), read as "drehzettel.<key>".
+    private const SETTINGS = ['update_check' => true];
 
     public function load(array $configs, ContainerBuilder $container): void
     {
@@ -26,6 +29,7 @@ class DrehzettelExtension extends Extension implements PrependExtensionInterface
         $loader->load('services.yaml');
 
         $this->configureHolidayLookup($container);
+        $this->registerBundleConfiguration($container, self::SETTINGS);
     }
 
     // KimaiPlugin\HolidayBundle (github.com/shrippen/kimai-holiday-bundle) is optional.

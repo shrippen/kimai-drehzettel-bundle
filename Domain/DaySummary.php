@@ -12,10 +12,11 @@ use KimaiPlugin\DrehzettelBundle\Enum\ComplianceIssue;
  *    "nightMinutes": 0, "payCents": 36134, "extraPayCents": 2500, "warnings": [...]}
  *
  * payCents is the day's pay including extra pay, excluding weekly overtime
- * (that belongs to the week, see weeklyOvertimeMinutes). Null without a gage.
+ * (see weeklyOvertimeMinutes) and what fills a short week up to the weekly
+ * gage: both belong to the week. Null without a gage.
  *
  * azvMinutesToDate: AZV credit earned up to and including the date (TV FFS TZ 6),
- * null when the engagement earns none.
+ * null when the engagement earns none. azvDay: a free and paid AZV day, without entry; its pay is payCents.
  *
  * categoryPercent is the whole-day Saturday/Sunday/holiday surcharge; a day past
  * midnight adds pro-rata ones as categoryShares (TZ 5.6.3). waivedCategory: the
@@ -24,7 +25,6 @@ use KimaiPlugin\DrehzettelBundle\Enum\ComplianceIssue;
 final class DaySummary
 {
     private const DATE_FORMAT = 'Y-m-d';
-    private const DEFAULT_CURRENCY = 'EUR';
 
     /**
      * @param list<ComplianceWarning> $warnings of the whole week
@@ -41,6 +41,13 @@ final class DaySummary
             }
         }
 
+        $azvDay = null;
+        foreach ($week->azvDays as $candidate) {
+            if ($candidate->date->format(self::DATE_FORMAT) === $dateKey) {
+                $azvDay = $candidate;
+            }
+        }
+
         return [
             'date' => $dateKey,
             'engagementId' => $engagement->getId(),
@@ -53,17 +60,18 @@ final class DaySummary
             'nightMinutes' => $day?->nightMinutes ?? 0,
             'underMinutes' => $day?->underMinutes ?? 0,
             'category' => $day?->category->value,
-            'categoryPercent' => $day?->categorySurcharge === null ? null : self::percent($day->categorySurcharge->basisPoints),
+            'categoryPercent' => $day?->categorySurcharge === null ? null : Units::percent($day->categorySurcharge->basisPoints),
             'categoryShares' => array_map(self::share(...), $day?->categoryShares ?? []),
             'waivedCategory' => $day?->waivedCategory?->value,
             'dayNumber' => $day?->dayNumber,
             'shootingDayNumber' => $day?->shootingDayNumber,
             'weeklyOvertimeMinutes' => $week->weeklyPoolMinutes,
             'warnings' => $day === null ? [] : self::warnings($warnings, $dateKey),
-            'payCents' => $hasPay ? $day?->amountCents : null,
+            'payCents' => $hasPay ? $day?->amountCents ?? $azvDay?->cents : null,
             'extraPayCents' => $day?->extraPayCents ?? 0,
-            'currency' => $engagement->getProject()?->getCustomer()?->getCurrency() ?? self::DEFAULT_CURRENCY,
+            'currency' => $engagement->getCurrency(),
             'azvMinutesToDate' => $azv !== null && $azv->eligible ? $azv->minutes() : null,
+            'azvDay' => $azvDay !== null,
         ];
     }
 
@@ -89,12 +97,6 @@ final class DaySummary
      */
     private static function share(Share $share): array
     {
-        return ['percent' => self::percent($share->basisPoints), 'minutes' => $share->minutes];
-    }
-
-    // 2500 basis points -> 25.0
-    private static function percent(int $basisPoints): float
-    {
-        return $basisPoints / (Units::BASIS_POINTS / 100);
+        return ['percent' => Units::percent($share->basisPoints), 'minutes' => $share->minutes];
     }
 }

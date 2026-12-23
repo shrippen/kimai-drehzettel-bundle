@@ -2,11 +2,14 @@
 
 namespace KimaiPlugin\DrehzettelBundle\Service;
 
+use KimaiPlugin\DrehzettelBundle\Domain\AccountBalance;
 use KimaiPlugin\DrehzettelBundle\Domain\AzvBalance;
+use KimaiPlugin\DrehzettelBundle\Domain\AzvDayPay;
 use KimaiPlugin\DrehzettelBundle\Domain\DayResult;
 use KimaiPlugin\DrehzettelBundle\Domain\Format;
 use KimaiPlugin\DrehzettelBundle\Domain\PdfOptions;
 use KimaiPlugin\DrehzettelBundle\Domain\Period;
+use KimaiPlugin\DrehzettelBundle\Domain\PeriodSums;
 use KimaiPlugin\DrehzettelBundle\Domain\Ruleset;
 use KimaiPlugin\DrehzettelBundle\Domain\Share;
 use KimaiPlugin\DrehzettelBundle\Domain\TimesheetMeta;
@@ -54,7 +57,7 @@ class TimesheetViewBuilder
      * @param list<WeekResult> $weeks
      * @return array<string, mixed>
      */
-    public function build(TimesheetMeta $meta, Period $period, array $weeks, Ruleset $rules, PdfOptions $options, ?AzvBalance $azv = null): array
+    public function build(TimesheetMeta $meta, Period $period, array $weeks, Ruleset $rules, PdfOptions $options, ?AzvBalance $azv = null, ?AccountBalance $account = null): array
     {
         $locale = $meta->locale === 'de' ? 'de' : 'en';
         $this->currency = $meta->currency;
@@ -64,13 +67,12 @@ class TimesheetViewBuilder
         $worked = [];
         foreach ($weeks as $week) {
             $days = array_values(array_filter($week->days, fn (DayResult $d): bool => $period->contains($d->begin)));
-            if ($days === []) {
+            $dates = $this->shownDates($days, $week->azvDaysIn($period));
+            if ($dates === []) {
                 continue;
             }
-            foreach ($days as $day) {
-                $worked[] = $day->begin;
-            }
-            $blocks[] = $this->weekBlock($week, $days, $period, $rules, $options, $locale, $showPay);
+            array_push($worked, ...$dates);
+            $blocks[] = $this->weekBlock($week, $days, $dates, $period, $rules, $options, $locale, $showPay);
         }
 
         $from = $worked === [] ? $period->from : min($worked);
@@ -83,14 +85,15 @@ class TimesheetViewBuilder
             'from' => $from,
             'to' => $to,
             'columns' => $this->columns($rules, $options, $showPay),
-            'weeks' => array_column($blocks, 'view'),
-            'total' => count($blocks) > 1 ? $this->total($blocks, $rules, $options, $locale, $showPay) : null,
+            'weeks' => $blocks,
+            'total' => count($blocks) > 1 ? $this->formatSums(PeriodSums::ofWeeks($weeks, $period, $rules), $locale, $showPay) : null,
             'notes' => $options->has(PdfOption::NOTES) ? $this->notes($weeks, $period, $locale) : [],
             'rounding' => $options->has(PdfOption::ROUNDING_NOTE) ? $this->roundingNote($rules, $locale) : null,
             'signature_lines' => $options->has(PdfOption::SIGNATURE_LINES),
             'signature_image' => $options->has(PdfOption::SIGNATURE_IMAGE) ? $meta->signatureDataUri : null,
             'signature_size' => $options->has(PdfOption::SIGNATURE_IMAGE) ? $this->signatureSize($meta->signatureDataUri) : null,
-            'azv' => $azv !== null && $azv->eligible ? $this->azvLine($azv, $locale) : null,
+            'azv' => $this->azvLine($azv, $locale),
+            'account' => $this->accountLine($account, $locale, $showPay),
         ];
     }
 
@@ -114,55 +117,116 @@ class TimesheetViewBuilder
     }
 
     // "AZV-Guthaben (TV FFS TZ 6) bis 30.06.2026: 12:30 h aus 25 Drehtagen, davon 1 AZV-Tag (10 h)."
-    private function azvLine(AzvBalance $azv, string $locale): string
+    private function azvLine(?AzvBalance $azv, string $locale): ?string
     {
-        return $this->labels->t('drehzettel.azv.pdf_line', $locale, [
+        if ($azv === null || !$azv->eligible) {
+            return null;
+        }
+
+        return $this->labels->t($azv->takenDays === 0 ? 'drehzettel.azv.pdf_line' : 'drehzettel.azv.pdf_line_taken', $locale, [
             '%date%' => $azv->until->format(self::SHORT_DATES[$locale]),
             '%hours%' => Format::hm($azv->minutes()),
             '%shooting%' => $azv->shootingDays,
-            '%days%' => $this->labels->t('drehzettel.azv.days', $locale, ['%count%' => $azv->days()]),
+            '%days%' => $this->labels->t('drehzettel.azv.days', $locale, ['%count%' => $azv->takenDays ?: $azv->days()]),
+            '%left%' => Format::hm($azv->remaining()),
         ]);
+    }
+
+    // "Zeitkonto (TV FFS) bis 31.03.2026: 13:45 h = 412,50 EUR, in der Gage enthalten."
+    private function accountLine(?AccountBalance $account, string $locale, bool $showPay): ?string
+    {
+        if ($account === null) {
+            return null;
+        }
+
+        $value = $showPay && $account->cents !== null ? ' = ' . Format::money($account->cents, $locale, $this->currency) : '';
+
+        $line = $this->labels->t('drehzettel.account.pdf_line', $locale, [
+            '%date%' => $account->until->format(self::SHORT_DATES[$locale]),
+            '%balance%' => Format::hm($account->minutes) . ' h' . $value,
+        ]);
+
+        return $line . ' ' . $this->labels->t('drehzettel.account.included', $locale);
     }
 
     /**
      * @param list<DayResult> $days days of this week inside the period
-     * @return array{view: array<string, mixed>, sums: array<string, mixed>}
+     * @param list<\DateTimeImmutable> $dates of these and of the AZV days
+     * @return array<string, mixed>
      */
-    private function weekBlock(WeekResult $week, array $days, Period $period, Ruleset $rules, PdfOptions $options, string $locale, bool $showPay): array
+    private function weekBlock(WeekResult $week, array $days, array $dates, Period $period, Ruleset $rules, PdfOptions $options, string $locale, bool $showPay): array
     {
         $byDate = [];
         foreach ($days as $day) {
             $byDate[$day->begin->format(self::DATE_KEY)] = $day;
         }
-
-        $rows = [];
-        foreach ($this->dates($days, $period, $options) as $date) {
-            $day = $byDate[$date->format(self::DATE_KEY)] ?? null;
-            $rows[] = $day === null ? ['empty' => true, 'key' => $date->format(self::DATE_KEY), 'date' => $this->dateLabel($date, $locale)] : $this->row($day, $rules, $locale, $showPay);
+        $free = [];
+        foreach ($week->azvDaysIn($period) as $day) {
+            $free[$day->date->format(self::DATE_KEY)] = $day;
         }
 
-        $ownsWeekly = $period->contains($week->days[array_key_last($week->days)]->begin);
-        $sums = $this->sums($week, $days, $rules, $ownsWeekly);
-        $weekly = $ownsWeekly && $options->has(PdfOption::WEEKLY_OVERTIME) ? $this->weeklyLine($week, $rules, $locale) : null;
+        $rows = [];
+        foreach ($this->dates($dates, $period, $options) as $date) {
+            $key = $date->format(self::DATE_KEY);
+            $day = $byDate[$key] ?? null;
+            $rows[] = $day === null ? $this->emptyRow($date, $free[$key] ?? null, $locale, $showPay) : $this->row($day, $rules, $locale, $showPay);
+        }
+
+        $owns = PeriodSums::ownsWeekly($week, $period);
+        $weekly = $owns && $options->has(PdfOption::WEEKLY_OVERTIME) ? $this->weeklyLine($week, $rules, $locale) : null;
+        $sums = PeriodSums::ofWeek($week, $period, $rules);
+        // Explains pay and weekly overtime that do not match the hours worked.
+        $explains = $showPay || $options->has(PdfOption::WEEKLY_OVERTIME);
+        $short = $explains && $sums->short > 0 ? $this->labels->t('drehzettel.week.short_counted', $locale, ['%time%' => Format::hm($sums->short)]) : null;
+        $filled = $owns && $showPay ? $this->filledLine($week, $locale) : null;
 
         return [
-            'view' => ['rows' => $rows, 'weekly' => $weekly, 'sums' => $this->formatSums($sums, $locale, $showPay)],
-            'sums' => $sums,
+            'rows' => $rows,
+            'weekly' => implode(' · ', array_filter([$weekly, $short, $filled])) ?: null,
+            'sums' => $this->formatSums($sums, $locale, $showPay),
+        ];
+    }
+
+    // A day without work: blank, or an AZV day with its pay.
+    /** @return array<string, mixed> */
+    private function emptyRow(\DateTimeImmutable $date, ?AzvDayPay $azvDay, string $locale, bool $showPay): array
+    {
+        return [
+            'empty' => true,
+            'key' => $date->format(self::DATE_KEY),
+            'date' => $this->dateLabel($date, $locale),
+            'azv_day' => $azvDay === null ? '' : $this->labels->t('drehzettel.azv.day', $locale),
+            'pay' => $showPay && $azvDay?->cents !== null ? Format::money($azvDay->cents, $locale, $this->currency) : '',
         ];
     }
 
     /**
      * @param list<DayResult> $days
+     * @param list<AzvDayPay> $free
+     * @return list<\DateTimeImmutable> midnight of each, in order
+     */
+    private function shownDates(array $days, array $free): array
+    {
+        $dates = [
+            ...array_map(static fn (DayResult $d): \DateTimeImmutable => $d->begin->setTime(0, 0), $days),
+            ...array_map(static fn (AzvDayPay $d): \DateTimeImmutable => $d->date, $free),
+        ];
+        sort($dates);
+
+        return $dates;
+    }
+
+    /**
+     * @param list<\DateTimeImmutable> $shown
      * @return list<\DateTimeImmutable>
      */
-    private function dates(array $days, Period $period, PdfOptions $options): array
+    private function dates(array $shown, Period $period, PdfOptions $options): array
     {
         if (!$options->has(PdfOption::ALL_WEEKDAYS)) {
-            return array_map(static fn (DayResult $d): \DateTimeImmutable => $d->begin->setTime(0, 0), $days);
+            return $shown;
         }
 
-        $first = $days[0]->begin->setTime(0, 0);
-        $monday = $first->modify('monday this week');
+        $monday = $shown[0]->modify('monday this week');
         $dates = [];
         for ($i = 0; $i < 7; ++$i) {
             $date = $monday->modify("+$i days");
@@ -200,64 +264,31 @@ class TimesheetViewBuilder
     }
 
     /**
-     * @param list<DayResult> $days
      * @return array<string, mixed>
      */
-    private function sums(WeekResult $week, array $days, Ruleset $rules, bool $ownsWeekly): array
+    private function formatSums(PeriodSums $sums, string $locale, bool $showPay): array
     {
-        $tiers = array_fill(0, count($rules->dailyTiers), 0);
-        $work = $night = $under = $catering = $pay = 0;
-        foreach ($days as $day) {
-            $work += $day->workMinutes;
-            $night += $day->nightMinutes;
-            $under += $day->underMinutes;
-            $catering += $day->catering === Catering::YES ? 1 : 0;
-            $pay += $day->amountCents ?? 0;
-            foreach ($day->dailyShares as $i => $share) {
-                $tiers[$i] += $share->minutes;
-            }
-        }
-
         return [
-            'work' => $work, 'tiers' => $tiers, 'night' => $night, 'under' => $under,
-            'catering' => $catering, 'pay' => $pay + ($ownsWeekly ? $week->weeklyCents ?? 0 : 0),
+            'work' => Format::hours($sums->work),
+            'tiers' => array_map(static fn (int $m): string => Format::hours($m), $sums->tiers),
+            'night' => Format::hours($sums->night),
+            'under' => Format::hours($sums->under),
+            'catering' => $sums->catering . 'x',
+            'pay' => $showPay ? Format::money($sums->cents, $locale, $this->currency) : '',
         ];
     }
 
-    /**
-     * @param array<string, mixed> $sums
-     * @return array<string, mixed>
-     */
-    private function formatSums(array $sums, string $locale, bool $showPay): array
+    // "Auf die volle Wochengage aufgefüllt: 10:00 h, 300,00 EUR"
+    private function filledLine(WeekResult $week, string $locale): ?string
     {
-        return [
-            'work' => Format::hours($sums['work']),
-            'tiers' => array_map(static fn (int $m): string => Format::hours($m), $sums['tiers']),
-            'night' => Format::hours($sums['night']),
-            'under' => Format::hours($sums['under']),
-            'catering' => $sums['catering'] . 'x',
-            'pay' => $showPay ? Format::money($sums['pay'], $locale, $this->currency) : '',
-        ];
-    }
-
-    /**
-     * @param list<array{view: array<string, mixed>, sums: array<string, mixed>}> $blocks
-     * @return array<string, mixed>
-     */
-    private function total(array $blocks, Ruleset $rules, PdfOptions $options, string $locale, bool $showPay): array
-    {
-        $total = ['work' => 0, 'tiers' => array_fill(0, count($rules->dailyTiers), 0), 'night' => 0, 'under' => 0, 'catering' => 0, 'pay' => 0];
-        foreach ($blocks as $block) {
-            $sums = $block['sums'];
-            foreach (['work', 'night', 'under', 'catering', 'pay'] as $key) {
-                $total[$key] += $sums[$key];
-            }
-            foreach ($sums['tiers'] as $i => $minutes) {
-                $total['tiers'][$i] += $minutes;
-            }
+        if ($week->fillMinutes === 0) {
+            return null;
         }
 
-        return $this->formatSums($total, $locale, $showPay);
+        return $this->labels->t('drehzettel.week.filled', $locale, [
+            '%time%' => Format::hm($week->fillMinutes),
+            '%amount%' => Format::money($week->fillCents, $locale, $this->currency),
+        ]);
     }
 
     private function weeklyLine(WeekResult $week, Ruleset $rules, string $locale): ?string
@@ -381,7 +412,7 @@ class TimesheetViewBuilder
     // 2500 -> "25%", 1250 -> "12,5%" (de) / "12.5%" (en)
     private function percent(int $basisPoints, string $locale): string
     {
-        $value = $basisPoints / (Units::BASIS_POINTS / 100);
+        $value = Units::percent($basisPoints);
         $text = rtrim(rtrim(number_format($value, 2, '.', ''), '0'), '.');
 
         return ($locale === 'de' ? str_replace('.', ',', $text) : $text) . '%';

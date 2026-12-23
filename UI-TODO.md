@@ -29,7 +29,7 @@ Umsetzung von [kimai-plugin-ui GUIDELINES.md](https://github.com/shrippen/Kante/
 ## Woche `/drehzettel/{id}/week/{y}/{w}`
 - [x] AZV-Guthaben bis Wochenende als Detail der Kachel „Arbeitszeit“ (KPI-Leiste hat max. 4 Kacheln), live mit der Vorschau
 - [x] Titel „Drehzettel · KW 21“, Kontextzeile Projekt · Funktion · Benutzer · Zeitraum
-- [x] Zeitraum über `kit.period_nav` (nur Woche; Monat nur als Monats-PDF, keine eigene Monatsansicht)
+- [x] Zeitraum über `kit.period_nav` (Woche, Monat)
 - [x] Aktionen: Speichern, Wochen-PDF, Monats-PDF, Mailen (Modal), „…“: Engagement bearbeiten, Regeln, Löschen
 - [x] Kennzahlen über `kit.kpi_bar` (Arbeitszeit, Zuschläge, Nacht, Gage hervorgehoben); Zuschläge je Stufe (+25 %, +50 %, +100 %) als `details` statt im Hinweistext
 - [x] Tagesraster als Tabler-Tabelle in `.kpu-table-wrap`, ohne Hex-Farben; passt bei 1280 px auch im Bearbeiten (Anmerkung unter den Tagesangaben, Zeilen umbrechen)
@@ -63,7 +63,7 @@ Umsetzung von [kimai-plugin-ui GUIDELINES.md](https://github.com/shrippen/Kante/
 - [x] Wochentage/Monate über `IntlDateFormatter`, Geld mit Kundenwährung (Layout bleibt)
 
 ## Offen / bewusste Abweichungen
-- [ ] Eigene Monatsansicht: nicht gebaut, Monat nur als Monats-PDF (Segment zeigt deshalb nur Woche)
+- [x] Eigene Monatsansicht (`month.html.twig`), Segment Woche/Monat
 - [ ] Gage beim Anlegen ohne Währungssymbol: Projekt und damit Kundenwährung stehen erst nach der Auswahl fest
 - [ ] Unterschrift-Vorschau mit `bg-white`: schwarze Tinte bliebe im Dunkelmodus unsichtbar
 - [ ] PDF-Dauern bleiben „08:45 h“ (Druckformat für Produktionsbüros)

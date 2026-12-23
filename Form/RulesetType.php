@@ -8,6 +8,7 @@ use KimaiPlugin\DrehzettelBundle\Enum\BreakRule;
 use KimaiPlugin\DrehzettelBundle\Enum\RoundingMode;
 use KimaiPlugin\DrehzettelBundle\Enum\RoundingUnit;
 use KimaiPlugin\DrehzettelBundle\Enum\SurchargeBasis;
+use KimaiPlugin\DrehzettelBundle\Enum\ShortDays;
 use KimaiPlugin\DrehzettelBundle\Enum\TravelDays;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\CallbackTransformer;
@@ -42,6 +43,8 @@ final class RulesetType extends AbstractType
     private const MAX_PERCENT = 1000;
     private const MAX_DAY_HOURS = 24;
     private const MAX_WEEK_HOURS = 168;
+    // The hourly rate is gage / hours, so 0 cannot be calculated.
+    private const MIN_GAGE_HOURS = 1;
     private const DAILY_STEP = 0.25;
     private const WEEKLY_STEP = 0.5;
     private const PERCENT_STEP = 0.01;
@@ -94,9 +97,14 @@ final class RulesetType extends AbstractType
                 $builder->add($prefix . $i . 'Percent', NumberType::class, $this->percent('drehzettel.rules.surcharge', false));
             }
         }
-        $builder->add('weeklyGageHours', NumberType::class, $this->hours('drehzettel.rules.weekly_gage_hours', 1, self::MAX_WEEK_HOURS, true));
-        $builder->add('dailyGageHours', NumberType::class, $this->hours('drehzettel.rules.daily_gage_hours', 1, self::MAX_DAY_HOURS, true));
+        $builder->add('weeklyGageHours', NumberType::class, $this->hours('drehzettel.rules.weekly_gage_hours', 1, self::MAX_WEEK_HOURS, true, self::MIN_GAGE_HOURS));
+        $builder->add('dailyGageHours', NumberType::class, $this->hours('drehzettel.rules.daily_gage_hours', 1, self::MAX_DAY_HOURS, true, self::MIN_GAGE_HOURS));
         $builder->add('minDayHours', NumberType::class, $this->hours('drehzettel.rules.min_day_hours', self::DAILY_STEP, self::MAX_DAY_HOURS, true));
+        $builder->add('shortDays', ChoiceType::class, [
+            'label' => 'drehzettel.rules.short_days',
+            'help' => 'drehzettel.rules.short_days_help',
+            'choices' => $this->enumChoices(ShortDays::cases(), 'drehzettel.rules.short_days.'),
+        ]);
 
         // Night
         foreach (['nightFrom' => 'drehzettel.rules.night_from', 'nightTo' => 'drehzettel.rules.night_to'] as $name => $label) {
@@ -199,9 +207,9 @@ final class RulesetType extends AbstractType
     /**
      * @return array<string, mixed>
      */
-    private function hours(string $label, float $step, int $max, bool $required): array
+    private function hours(string $label, float $step, int $max, bool $required, int $min = 0): array
     {
-        $constraints = [new Range(min: 0, max: $max)];
+        $constraints = [new Range(min: $min, max: $max)];
         if ($required) {
             $constraints[] = new NotBlank();
         }
@@ -210,7 +218,7 @@ final class RulesetType extends AbstractType
             'label' => $label,
             'required' => $required,
             'html5' => true,
-            'attr' => ['min' => 0, 'max' => $max, 'step' => $step],
+            'attr' => ['min' => $min, 'max' => $max, 'step' => $step],
             'constraints' => $constraints,
         ];
     }

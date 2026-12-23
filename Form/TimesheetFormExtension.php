@@ -2,15 +2,19 @@
 
 namespace KimaiPlugin\DrehzettelBundle\Form;
 
+use App\Entity\MetaTableTypeInterface;
 use App\Entity\Timesheet;
 use App\Form\TimesheetAdminEditForm;
 use App\Form\TimesheetEditForm;
 use App\Form\Type\YesNoType;
 use KimaiPlugin\DrehzettelBundle\Domain\FilmDayPatch;
+use KimaiPlugin\DrehzettelBundle\Domain\Units;
+use KimaiPlugin\DrehzettelBundle\Entity\Engagement;
 use KimaiPlugin\DrehzettelBundle\Enum\Catering;
 use KimaiPlugin\DrehzettelBundle\Enum\DayCategory;
 use KimaiPlugin\DrehzettelBundle\Repository\FilmDayRepository;
 use KimaiPlugin\DrehzettelBundle\Service\EngagementService;
+use KimaiPlugin\DrehzettelBundle\Service\FilmTime;
 use KimaiPlugin\DrehzettelBundle\Service\PendingFilmDays;
 use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -59,8 +63,6 @@ final class TimesheetFormExtension extends AbstractTypeExtension
     public const FIELD_PRODUCTION_DAY = 'drehzettelProductionDay';
 
     private const MAX_BREAK_MINUTES = 720;
-    private const CENTS = 100;
-    private const DEFAULT_CURRENCY = 'EUR';
 
     public function __construct(
         private readonly EngagementService $engagements,
@@ -118,6 +120,7 @@ final class TimesheetFormExtension extends AbstractTypeExtension
         // confirms a live-picked project/activity resolves to an active engagement.
         $rowClass = static fn (string $extra = ''): string => trim('dz-form-row ' . $extra . ($hidden ? ' dz-hidden' : ''));
 
+        $switch = FilmTime::stored($timesheet);
         $builder->add(self::FIELD_TOGGLE, YesNoType::class, [
             'mapped' => false,
             'required' => false,
@@ -125,7 +128,7 @@ final class TimesheetFormExtension extends AbstractTypeExtension
             // On by default even while hidden: onSubmit() only saves when the submitted
             // project/activity/date actually resolve to an engagement, so a hidden "on"
             // is harmless for non-film entries and needs no JS to take effect for film ones.
-            'data' => true,
+            'data' => !FilmTime::isLeftOut($timesheet),
             'row_attr' => ['class' => $rowClass('dz-form-row-first')],
         ]);
 
@@ -190,8 +193,8 @@ final class TimesheetFormExtension extends AbstractTypeExtension
             'mapped' => false,
             'required' => false,
             'label' => 'drehzettel.extra_pay.title',
-            'divisor' => self::CENTS,
-            'currency' => $timesheet->getProject()?->getCustomer()?->getCurrency() ?? self::DEFAULT_CURRENCY,
+            'divisor' => Units::CENTS,
+            'currency' => Engagement::currencyOf($timesheet->getProject()),
             'data' => $existing?->getExtraPayCents() ?: null,
             'constraints' => [new Range(notInRangeMessage: 'drehzettel.extra_pay.range', min: 0, max: FilmDayPatch::MAX_EXTRA_PAY_CENTS)],
             'row_attr' => ['class' => $rowClass('dz-form-row-last')],
@@ -199,30 +202,30 @@ final class TimesheetFormExtension extends AbstractTypeExtension
 
         // No note field: the film day's note is Kimai's own description of the entry.
 
-        $builder->addEventListener(
-            FormEvents::POST_SUBMIT,
-            function (FormEvent $event): void {
-                $this->onSubmit($event);
-            }
-        );
+        $builder->addEventListener(FormEvents::POST_SUBMIT, fn (FormEvent $event) => $this->onSubmit($event, $switch));
     }
 
     // Only queues the fields: TimesheetSaveSubscriber writes them once Kimai has saved
     // the entry, against the engagement of its final user/project/date, and also cleans
     // up a FilmDay row orphaned by an edit that moved the entry off it (see that
     // class's onSaved()) - so this does not need to re-resolve the engagement itself.
-    private function onSubmit(FormEvent $event): void
+    private function onSubmit(FormEvent $event, ?MetaTableTypeInterface $switch): void
     {
         $form = $event->getForm();
         if (!$form->isValid()) {
             return;
         }
 
+        /** @var Timesheet $timesheet */
+        $timesheet = $event->getData();
         if (!(bool) $form->get(self::FIELD_TOGGLE)->getData()) {
-            // Manually turned off: leave any previously saved FilmDay row untouched,
-            // rather than deleting data the user might just be hiding for this edit.
+            // Manually turned off: the entry does not count. A previously saved FilmDay row
+            // stays, for when the switch is turned on again.
+            FilmTime::leaveOut($timesheet, $switch);
+
             return;
         }
+        FilmTime::include($timesheet, $switch);
 
         $breakMinutes = $form->get(self::FIELD_BREAK)->getData();
         $extraPay = $form->get(self::FIELD_EXTRA_PAY)->getData();
@@ -243,8 +246,6 @@ final class TimesheetFormExtension extends AbstractTypeExtension
             return; // out of range: the break field's own constraint reports it
         }
 
-        /** @var Timesheet $timesheet */
-        $timesheet = $event->getData();
         $this->pending->put($timesheet, $patch);
     }
 

@@ -6,6 +6,7 @@ use KimaiPlugin\DrehzettelBundle\Enum\BreakRule;
 use KimaiPlugin\DrehzettelBundle\Enum\RoundingMode;
 use KimaiPlugin\DrehzettelBundle\Enum\RoundingUnit;
 use KimaiPlugin\DrehzettelBundle\Enum\SurchargeBasis;
+use KimaiPlugin\DrehzettelBundle\Enum\ShortDays;
 use KimaiPlugin\DrehzettelBundle\Enum\TravelDays;
 
 /**
@@ -51,6 +52,7 @@ final class RulesetCodec
             'seventhDayBp' => $rules->seventhDayBasisPoints,
             'minDayMinutes' => $rules->minDayMinutes,
             'travelDays' => $rules->travelDays->value,
+            'shortDays' => $rules->shortDays->value,
         ];
     }
 
@@ -103,6 +105,8 @@ final class RulesetCodec
             minDayMinutes: $data['minDayMinutes'] ?? 480,
             // Stored before the option existed: the tariff reading.
             travelDays: TravelDays::from($data['travelDays'] ?? TravelDays::EXCLUDED->value),
+            // Likewise, but an own ruleset keeps its amounts.
+            shortDays: ShortDays::tryFrom($data['shortDays'] ?? '') ?? (Rulesets::isTvFfs($data['name']) ? ShortDays::MINIMUM : ShortDays::WORKED),
         );
     }
 

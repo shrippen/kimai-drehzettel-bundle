@@ -7,6 +7,7 @@ use KimaiPlugin\DrehzettelBundle\Enum\DayCategory;
 use KimaiPlugin\DrehzettelBundle\Enum\RoundingMode;
 use KimaiPlugin\DrehzettelBundle\Enum\RoundingUnit;
 use KimaiPlugin\DrehzettelBundle\Enum\SurchargeBasis;
+use KimaiPlugin\DrehzettelBundle\Enum\ShortDays;
 use KimaiPlugin\DrehzettelBundle\Enum\TravelDays;
 
 /**
@@ -43,6 +44,7 @@ final class RulesetFormMapper
             'sixthDayPercent' => $rules->sixthDayBasisPoints === null ? null : self::percent($rules->sixthDayBasisPoints),
             'seventhDayPercent' => $rules->seventhDayBasisPoints === null ? null : self::percent($rules->seventhDayBasisPoints),
             'travelDays' => $rules->travelDays->value,
+            'shortDays' => $rules->shortDays->value,
         ];
 
         foreach (self::slots($rules->dailyTiers, self::DAILY_TIER_SLOTS) as $i => $tier) {
@@ -99,6 +101,7 @@ final class RulesetFormMapper
             seventhDayBasisPoints: self::optionalBasisPoints($data['seventhDayPercent'] ?? null),
             minDayMinutes: self::minutes($data['minDayHours'] ?? 8),
             travelDays: TravelDays::from($data['travelDays'] ?? TravelDays::EXCLUDED->value),
+            shortDays: ShortDays::from($data['shortDays'] ?? ShortDays::WORKED->value),
         );
     }
 
@@ -167,12 +170,12 @@ final class RulesetFormMapper
 
     private static function percent(int $basisPoints): float
     {
-        return round($basisPoints / (Units::BASIS_POINTS / 100), 2);
+        return round(Units::percent($basisPoints), 2);
     }
 
     private static function basisPoints(mixed $percent): int
     {
-        return (int) round((float) $percent * (Units::BASIS_POINTS / 100));
+        return Units::basisPoints((float) $percent);
     }
 
     private static function optionalBasisPoints(mixed $percent): ?int

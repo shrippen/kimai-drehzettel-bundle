@@ -53,17 +53,28 @@ final class Azv
     }
 
     /**
-     * Without an explicit choice: TV FFS 2024 engagements starting from 2025-05-01 (TZ 6.7).
+     * Without an explicit choice: engagements with a TV FFS 2024 preset starting from 2025-05-01 (TZ 6.7).
      * Crew behind the camera and no high-frequency series (TZ 6.1, 6.5) are assumed.
      */
     public static function byDefault(string $rulesetName, \DateTimeImmutable $validFrom): bool
     {
-        return $rulesetName === Rulesets::tvFfs2024()->name && $validFrom->format('Y-m-d') >= self::EFFECTIVE_FROM;
+        return Rulesets::isTvFfs($rulesetName) && $validFrom->format('Y-m-d') >= self::EFFECTIVE_FROM;
     }
 
     public static function eligible(Engagement $engagement): bool
     {
         return $engagement->getAzv() ?? self::byDefault($engagement->getRulesetName(), $engagement->getValidFrom());
+    }
+
+    // Whether the date can be an AZV day: Monday to Friday (TZ 6.3), inside the engagement.
+    public static function allows(Engagement $engagement, \DateTimeImmutable $date): bool
+    {
+        $end = $engagement->getValidTo();
+
+        return self::eligible($engagement)
+            && (int) $date->format('N') <= Units::WEEK_WORKDAYS
+            && $date >= self::countsFrom($engagement)
+            && ($end === null || $date->format('Y-m-d') <= $end->format('Y-m-d'));
     }
 
     // First day that counts: the engagement start, not before TZ 6 came into force.

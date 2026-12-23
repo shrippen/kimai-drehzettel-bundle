@@ -1,6 +1,7 @@
 <?php
 
 require_once dirname(__DIR__) . '/support.php';
+require_once dirname(__DIR__) . '/kimai.php';
 
 use KimaiPlugin\DrehzettelBundle\Domain\Azv;
 use KimaiPlugin\DrehzettelBundle\Domain\AzvBalance;
@@ -22,13 +23,6 @@ use KimaiPlugin\DrehzettelBundle\Service\TimesheetViewBuilder;
  * AZV credit, TV FFS TZ 6.1-6.7: 2.5 h after 5 shooting days, 0.5 h per further one,
  * per block of 20 shooting days (10 h = one AZV day).
  */
-
-// Kimai's User is stubbed: tests run without Kimai.
-if (!class_exists('App\Entity\User')) {
-    eval('namespace App\Entity; class User {
-        public function getTimezone(): string { return "Europe/Berlin"; }
-        public function getDateTimezone(): \DateTimeZone { return new \DateTimeZone("Europe/Berlin"); } }');
-}
 
 function azvEngagement(string $validFrom, string $ruleset = 'TV FFS 2024', ?bool $flag = null, ?string $validTo = null): Engagement
 {
@@ -103,7 +97,7 @@ check('azv default', [true, false, false, true, false], [
 
 // 25 shooting days Mon-Fri from Mon 5 Jan 2026: day 5 = 2.5 h, day 20 = 10 h (one AZV day), day 25 still 10 h (TZ 6.4).
 $shoots = weekdayShoots('2026-01-05', 25);
-$service = new AzvService(azvInputs($shoots));
+$service = new AzvService(azvInputs($shoots), azvDays());
 $tv = azvEngagement('2026-01-05');
 $after = static fn (int $n): DateTimeImmutable => $shoots[$n - 1]->begin->setTime(0, 0)->modify('+1 day');
 $series = [];
@@ -116,7 +110,7 @@ check('azv streak balance', [true, '2026-01-05', '2026-02-06', 25, 1, 0], [$full
 
 // Weekends between do not break the row; travel days do not count.
 $withTravel = [...weekdayShoots('2026-01-05', 4), new DayInput(at('2026-01-09', '08:00'), at('2026-01-09', '12:00'), type: DayType::TRAVEL), ...weekdayShoots('2026-01-12', 1)];
-check('azv travel not counted', [5, 150], [(new AzvService(azvInputs($withTravel)))->balance($tv, new DateTimeImmutable('2026-01-13'))->shootingDays, (new AzvService(azvInputs($withTravel)))->balance($tv, new DateTimeImmutable('2026-01-13'))->minutes()]);
+check('azv travel not counted', [5, 150], [(new AzvService(azvInputs($withTravel), azvDays()))->balance($tv, new DateTimeImmutable('2026-01-13'))->shootingDays, (new AzvService(azvInputs($withTravel), azvDays()))->balance($tv, new DateTimeImmutable('2026-01-13'))->minutes()]);
 
 // A draft (live preview) turning a day into travel changes the count.
 $draft = new FilmDayDraft(null, Catering::NO, null, DayType::TRAVEL, null, null);
@@ -125,21 +119,21 @@ check('azv draft travel', 24, $service->balance($tv, $after(25), ['2026-02-06' =
 // Started before 2025-05-01 and enabled by hand (TZ 6.7 transition): days before 1 May do not count.
 $april = [...weekdayShoots('2025-04-28', 5)];
 $running = azvEngagement('2025-04-28', 'TV FFS 2024', true);
-$runningBalance = (new AzvService(azvInputs($april)))->balance($running, new DateTimeImmutable('2025-05-05'));
+$runningBalance = (new AzvService(azvInputs($april), azvDays()))->balance($running, new DateTimeImmutable('2025-05-05'));
 check('azv counts from 2025-05-01', ['2025-05-01', 2, 0], [$runningBalance->countsFrom->format('Y-m-d'), $runningBalance->shootingDays, $runningBalance->minutes()]);
-check('azv before 2025-05-01 by default off', false, (new AzvService(azvInputs($april)))->balance(azvEngagement('2025-04-28'), new DateTimeImmutable('2025-05-05'))->eligible);
+check('azv before 2025-05-01 by default off', false, (new AzvService(azvInputs($april), azvDays()))->balance(azvEngagement('2025-04-28'), new DateTimeImmutable('2025-05-05'))->eligible);
 
 // Not eligible: no count at all.
-$quarter = (new AzvService(azvInputs($shoots)))->balance(azvEngagement('2026-01-05', Rulesets::quarterHour()->name), $after(25));
+$quarter = (new AzvService(azvInputs($shoots), azvDays()))->balance(azvEngagement('2026-01-05', Rulesets::quarterHour()->name), $after(25));
 check('azv not eligible', [false, null, 0, 0], [$quarter->eligible, $quarter->countsFrom, $quarter->shootingDays, $quarter->minutes()]);
 
 // The row ends with the engagement: days after validTo do not count.
-check('azv ends with engagement', 20, (new AzvService(azvInputs($shoots)))->balance(azvEngagement('2026-01-05', 'TV FFS 2024', null, '2026-01-30'), $after(25))->shootingDays);
+check('azv ends with engagement', 20, (new AzvService(azvInputs($shoots), azvDays()))->balance(azvEngagement('2026-01-05', 'TV FFS 2024', null, '2026-01-30'), $after(25))->shootingDays);
 
 // API shapes: dedicated endpoint and day summary key.
 $tv->setProject(new App\Entity\Project());
 $json = KimaiPlugin\DrehzettelBundle\Domain\ApiJson::azv($tv, $full);
-check('api azv json', ['engagementId' => null, 'eligible' => true, 'countsFrom' => '2026-01-05', 'date' => '2026-02-06', 'shootingDays' => 25, 'minutes' => 600, 'days' => 1, 'openMinutes' => 0, 'dayMinutes' => 600, 'blockDays' => 20], $json);
+check('api azv json', ['engagementId' => null, 'eligible' => true, 'countsFrom' => '2026-01-05', 'date' => '2026-02-06', 'shootingDays' => 25, 'minutes' => 600, 'days' => 1, 'openMinutes' => 0, 'dayMinutes' => 600, 'blockDays' => 20, 'takenDays' => 0, 'balanceMinutes' => 600], $json);
 check('api azv json not eligible', [false, null, 0], [KimaiPlugin\DrehzettelBundle\Domain\ApiJson::azv($tv, $quarter)['eligible'], KimaiPlugin\DrehzettelBundle\Domain\ApiJson::azv($tv, $quarter)['countsFrom'], KimaiPlugin\DrehzettelBundle\Domain\ApiJson::azv($tv, $quarter)['minutes']]);
 $summaryWeek = weekCalc()->calc([$shoots[24]], Rulesets::tvFfs2024(), null);
 check('summary azv minutes', [600, null, null], [
@@ -169,5 +163,5 @@ $builder = new TimesheetViewBuilder(stubLabels());
 $meta = new TimesheetMeta('X', 'Y', 'Z', 'de', false);
 $period = Period::month(2026, 2, new DateTimeZone('Europe/Berlin'));
 $view = $builder->build($meta, $period, [$summaryWeek], Rulesets::tvFfs2024(), PdfOptions::defaults(), $full);
-check('view: azv line', 'drehzettel.azv.pdf_line(%date%=06.02.2026,%hours%=10:00,%shooting%=25,%days%=drehzettel.azv.days(%count%=1))', $view['azv']);
+check('view: azv line', 'drehzettel.azv.pdf_line(%date%=06.02.2026,%hours%=10:00,%shooting%=25,%days%=drehzettel.azv.days(%count%=1),%left%=10:00)', $view['azv']);
 check('view: no azv line', [null, null], [$builder->build($meta, $period, [$summaryWeek], Rulesets::tvFfs2024(), PdfOptions::defaults(), $quarter)['azv'], $builder->build($meta, $period, [$summaryWeek], Rulesets::tvFfs2024(), PdfOptions::defaults())['azv']]);

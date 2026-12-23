@@ -1,0 +1,11 @@
+{# Rules with a gage for 0 hours (InvalidRulesSubscriber); the link only for who may edit them. #}
+{% extends 'base.html.twig' %}
+{% from '@theme/components/alert.html.twig' import alert %}
+
+{% block main %}
+    {% set html %}
+        <p>{{ 'drehzettel.invalid_rules'|trans }}</p>
+        {% if engagement_id is not null %}<a class="btn" href="{{ path('drehzettel_engagement_rules', {id: engagement_id}) }}">{{ 'drehzettel.rules.edit'|trans }}</a>{% endif %}
+    {% endset %}
+    {{ alert({type: 'warning', title: 'drehzettel.invalid_rules.title'|trans, description: html, icon: 'warning', dismissible: false, important: true, raw: true}) }}
+{% endblock %}

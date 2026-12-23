@@ -19,7 +19,6 @@ final class FilmDayDraftReader
 {
     private const MAX_BREAK_MINUTES = 720;
     private const MAX_PRODUCTION_DAY = 7;
-    private const CENTS = 100;
 
     /**
      * @param array<string, mixed> $data fields of one day: break, catering, category, type, production_day, note, extra_pay (currency units), shooting_day
@@ -36,7 +35,8 @@ final class FilmDayDraftReader
             category: $has('category') ? DayCategory::tryFrom((string) $data['category']) : $stored?->getCategory(),
             type: $has('type') ? (DayType::tryFrom((string) $data['type']) ?? DayType::WORKDAY) : ($stored?->getDayType() ?? DayType::WORKDAY),
             productionDay: $has('production_day') ? self::intOrNull($data['production_day'], 1, self::MAX_PRODUCTION_DAY) : $stored?->getProductionDay(),
-            note: $has('note') ? DayNote::clean((string) $data['note']) : $storedNote,
+            // Not cut here: DayNote::assign() must see that a note over the limit is unchanged.
+            note: $has('note') ? DayNote::join([(string) $data['note']]) : $storedNote,
             extraPayCents: $has('extra_pay') ? self::cents($data['extra_pay']) : ($stored?->getExtraPayCents() ?? 0),
             shootingDayNumber: $has('shooting_day') ? self::intOrNull($data['shooting_day'], 1, FilmDayPatch::MAX_SHOOTING_DAY) : $stored?->getShootingDayNumber(),
         );
@@ -64,6 +64,6 @@ final class FilmDayDraftReader
             return 0;
         }
 
-        return max(0, min(FilmDayPatch::MAX_EXTRA_PAY_CENTS, (int) round((float) $text * self::CENTS)));
+        return max(0, min(FilmDayPatch::MAX_EXTRA_PAY_CENTS, Units::cents((float) $text)));
     }
 }

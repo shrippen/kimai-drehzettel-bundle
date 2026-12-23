@@ -9,7 +9,7 @@ use KimaiPlugin\DrehzettelBundle\Repository\TimesheetRangeRepository;
 
 /**
  * Note of a film day = description of the day's Kimai entries (Domain\DayNote).
- * Entries of an activity the engagement excludes (a private commute) do not count.
+ * Entries that are no film time (FilmTime) do not count.
  */
 class DayNotes
 {
@@ -43,7 +43,7 @@ class DayNotes
 
     /**
      * Stores the note in the descriptions of the day's entries. False when the
-     * date has no entry to hold it.
+     * date has no entry to hold it, or the note is locked.
      */
     public function write(Engagement $engagement, \DateTimeImmutable $date, ?string $note): bool
     {
@@ -57,6 +57,10 @@ class DayNotes
             return true;
         }
 
+        if ($this->locked($entries)) {
+            return false;
+        }
+
         foreach ($entries as $i => $entry) {
             if ($entry->getDescription() === $assigned[$i]) {
                 continue;
@@ -66,6 +70,41 @@ class DayNotes
         }
 
         return true;
+    }
+
+    // Whether write() would leave this note out because an entry of the day is locked.
+    public function refuses(Engagement $engagement, \DateTimeImmutable $date, ?string $note): bool
+    {
+        $entries = $this->entries($engagement, $date, $date->modify('+1 day'))[$date->format(self::DATE_KEY)] ?? [];
+
+        return $this->locked($entries)
+            && DayNote::assign(array_map(static fn (Timesheet $t): ?string => $t->getDescription(), $entries), $note) !== null;
+    }
+
+    /**
+     * Dates (Y-m-d) in [from, to) whose note the user may not change.
+     *
+     * @return list<string>
+     */
+    public function lockedDates(Engagement $engagement, \DateTimeImmutable $from, \DateTimeImmutable $to): array
+    {
+        return array_keys(array_filter($this->entries($engagement, $from, $to), $this->locked(...)));
+    }
+
+    /**
+     * One locked entry locks the day: a note is spread over all of them.
+     *
+     * @param list<Timesheet> $entries
+     */
+    private function locked(array $entries): bool
+    {
+        foreach ($entries as $entry) {
+            if (!$this->writer->mayUpdate($entry)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -81,7 +120,7 @@ class DayNotes
 
         $byDate = [];
         foreach ($this->timesheets->findStarting($engagement->getUser(), $engagement->getProject(), $from->modify('-1 day'), $to->modify('+1 day')) as $entry) {
-            if (!$engagement->appliesToActivity($entry->getActivity())) {
+            if (!FilmTime::counts($engagement, $entry)) {
                 continue;
             }
             $key = EngagementService::dateOf($entry)->format(self::DATE_KEY);

@@ -18,6 +18,7 @@ final class DayResult
      * @param int $dayNumber n-th working day of the calendar week, counted or overridden
      * @param ?int $productionDay the override of $dayNumber as entered, null when counted
      * @param list<Share> $categoryShares pro-rata Saturday/Sunday/holiday minutes of a day past midnight
+     * @param int $paidMinutes $workMinutes, or the minimum day where the ruleset pays short days as such
      * @param ?DayCategory $waivedCategory Sunday or holiday whose surcharge a staggered shoot waived (TZ 5.6.3)
      */
     public function __construct(
@@ -43,6 +44,7 @@ final class DayResult
         public readonly ?int $productionDay = null,
         public readonly array $categoryShares = [],
         public readonly ?DayCategory $waivedCategory = null,
+        public readonly int $paidMinutes = 0,
     ) {
     }
 

@@ -17,6 +17,9 @@ use KimaiPlugin\HolidayBundle\Service\UserWorkContract;
  */
 class HolidayBundleLookup implements HolidayLookupInterface
 {
+    /** @var array<string, bool> "group id|2026-05-01" => holiday; the overview asks for the same days once per engagement */
+    private array $known = [];
+
     public function __construct(
         private readonly UserWorkContract $contract,
         private readonly PublicHolidayRepository $holidays,
@@ -30,6 +33,8 @@ class HolidayBundleLookup implements HolidayLookupInterface
             return false;
         }
 
-        return $this->holidays->findOneByGroupAndDate($group, $date) !== null;
+        $key = $group->getId() . '|' . $date->format('Y-m-d');
+
+        return $this->known[$key] ??= $this->holidays->findOneByGroupAndDate($group, $date) !== null;
     }
 }

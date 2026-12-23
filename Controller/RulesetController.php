@@ -19,7 +19,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * Custom ruleset templates: copy a preset, or an existing one, then edit it.
- * Built-in presets (TV FFS 2024, Quarter-Hour Ruleset) are read-only: shown in the
+ * Built-in presets (RulesetCatalog::PRESETS) are read-only: shown in the
  * disabled editor, with copy in place of save.
  */
 #[Route(path: '/drehzettel/ruleset')]
@@ -30,7 +30,6 @@ class RulesetController extends AbstractController
 
     private const CSRF_ID = 'drehzettel_ruleset';
     private const FORM_ACTIONS = 'drehzettel_form';
-    private const BUILTIN = [RulesetCatalog::TV_FFS_2024, RulesetCatalog::QUARTER_HOUR];
 
     public function __construct(
         private readonly FilmRulesetRepository $custom,
@@ -42,7 +41,7 @@ class RulesetController extends AbstractController
     #[Route(path: '/', name: 'drehzettel_ruleset_list', methods: ['GET'])]
     public function list(): Response
     {
-        $rows = array_map(fn (string $key): array => ['key' => $key, 'id' => null, 'name' => $this->catalog->get($key)->name], self::BUILTIN);
+        $rows = array_map(fn (string $key): array => ['key' => $key, 'id' => null, 'name' => $this->catalog->get($key)->name], RulesetCatalog::PRESETS);
         foreach ($this->custom->findAllSorted() as $ruleset) {
             $rows[] = ['key' => $ruleset->getName(), 'id' => $ruleset->getId(), 'name' => $ruleset->getName()];
         }
@@ -56,7 +55,7 @@ class RulesetController extends AbstractController
     #[Route(path: '/view/{key}', name: 'drehzettel_ruleset_view', methods: ['GET'])]
     public function view(string $key): Response
     {
-        if (!\in_array($key, self::BUILTIN, true)) {
+        if (!\in_array($key, RulesetCatalog::PRESETS, true)) {
             throw $this->createNotFoundException('Unknown ruleset.');
         }
 

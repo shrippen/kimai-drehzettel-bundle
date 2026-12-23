@@ -29,6 +29,8 @@ class TimesheetRangeRepository extends ServiceEntityRepository
     public function findClosed(User $user, Project $project, \DateTimeImmutable $from, \DateTimeImmutable $to): array
     {
         return $this->createQueryBuilder('t')
+            ->leftJoin('t.meta', 'm') // FilmTime reads it for every entry
+            ->addSelect('m')
             ->where('t.user = :user')
             ->andWhere('t.project = :project')
             ->andWhere('t.begin >= :from')
@@ -51,6 +53,8 @@ class TimesheetRangeRepository extends ServiceEntityRepository
     public function findStarting(User $user, Project $project, \DateTimeImmutable $from, \DateTimeImmutable $to): array
     {
         return $this->createQueryBuilder('t')
+            ->leftJoin('t.meta', 'm') // FilmTime reads it for every entry
+            ->addSelect('m')
             ->where('t.user = :user')
             ->andWhere('t.project = :project')
             ->andWhere('t.begin >= :from')

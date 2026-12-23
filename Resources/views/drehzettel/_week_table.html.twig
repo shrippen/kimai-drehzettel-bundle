@@ -6,8 +6,8 @@
 
     The day grid is the one table the UI kit leaves to the plugin (kimai-plugin-ui GUIDELINES 3.2):
     Tabler table in .kpu-table-wrap, so at 390 px only the table scrolls, never the page.
-    Editable fields (break, catering, day type, category, day of week, shooting day, extra pay, note) show a short summary (the note under the day's badges); the pencil
-    switches one row into edit mode (.dz-editing, see week.html.twig).
+    A day reads as a summary (the note under its badges); the pencil opens its fields in a row
+    of their own below (_week_day_edit.html.twig, .dz-editing in week.html.twig).
 #}
 {% import '@Drehzettel/_kit/macros.html.twig' as kit %}
 {% set currency = v.currency %}
@@ -45,9 +45,9 @@
     {% for seconds in v.sums.tiers %}
         {% set surcharge_details = surcharge_details|merge([{label: _self.percent(v.tiers[loop.index0]), value: seconds|duration, tier: min(loop.index, 3)}]) %}
     {% endfor %}
-    {# AZV credit up to this week (TV FFS TZ 6), as details of the work time tile. #}
+    {# AZV credit left after this week (TV FFS TZ 6), as details of the work time tile. #}
     {% set work_details = v.azv is null ? [] : [
-        {label: 'drehzettel.azv.short'|trans, value: v.azv.seconds|duration ~ ' · ' ~ 'drehzettel.azv.days'|trans({'%count%': v.azv.days})},
+        {label: 'drehzettel.azv.short'|trans, value: v.azv.seconds|duration ~ ' · ' ~ (v.azv.seconds < 0 ? 'drehzettel.azv.ahead'|trans : 'drehzettel.azv.days'|trans({'%count%': v.azv.days}))},
     ] %}
     {% set tiles = [
         {label: 'drehzettel.pdf.work'|trans, value: v.sums.work|duration, highlight: not v.has_pay, details: work_details},
@@ -60,6 +60,10 @@
     {{ kit.kpi_bar(tiles) }}
 </div>
 
+{# Below 1200 px surcharges and badges stand under the date, below 576 px the pay under the
+   work time, so the table fits a phone. #}
+{% set wide = 'd-none d-xl-table-cell' %}
+{% set pay_cell = 'd-none d-sm-table-cell text-end' %}
 <div class="card mb-3">
     <div class="kpu-table-wrap">
         <table class="table table-vcenter card-table dz-week-table">
@@ -69,12 +73,12 @@
                     <th>{{ 'drehzettel.pdf.date'|trans }}</th>
                     <th class="text-end">{{ 'drehzettel.pdf.work'|trans }}</th>
                     {% for percent in v.tiers %}
-                        <th class="text-end">{{ _self.percent(percent) }}</th>
+                        <th class="{{ wide }} text-end">{{ _self.percent(percent) }}</th>
                     {% endfor %}
-                    <th class="text-end">{{ 'drehzettel.pdf.night'|trans }}</th>
-                    <th class="text-end">{{ 'drehzettel.pdf.under'|trans }}</th>
-                    <th>{{ 'drehzettel.week.details'|trans }}</th>
-                    {% if v.has_pay %}<th class="text-end">{{ 'drehzettel.pdf.pay'|trans }}</th>{% endif %}
+                    <th class="{{ wide }} text-end">{{ 'drehzettel.pdf.night'|trans }}</th>
+                    <th class="{{ wide }} text-end">{{ 'drehzettel.pdf.under'|trans }}</th>
+                    <th class="{{ wide }}">{{ 'drehzettel.week.details'|trans }}</th>
+                    {% if v.has_pay %}<th class="{{ pay_cell }}">{{ 'drehzettel.pdf.pay'|trans }}</th>{% endif %}
                 </tr>
             </thead>
             <tbody>
@@ -83,12 +87,23 @@
                 {% set warned = v.warnings|filter(w => w.issue.value != 'weekly_max' and w.date.format('Y-m-d') == row.key) %}
                 {% if row.empty %}
                     <tr>
-                        <td></td>
-                        <td class="text-nowrap">
-                            <div class="fw-medium">{{ row.date|day_name(true) }} <span class="kpu-num">{{ row.date|date_short }}</span></div>
-                        </td>
-                        <td colspan="{{ 4 + tier_count + (v.has_pay ? 1 : 0) }}">
-                            {{ kit.status_badge('open', 'drehzettel.week.no_entry'|trans) }}
+                        <td class="py-3"></td>
+                        <td class="py-3" colspan="{{ 5 + tier_count + (v.has_pay ? 1 : 0) }}">
+                            <div class="d-flex flex-wrap gap-2 align-items-center">
+                            <span class="fw-medium me-1">{{ row.date|day_name(true) }} <span class="kpu-num">{{ row.date|date_short }}</span></span>
+                            {% if row.azv_day %}
+                                <span class="badge bg-secondary-lt" title="{{ 'drehzettel.azv.day_help'|trans }}">{{ 'drehzettel.azv.day'|trans }}</span>
+                                <button type="submit" class="btn btn-sm btn-ghost-secondary" form="dz-azv-form" name="give_back" value="{{ row.key }}">{{ 'drehzettel.azv.give_back'|trans }}</button>
+                                {% if row.pay is not null %}<span class="ms-auto kpu-num">{{ row.pay|money(currency) }}</span>{% endif %}
+                            {% elseif row.left_out %}
+                                <span class="badge bg-secondary-lt" title="{{ 'drehzettel.week.left_out_help'|trans }}">{{ 'drehzettel.week.left_out'|trans }}</span>
+                            {% else %}
+                                {{ kit.status_badge('open', 'drehzettel.week.no_entry'|trans) }}
+                            {% endif %}
+                            {% if row.azv_allowed and not row.azv_day %}
+                                <button type="submit" class="btn btn-sm btn-ghost-secondary" form="dz-azv-form" name="take" value="{{ row.key }}" title="{{ 'drehzettel.azv.day_help'|trans }}">{{ icon('create', true) }} {{ 'drehzettel.azv.day'|trans }}</button>
+                            {% endif %}
+                            </div>
                         </td>
                     </tr>
                 {% else %}
@@ -97,110 +112,104 @@
                     {% set note_val = film.note ?? '' %}
                     {% set extra_val = film.extra_pay ?? 0 %}
                     {% set shoot_val = film.shooting_day ?? null %}
+                    {% set details %}
+                        <div class="d-flex flex-wrap gap-1 align-items-center">
+                            {% if film.catering ?? false %}<span class="badge bg-secondary-lt">{{ icon('break', true) }} {{ 'drehzettel.catering.title'|trans }}</span>{% endif %}
+                            {% if type_val != 'workday' %}<span class="badge bg-secondary-lt">{{ ('drehzettel.day_type.' ~ type_val)|trans }}</span>{% endif %}
+                            {% if cat_val %}<span class="badge bg-secondary-lt">{{ ('drehzettel.category.' ~ cat_val)|trans }}</span>{% endif %}
+                            {% if extra_val > 0 %}<span class="badge bg-secondary-lt" title="{{ 'drehzettel.extra_pay.title'|trans }}">+{{ extra_val|money(currency) }} {{ 'drehzettel.extra_pay.short'|trans }}</span>{% endif %}
+                            {#- Warning badge (kit 0.2) with the full reason as tooltip, short reason as text next to it (touch has no tooltip). -#}
+                            {%- for w in warned %}<span>{{ kit.status_badge('warning', ('drehzettel.compliance.' ~ w.issue.value)|trans({'%date%': w.date|date_short, '%measured%': (w.minutes * 60)|duration, '%limit%': (w.limitMinutes * 60)|duration})) }} {{ ('drehzettel.compliance.short.' ~ w.issue.value)|trans }}</span> {% endfor -%}
+                            {%- if row.under > 0 %}<span>{{ kit.status_badge('warning', 'drehzettel.week.under_warning'|trans({'%measured%': row.under|duration})) }} {{ 'drehzettel.pdf.under'|trans }} <span class="d-xl-none kpu-num">{{ row.under|duration }}</span></span>{% endif -%}
+                            {% if not (film.catering ?? false) and type_val == 'workday' and not cat_val and extra_val <= 0 and warned is empty and row.under <= 0 and note_val == '' %}<span class="text-secondary" title="{{ 'drehzettel.category.auto_short'|trans }}">–</span>{% endif %}
+                        </div>
+                        {% if note_val != '' %}<div class="dz-note small text-secondary mt-1" title="{{ note_val }}">{{ note_val }}</div>{% endif %}
+                    {% endset %}
+                    {% set surcharges = [] %}
+                    {% for seconds in row.tiers %}
+                        {% if seconds > 0 %}{% set surcharges = surcharges|merge([_self.percent(v.tiers[loop.index0]) ~ ' ' ~ seconds|duration]) %}{% endif %}
+                    {% endfor %}
+                    {% if row.night > 0 %}{% set surcharges = surcharges|merge(['drehzettel.pdf.night'|trans ~ ' ' ~ row.night|duration]) %}{% endif %}
                     <tr class="dz-day" data-key="{{ row.key }}">
-                        <td class="w-min">
-                            <button type="button" class="btn btn-icon btn-sm btn-ghost-secondary dz-edit-toggle" aria-label="{{ 'action.edit'|trans }}" title="{{ 'action.edit'|trans }}">
+                        <td class="w-min py-3">
+                            <button type="button" class="btn btn-icon btn-sm btn-ghost-secondary dz-edit-toggle" aria-label="{{ 'action.edit'|trans }}" title="{{ 'action.edit'|trans }}" aria-expanded="false" aria-controls="dz-edit-{{ row.key }}">
                                 <span class="dz-view">{{ icon('edit', true) }}</span>
                                 <span class="dz-edit">{{ icon('success', true) }}</span>
                             </button>
                         </td>
-                        <td>
+                        <td class="py-3">
                             <div class="fw-medium"><span class="text-nowrap">{{ row.date|day_name(true) }} <span class="kpu-num">{{ row.date|date_short }}</span></span>{% if shoot_val %} <span class="badge bg-secondary-lt" title="{{ 'drehzettel.shooting_day.title'|trans }}">{{ 'drehzettel.shooting_day.label'|trans({'%number%': shoot_val}) }}</span>{% endif %}
                                 <span data-dz-live="day-number-{{ row.key }}">{% if row.day_number_shown %}<span class="badge bg-secondary-lt" title="{{ 'drehzettel.production_day.title'|trans }}">{{ 'drehzettel.production_day.label'|trans({'%number%': row.day_number}) }}</span>{% endif %}</span></div>
-                            <div class="small text-secondary">
+                            <div class="small text-secondary mt-1">
                                 <span class="kpu-num">{{ row.begin|time }}–{{ row.end|time }}</span> ·
-                                <span class="dz-view">{{ 'drehzettel.pdf.break'|trans }} {{ ((film.break ?? v.default_break) * 60)|duration }}{% if film.break is null %} ({{ 'drehzettel.week.break_default'|trans }}){% endif %}</span>
-                                <label class="dz-edit">
-                                    <span class="visually-hidden">{{ 'drehzettel.week.break_minutes'|trans }}</span>
-                                    <input type="number" class="form-control form-control-sm d-inline-block dz-break-input dz-field" name="day[{{ row.key }}][break]" min="0" max="720" placeholder="{{ v.default_break }}" value="{{ film.break ?? '' }}">
-                                    {{ 'drehzettel.week.break_minutes'|trans }}
-                                </label>
+                                <span class="text-nowrap" data-dz-live="break-{{ row.key }}"{% if film.break is null %} title="{{ 'drehzettel.week.break_default'|trans }}"{% endif %}>{{ 'drehzettel.pdf.break'|trans }} {{ ((film.break ?? v.default_break) * 60)|duration }}{% if film.break is null %} ({{ 'drehzettel.week.break_default_short'|trans }}){% endif %}</span>
+                            </div>
+                            <div class="d-xl-none small mt-1" data-dz-live="narrow-{{ row.key }}">
+                                {% if surcharges is not empty %}<div class="d-flex flex-wrap column-gap-2 mb-1 text-secondary">{% for part in surcharges %}<span class="kpu-num">{{ part }}</span>{% endfor %}</div>{% endif %}
+                                {{ details }}
                             </div>
                         </td>
-                        <td class="text-end fw-bold text-nowrap kpu-num" data-dz-live="work-{{ row.key }}">{{ row.work|duration }}</td>
+                        <td class="text-end fw-bold text-nowrap kpu-num py-3" data-dz-live="work-{{ row.key }}">
+                            {{- row.work|duration -}}
+                            {% if v.has_pay and row.pay is not null %}<div class="d-sm-none fw-normal">{{ row.pay|money(currency) }}</div>{% endif -%}
+                        </td>
                         {% for seconds in row.tiers %}
-                            <td class="text-end text-nowrap kpu-num" data-dz-live="tier{{ loop.index }}-{{ row.key }}">{{ _self.value(seconds) }}</td>
+                            <td class="{{ wide }} text-end text-nowrap kpu-num py-3" data-dz-live="tier{{ loop.index }}-{{ row.key }}">{{ _self.value(seconds) }}</td>
                         {% endfor %}
-                        <td class="text-end text-nowrap kpu-num" data-dz-live="night-{{ row.key }}">{{ _self.value(row.night) }}</td>
-                        <td class="text-end text-nowrap kpu-num" data-dz-live="under-{{ row.key }}">
+                        <td class="{{ wide }} text-end text-nowrap kpu-num py-3" data-dz-live="night-{{ row.key }}">{{ _self.value(row.night) }}</td>
+                        <td class="{{ wide }} text-end text-nowrap kpu-num py-3" data-dz-live="under-{{ row.key }}">
                             {{- _self.value(row.under) -}}
                         </td>
-                        <td>
-                            <div class="dz-view"><div class="d-flex flex-wrap gap-1 align-items-center">
-                                {% if film.catering ?? false %}<span class="badge bg-secondary-lt">{{ icon('break', true) }} {{ 'drehzettel.catering.title'|trans }}</span>{% endif %}
-                                {% if type_val != 'workday' %}<span class="badge bg-secondary-lt">{{ ('drehzettel.day_type.' ~ type_val)|trans }}</span>{% endif %}
-                                {% if cat_val %}<span class="badge bg-secondary-lt">{{ ('drehzettel.category.' ~ cat_val)|trans }}</span>{% endif %}
-                                {% if extra_val > 0 %}<span class="badge bg-secondary-lt" title="{{ 'drehzettel.extra_pay.title'|trans }}">+{{ extra_val|money(currency) }} {{ 'drehzettel.extra_pay.short'|trans }}</span>{% endif %}
-                                <span data-dz-live="warn-{{ row.key }}">
-                                    {#- Warning badge (kit 0.2) with the full reason as tooltip, short reason as text next to it (touch has no tooltip). -#}
-                                    {%- for w in warned %}<span>{{ kit.status_badge('warning', ('drehzettel.compliance.' ~ w.issue.value)|trans({'%date%': w.date|date_short, '%measured%': (w.minutes * 60)|duration, '%limit%': (w.limitMinutes * 60)|duration})) }} {{ ('drehzettel.compliance.short.' ~ w.issue.value)|trans }}</span> {% endfor -%}
-                                    {%- if row.under > 0 %}<span>{{ kit.status_badge('warning', 'drehzettel.week.under_warning'|trans({'%measured%': row.under|duration})) }} {{ 'drehzettel.pdf.under'|trans }}</span>{% endif -%}
-                                </span>
-                                {% if not (film.catering ?? false) and type_val == 'workday' and not cat_val and extra_val <= 0 and warned is empty and row.under <= 0 and note_val == '' %}<span class="text-secondary" title="{{ 'drehzettel.category.auto_short'|trans }}">–</span>{% endif %}
-                            </div>
-                            {% if note_val != '' %}<div class="dz-note small text-secondary mt-1" title="{{ note_val }}">{{ note_val }}</div>{% endif %}
-                            </div>
-                            <div class="dz-edit dz-edit-fields">
-                                <label class="form-check form-check-inline mb-0">
-                                    {#- Unchecked boxes are not posted: the hidden 0 says "off", a missing key means "keep". -#}
-                                    <input type="hidden" name="day[{{ row.key }}][catering]" value="0">
-                                    <input type="checkbox" class="form-check-input dz-field" name="day[{{ row.key }}][catering]" {% if film.catering ?? false %}checked{% endif %}>
-                                    <span class="form-check-label">{{ 'drehzettel.catering.title'|trans }}</span>
-                                </label>
-                                <select class="form-select form-select-sm dz-field" name="day[{{ row.key }}][type]" aria-label="{{ 'drehzettel.day_type.title'|trans }}">
-                                    {% for t in ['workday', 'travel'] %}
-                                        <option value="{{ t }}" {% if type_val == t %}selected{% endif %}>{{ ('drehzettel.day_type.' ~ t)|trans }}</option>
-                                    {% endfor %}
-                                </select>
-                                <select class="form-select form-select-sm dz-field" name="day[{{ row.key }}][category]" aria-label="{{ 'drehzettel.category.title'|trans }}">
-                                    <option value="">{{ 'drehzettel.category.auto'|trans }}</option>
-                                    {% for c in ['workday', 'saturday', 'sunday', 'holiday'] %}
-                                        <option value="{{ c }}" {% if cat_val == c %}selected{% endif %}>{{ ('drehzettel.category.' ~ c)|trans }}</option>
-                                    {% endfor %}
-                                </select>
-                                <label class="d-inline-flex flex-wrap align-items-center gap-1 mb-0">
-                                    <span class="small text-secondary">{{ 'drehzettel.production_day.title'|trans }}</span>
-                                    <input type="number" class="form-control form-control-sm dz-shooting-day-input dz-field" name="day[{{ row.key }}][production_day]" min="1" max="7" step="1" inputmode="numeric" placeholder="{{ row.day_number }}" title="{{ 'drehzettel.category.auto_short'|trans }}" value="{{ film.production_day ?? '' }}">
-                                </label>
-                                <label class="d-inline-flex flex-wrap align-items-center gap-1 mb-0">
-                                    <span class="small text-secondary">{{ 'drehzettel.shooting_day.title'|trans }}</span>
-                                    <input type="number" class="form-control form-control-sm dz-shooting-day-input dz-field" name="day[{{ row.key }}][shooting_day]" min="1" max="999" step="1" inputmode="numeric" value="{{ shoot_val ?? '' }}">
-                                </label>
-                                <label class="d-inline-flex flex-wrap align-items-center gap-1 mb-0">
-                                    <span class="small text-secondary">{{ 'drehzettel.extra_pay.title'|trans }}</span>
-                                    <input type="number" class="form-control form-control-sm dz-extra-pay-input dz-field" name="day[{{ row.key }}][extra_pay]" min="0" max="100000" step="0.01" inputmode="decimal" placeholder="0.00" value="{{ extra_val > 0 ? extra_val|number_format(2, '.', '') : '' }}">
-                                    <span class="small text-secondary">{{ currency }}</span>
-                                </label>
-                                {# A textarea: the note is the entries' description, which can have several lines. #}
-                                <textarea class="form-control form-control-sm w-100 dz-field" name="day[{{ row.key }}][note]" rows="2" maxlength="10000" aria-label="{{ 'drehzettel.note'|trans }}" placeholder="{{ 'drehzettel.note'|trans }}">{{ note_val }}</textarea>
-                            </div>
+                        <td class="{{ wide }} py-3" data-dz-live="details-{{ row.key }}">
+                            {{ details }}
                         </td>
-                        {% if v.has_pay %}<td class="text-end text-nowrap kpu-num" data-dz-live="pay-{{ row.key }}">{{ row.pay is null ? '' : row.pay|money(currency) }}</td>{% endif %}
+                        {% if v.has_pay %}<td class="{{ pay_cell }} text-nowrap kpu-num py-3" data-dz-live="pay-{{ row.key }}">{{ row.pay is null ? '' : row.pay|money(currency) }}</td>{% endif %}
                     </tr>
+                    {% include '@Drehzettel/drehzettel/_week_day_edit.html.twig' %}
                 {% endif %}
             {% endfor %}
             </tbody>
             <tfoot data-dz-live="sums">
                 <tr class="fw-bold">
                     <td></td>
-                    <td>{{ 'drehzettel.pdf.total'|trans }}</td>
-                    <td class="text-end text-nowrap kpu-num">{{ v.sums.work|duration }}</td>
-                    {% for seconds in v.sums.tiers %}<td class="text-end text-nowrap kpu-num">{{ seconds|duration }}</td>{% endfor %}
-                    <td class="text-end text-nowrap kpu-num">{{ v.sums.night|duration }}</td>
-                    <td class="text-end text-nowrap kpu-num">{{ v.sums.under|duration }}</td>
-                    <td class="text-nowrap">{{ 'drehzettel.week.catering_days'|trans({'%count%': v.sums.catering}) }}</td>
-                    {% if v.has_pay %}<td class="text-end text-nowrap kpu-num">{{ v.sums.pay|money(currency) }}</td>{% endif %}
+                    <td>
+                        {{ 'drehzettel.pdf.total'|trans }}
+                        <div class="d-xl-none small fw-normal text-secondary">
+                            {{ 'drehzettel.week.catering_days'|trans({'%count%': v.sums.catering}) }}
+                            {%- if v.sums.under > 0 %} · {{ 'drehzettel.pdf.under'|trans }} {{ v.sums.under|duration }}{% endif %}
+                        </div>
+                    </td>
+                    <td class="text-end text-nowrap kpu-num">{{ v.sums.work|duration }}{% if v.has_pay %}<div class="d-sm-none">{{ v.sums.pay|money(currency) }}</div>{% endif %}</td>
+                    {% for seconds in v.sums.tiers %}<td class="{{ wide }} text-end text-nowrap kpu-num">{{ seconds|duration }}</td>{% endfor %}
+                    <td class="{{ wide }} text-end text-nowrap kpu-num">{{ v.sums.night|duration }}</td>
+                    <td class="{{ wide }} text-end text-nowrap kpu-num">{{ v.sums.under|duration }}</td>
+                    <td class="{{ wide }} text-nowrap">{{ 'drehzettel.week.catering_days'|trans({'%count%': v.sums.catering}) }}</td>
+                    {% if v.has_pay %}<td class="{{ pay_cell }} text-nowrap kpu-num">{{ v.sums.pay|money(currency) }}</td>{% endif %}
                 </tr>
             </tfoot>
         </table>
     </div>
-    {% if v.weekly is not null %}
-        <div class="card-footer text-secondary small" data-dz-live="weekly">
-            {%- set parts = [] -%}
-            {%- for part in v.weekly -%}
-                {%- set parts = parts|merge(['drehzettel.pdf.weekly_part'|trans({'%time%': part.seconds|duration, '%percent%': part.percent|amount ~ ' %'})]) -%}
-            {%- endfor -%}
-            {{ 'drehzettel.pdf.weekly_overtime'|trans({'%parts%': parts|join(', ')}) }}
+    {% if v.weekly is not null or v.has_pay or v.account %}
+        <div class="card-footer dz-week-foot text-secondary small" data-dz-live="weekly">
+            {%- if v.weekly is not null -%}
+                {%- set parts = [] -%}
+                {%- for part in v.weekly -%}
+                    {%- set parts = parts|merge(['drehzettel.pdf.weekly_part'|trans({'%time%': part.seconds|duration, '%percent%': part.percent|amount ~ ' %'})]) -%}
+                {%- endfor -%}
+                <div>{{ 'drehzettel.pdf.weekly_overtime'|trans({'%parts%': parts|join(', ')}) }}</div>
+            {%- endif -%}
+            {%- if v.sums.short > 0 -%}
+                <div>{{ 'drehzettel.week.short_counted'|trans({'%time%': v.sums.short|duration}) }}</div>
+            {%- endif -%}
+            {%- if v.filled -%}
+                <div title="{{ 'drehzettel.week.filled_help'|trans }}">{{ 'drehzettel.week.filled'|trans({'%time%': v.filled.seconds|duration, '%amount%': v.filled.pay|money(currency)}) }}</div>
+            {%- endif -%}
+            {%- if v.account -%}
+                <div title="{{ 'drehzettel.account.title'|trans }}">{{ 'drehzettel.account.week_line'|trans({
+                    '%balance%': v.account.seconds|duration ~ ' h' ~ (v.account.value is null ? '' : ' = ' ~ v.account.value|money(currency)),
+                    '%week%': v.account.week|duration ~ ' h',
+                }) }} {{ 'drehzettel.account.included'|trans }}</div>
+            {%- endif -%}
         </div>
     {% endif %}
 </div>

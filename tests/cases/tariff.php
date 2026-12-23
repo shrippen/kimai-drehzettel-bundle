@@ -123,8 +123,8 @@ check('split: night past 04:00 noted', [[ComplianceIssue::NIGHT_CUTOFF->value], 
 // Sun 21:00-Mon 03:00: 3 h on the Sunday -> pro rata instead of the whole day rate.
 $sunMon = dayCalc()->calc(new DayInput(at('2026-06-21', '21:00'), at('2026-06-22', '03:00'), DayCategory::SUNDAY, breakMinutes: 0, nextCategory: DayCategory::WORKDAY), $tv, $terms, 7);
 check('split: sunday evening pro rata', [null, [[7500, 180]]], [$sunMon->categorySurcharge, array_map(static fn ($s): array => [$s->basisPoints, $s->minutes], $sunMon->categoryShares)]);
-// 6 h at 31.62 EUR/h, night 5 h +25 %, Sunday 3 h +75 %: (360 + 75 + 135) min * 31.62 / 60, rounded once.
-check('split: pro rata pay', 30039, $sunMon->amountCents);
+// 6 h paid as 8 h (TZ 5.2.4) at 31.62 EUR/h, night 5 h +25 %, Sunday 3 h +75 %: (480 + 75 + 135) min * 31.62 / 60, rounded once.
+check('split: pro rata pay', 36363, $sunMon->amountCents);
 
 // Staggered shoot on the Sunday part: Sat 18:00-Sun 03:00 as day 1 keeps Saturday only.
 $satSunFirst = dayCalc()->calc(new DayInput(at('2026-06-20', '18:00'), at('2026-06-21', '03:00'), DayCategory::SATURDAY, breakMinutes: 45, nextCategory: DayCategory::SUNDAY), $tv, $terms, 1);

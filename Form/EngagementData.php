@@ -6,6 +6,7 @@ use App\Entity\Project;
 use App\Entity\User;
 use KimaiPlugin\DrehzettelBundle\Domain\Azv;
 use KimaiPlugin\DrehzettelBundle\Domain\PayTerms;
+use KimaiPlugin\DrehzettelBundle\Domain\Units;
 use KimaiPlugin\DrehzettelBundle\Entity\Engagement;
 use KimaiPlugin\DrehzettelBundle\Enum\PayKind;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -16,8 +17,6 @@ use Symfony\Component\Validator\Constraints as Assert;
  */
 final class EngagementData
 {
-    private const CENTS = 100;
-
     #[Assert\NotNull(groups: ['create'])]
     public ?User $user = null;
 
@@ -57,8 +56,8 @@ final class EngagementData
         $data->project = $engagement->getProject();
         $data->role = $engagement->getRole();
         $data->payKind = $engagement->getPayKind();
-        $data->gage = $engagement->getGageCents() / self::CENTS;
-        $data->cateringDeduction = $engagement->getCateringDeductionCents() / self::CENTS;
+        $data->gage = Units::amount($engagement->getGageCents());
+        $data->cateringDeduction = Units::amount($engagement->getCateringDeductionCents());
         $data->cateringDefault = $engagement->isCateringDefault();
         $data->validFrom = $engagement->getValidFrom();
         $data->validTo = $engagement->getValidTo();
@@ -69,7 +68,7 @@ final class EngagementData
 
     public function terms(): PayTerms
     {
-        return new PayTerms($this->payKind, self::cents($this->gage), self::cents($this->cateringDeduction));
+        return new PayTerms($this->payKind, Units::cents($this->gage), Units::cents($this->cateringDeduction));
     }
 
     // Copies the editable fields; user, project and ruleset are fixed after creation.
@@ -87,10 +86,5 @@ final class EngagementData
         // Store only a deviation from the default, so a later start date change still applies it.
         $byDefault = Azv::byDefault($engagement->getRulesetName(), $this->validFrom);
         $engagement->setAzv($this->azv === $byDefault ? null : $this->azv);
-    }
-
-    private static function cents(?float $amount): int
-    {
-        return (int) round(($amount ?? 0) * self::CENTS);
     }
 }

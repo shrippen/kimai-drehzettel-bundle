@@ -10,6 +10,7 @@
  */
 
 use App\Entity\Activity;
+use App\Entity\Configuration;
 use App\Entity\Project;
 use App\Entity\Timesheet;
 use App\Entity\User;
@@ -28,6 +29,7 @@ use KimaiPlugin\DrehzettelBundle\Service\DayNotes;
 use KimaiPlugin\DrehzettelBundle\Service\FilmDayService;
 use KimaiPlugin\DrehzettelBundle\Service\FlushTimesheetWriter;
 use KimaiPlugin\DrehzettelBundle\Service\RulesetCatalog;
+use KimaiPlugin\DrehzettelBundle\Service\UpdateCheck;
 
 require '/opt/kimai/vendor/autoload.php';
 require __DIR__ . '/DemoWorld.php';
@@ -37,6 +39,12 @@ $kernel = new Kernel('prod', false);
 $kernel->boot();
 $registry = $kernel->getContainer()->get('doctrine');
 $em = $registry->getManager();
+
+// No update hint in the demo: screenshots stay the same and nothing is fetched.
+$settings = $em->getRepository(Configuration::class);
+$updates = $settings->findOneBy(['name' => UpdateCheck::SETTING]) ?? (new Configuration())->setName(UpdateCheck::SETTING);
+$settings->saveConfiguration($updates->setValue('0'));
+$kernel->getContainer()->get('cache.app')->delete('configurations'); // Kimai keeps its settings there for a day
 
 $world = new DemoWorld(getenv('DEMO_LANG') ?: 'de', null, 'today');
 $w = $world->data;

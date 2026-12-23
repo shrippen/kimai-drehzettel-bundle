@@ -23,6 +23,7 @@ class FilmWeekService
         private readonly WeekCalculator $weeks,
         private readonly DayCalculator $days,
         private readonly EngagementService $engagements,
+        private readonly AzvDays $azvDays,
     ) {
     }
 
@@ -33,14 +34,16 @@ class FilmWeekService
     {
         $monday = $this->monday($engagement, $isoYear, $isoWeek);
 
-        return $this->calc($engagement, $this->inputs->build($engagement, $monday, $monday->modify('+7 days'), $drafts));
+        $end = $monday->modify('+7 days');
+
+        return $this->calc($engagement, $this->inputs->build($engagement, $monday, $end, $drafts), $this->azvDays->dates($engagement, $monday, $end));
     }
 
     /**
      * Calculates every ISO week that touches [from, to). Weekly overtime needs
      * whole weeks, so a range that starts mid-week still reads the full week.
      *
-     * @return list<WeekResult> one per ISO week that has entries, in date order
+     * @return list<WeekResult> one per ISO week that has entries or AZV days, in date order
      */
     public function period(Engagement $engagement, \DateTimeImmutable $from, \DateTimeImmutable $to): array
     {
@@ -51,9 +54,14 @@ class FilmWeekService
         foreach ($this->inputs->build($engagement, $start, $end) as $input) {
             $byWeek[$input->begin->format(self::WEEK_FORMAT)][] = $input;
         }
-        ksort($byWeek);
+        $freeByWeek = [];
+        foreach ($this->azvDays->dates($engagement, $start, $end) as $date) {
+            $freeByWeek[$date->format(self::WEEK_FORMAT)][] = $date;
+        }
+        $keys = array_keys($byWeek + $freeByWeek);
+        sort($keys);
 
-        return array_map(fn (array $days): WeekResult => $this->calc($engagement, $days), array_values($byWeek));
+        return array_map(fn (string $key): WeekResult => $this->calc($engagement, $byWeek[$key] ?? [], $freeByWeek[$key] ?? []), $keys);
     }
 
     /**
@@ -74,13 +82,15 @@ class FilmWeekService
 
     /**
      * @param list<DayInput> $days
+     * @param list<\DateTimeImmutable> $azvDays
      */
-    private function calc(Engagement $engagement, array $days): WeekResult
+    private function calc(Engagement $engagement, array $days, array $azvDays): WeekResult
     {
         return $this->weeks->calc(
             $days,
             $this->engagements->ruleset($engagement),
             $this->engagements->terms($engagement),
+            $azvDays,
         );
     }
 

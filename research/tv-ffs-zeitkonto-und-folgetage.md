@@ -235,3 +235,85 @@ Neu geprüft (Q1, Q3 erneut gelesen):
   **[Interpretation]** Pause wird anteilig auf beide Kalendertage verteilt; Samstag (TZ 5.6.4) immer
   zeitanteilig; zwei Ganztagszuschläge (Sonntag in einen Feiertag) → nur der höhere.
 - **D-17** AZV-Tage nehmen: später (roadmap).
+
+## Nachtrag 2026-12-22: Verminderte Wochengage, Zeitkonto, AZV-Tage nehmen
+
+Q1 erneut im Wortlaut gelesen.
+
+**Verminderte Wochengage**
+
+- **[Fakt]** TZ 5.3.3: „die Gage beträgt in diesem Fall 80% der Wochengage gemäß TZ 5.3.2“. TZ 5.7.1: Stunde = „1/40 der
+  Wochengage bzw. 1/8 der Tagesgage“.
+- **[Fakt]** TZ 5.4.4.1: „jede auf Anordnung geleistete Arbeit über die 8. Stunde pro Tag hinaus Mehrarbeit. Gleiches gilt
+  für die Arbeit am 6. und 7. Tag.“ TZ 5.4.4.2: „Die Abgeltung für Mehrarbeit für die 41. bis 50. Wochenstunde an den Tagen
+  von Montag bis Freitag beträgt zusätzlich zur zeitanteiligen Gage 25 %; für darüberhinausgehende Mehrarbeit gilt
+  TZ 5.4.3.2 entsprechend.“
+- **[Fakt]** Anlage A.1.2: „alle ab der 41. Stunde pro Woche in das Arbeitszeitkonto eingespeisten Arbeitsstunden zuzüglich
+  eines Zuschlages in Höhe von 25% bewertet“.
+- Eindeutig: Montag bis Freitag, je Tag 8 bis 10 h: 41. bis 50. Stunde +25 %. Rechenbeispiele, Gage 1040 (80 % von
+  1300), Stunde 26:
+
+  | Woche | Rechnung | Ergebnis |
+  |---|---|---|
+  | 5 × 8 h | Wochengage | 1040,00 |
+  | 5 × 9 h | 45 × 26 + 5 × 6,50 | 1202,50 |
+  | 5 × 10 h | 50 × 26 + 10 × 6,50 | 1365,00 |
+
+- **[Entscheidungen Eigentümer, 22.12.2026]** Regelwerk „TV FFS 2024 (80 %)“:
+  - Tage über 10 h wie TZ 5.4.3.2: 12 h und 4 × 8 h sind 3 h zu 25 %, 1 h zu 50 %.
+  - Über 8 h am Tag 25 % auch in einer Woche unter 41 h (TZ 5.4.4.1): 10 h und 4 × 7 h sind 2 h zu 25 %.
+    Diese Stunden gleichen kurze Tage nicht aus („zusätzlich zur zeitanteiligen Gage“, TZ 5.4.4.2): bei 1040 sind das 1105,00.
+  - 6./7. Tag und Samstag flach 25 % (wie A.1.2), Samstags- und Sonntagszuschlag dazu.
+  - Eine angefangene Stunde zählt voll, obwohl TZ 5.4.4.2 das Wort nicht nennt: 8:15 h sind 1 h zu 25 %.
+  - 6. Tag auch in einer Woche unter 41 h: 25 % auf alle Stunden (TZ 5.4.4.1).
+  - 12. Stunde am 6. oder 7. Tag: 50 % wie an jedem Tag.
+  - Tage unter 8 h zählen 8 h (TZ 5.2.4), wie im vollen Vertrag. 6 × 6 h: 48 × 26 + 8 × 6,50 + Samstag 6 × 6,50 = 1339,00.
+
+**Zeitkonto**
+
+- Eindeutig, für die volle Wochengage: Stunden über 50 je Woche (A.1.1 (1)), dazu die Zuschläge der täglichen und wöchentlichen Mehrarbeit als Zeit,
+  auch unter 50 h (TZ 5.4.3.2 S. 2). Tägliche Mehrarbeit zählt nicht noch einmal je Woche (TZ 5.4.3.2 S. 3):
+
+  | Woche | Rechnung | Guthaben |
+  |---|---|---|
+  | 5 × 10 h | – | 0:00 |
+  | 5 × 11 h | 5:00 + 5 × 0:15 | 6:15 |
+  | 4 × 11 h | 4 × 0:15 | 1:00 |
+  | 6 × 10 h | 10:00 + 5 × 0:15 + 5 × 0:30 | 13:45 |
+  | 5 × 12 h | 10:00 + 5 × 0:45 | 13:45 |
+
+- Wert (A.1.3 (1)): 1/50 der Wochengage je Stunde; 13:45 h bei 1500 sind 412,50, wenn der Rest unter 8 h minutengenau
+  zählt (der Text sagt „stundenweise“). 13:45 h sind 2 Beschäftigungstage (8:00 und ein Rest ab 4 h).
+- **[Entscheidungen Eigentümer, 22.12.2026]**
+  - Zusatzanzeige neben der Gage, „in der Gage enthalten“.
+  - Unter 50 h nur die Zuschläge, nicht die Stunden des 6./7. Tags (6 × 8 h: 2:45) und nicht die 12. Tagesstunde
+    (12 h und 4 × 8 h: 0:45); beide stehen bei der Gage.
+  - 6. Tag nach langen Tagen: nach TZ 5.4.3.2 S. 3 fallen die langen Stunden aus der Wochenzählung, der 6. Tag beginnt
+    bei 50 h. 6 × 11 h: 21:15 (nach A.1.1 (2) wären es 22:30).
+  - Mindestens 8 h je begonnenem Tag (TZ 5.2.4): 5 × 10 h und Samstag 4 h sind 10:45. Die Gage zählt den Tag
+    ebenso (Antwort zu Frage 18), auch beim Kurzvertrag.
+  - Verminderte Gage: 25 % für jede Mehrarbeitsstunde (A.1.2), auch wo die Gage nach der Antwort des Eigentümers 50 % hat.
+    5 × 12 h: 25:00.
+  - Verminderte Gage: eine Stunde Guthaben ist 1/40 der Wochengage wert (TZ 5.7.1), bei 1040 also 26,00. A.1.3 (1) nennt
+    nur 1/50 (20,80).
+
+**AZV-Tage nehmen**
+
+- **[Fakt]** TZ 6.2: „arbeitsfreie Zeit in Höhe eines Drehtags von 10 Stunden“, „keine Auswirkung auf Zuschläge“. TZ 6.3,
+  bei 20 eingeplanten Drehtagen: „einen freien und bezahlten Tag (in der Zeit von Montag bis Freitag) zwischen dem 2. und
+  16. Drehtag“. Ausnahmen: am Ende bei Reiseproduktionen (TZ 6.6), Anhängen (TZ 10.4, 10.5).
+- Eindeutig: ein Tag kostet 10:00 h Guthaben. 26 Drehtage (13:00 h) und ein Tag genommen: 3:00 h. Nach TZ 6.3 liegt der Tag
+  meist vor dem vollen Guthaben (20. Drehtag); 5 Drehtage (2:30 h) und ein Tag genommen: −7:30 h.
+- **[Entscheidungen Eigentümer, 22.12.2026]** Knopf auf leeren Tagen Montag bis Freitag der Wochenseite, kein
+  Kimai-Eintrag; Vorgriff erlaubt, Guthaben dann negativ mit Hinweis; der Tag zeigt 1/5 der Wochengage ohne Zuschläge.
+- **[Annahmen]** Bei fünf Arbeitstagen und einem AZV-Tag kommt das Fünftel dazu; bei vier ersetzt der AZV-Tag den
+  fünften Tag der vollen Wochengage (TZ 5.3.1). Bei einer Tagesgage zahlt er eine Tagesgage.
+
+**Wochengage unter 50 Stunden**
+
+- **[Fakt]** TZ 5.3.1: „so dass mit der Wochengage bis zu 50 Arbeitsstunden pro Kalenderwoche abgegolten sind“; A.1 (2): die
+  Wochengage gilt 40 h „einschließlich von bis zu 10 weiteren Arbeitsstunden“ ab.
+- **[Entscheidung Eigentümer, 22.12.2026]** Fünf Arbeitstage zeigen mindestens die Wochengage: 5 × 8 h bei 1500 sind
+  1500,00 (vorher 1200,00). Die 12. Tagesstunde füllt nicht auf (TZ 5.3.1 S. 3), der 6. und 7. Tag kommen dazu (TZ 5.4.3.1): mit Samstag 8 h 1882,50.
+- **[Entscheidung Eigentümer, 22.12.2026]** Ein Reisetag zählt als einer der fünf Tage (TZ 12.1: vergütet „wie normale
+  Arbeitszeit“): Reisetag und 4 × 8 h bei 1500 sind 1500,00. Für die Wochenmehrarbeit zählt er weiter nicht.

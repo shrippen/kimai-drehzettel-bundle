@@ -33,6 +33,16 @@ final class ApiQuery
         return self::id($value) ?? throw ApiError::badRequest(ApiError::INVALID_USER, 'user must be a positive integer.');
     }
 
+    // Null means any activity.
+    public static function activityId(mixed $value): ?int
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        return self::id($value) ?? throw ApiError::badRequest(ApiError::INVALID_ACTIVITY, 'activity must be a positive integer.');
+    }
+
     // Missing uses $default. '!' zeroes the time; the round trip rejects 2025-02-30.
     public static function date(mixed $value, \DateTimeImmutable $default): \DateTimeImmutable
     {

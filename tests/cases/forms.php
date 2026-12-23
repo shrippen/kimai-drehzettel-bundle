@@ -11,7 +11,7 @@ use KimaiPlugin\DrehzettelBundle\Enum\DayCategory;
 use KimaiPlugin\DrehzettelBundle\Enum\DayType;
 
 // Ruleset -> form -> ruleset changes nothing, for both presets.
-foreach ([Rulesets::tvFfs2024(), Rulesets::quarterHour()] as $rules) {
+foreach ([Rulesets::tvFfs2024(), Rulesets::tvFfs2024Reduced(), Rulesets::quarterHour()] as $rules) {
     $form = RulesetFormMapper::toForm($rules);
     $back = RulesetFormMapper::fromForm($form);
     check("form round trip {$rules->name}", RulesetCodec::toArray($rules), RulesetCodec::toArray($back));
@@ -43,6 +43,7 @@ check('draft reads values', [60, Catering::YES, DayCategory::SUNDAY, DayType::TR
 $blank = FilmDayDraftReader::read([]);
 check('draft defaults', [null, Catering::NO, null, DayType::WORKDAY, null, null], [$blank->breakMinutes, $blank->catering, $blank->category, $blank->type, $blank->productionDay, $blank->note]);
 $bad = FilmDayDraftReader::read(['break' => '99999', 'category' => 'bogus', 'type' => 'nope', 'production_day' => '42', 'note' => str_repeat('x', 900)]);
+// The note stays whole until it is stored, see DayNote::assign().
 check('draft clamps and ignores junk', [720, null, DayType::WORKDAY, 7, 900], [$bad->breakMinutes, $bad->category, $bad->type, $bad->productionDay, mb_strlen($bad->note)]);
 $neg = FilmDayDraftReader::read(['break' => '-5', 'production_day' => 'abc']);
 check('draft negative and non numeric', [0, null], [$neg->breakMinutes, $neg->productionDay]);
@@ -80,3 +81,9 @@ $travelForm = RulesetFormMapper::toForm(Rulesets::tvFfs2024());
 check('form travel days default', 'excluded', $travelForm['travelDays']);
 $travelForm['travelDays'] = 'counted';
 check('form travel days counted', KimaiPlugin\DrehzettelBundle\Enum\TravelDays::COUNTED, RulesetFormMapper::fromForm($travelForm)->travelDays);
+
+// Short days option on the rules form.
+$shortForm = RulesetFormMapper::toForm(Rulesets::tvFfs2024());
+check('form short days default', 'minimum', $shortForm['shortDays']);
+$shortForm['shortDays'] = 'worked';
+check('form short days worked', KimaiPlugin\DrehzettelBundle\Enum\ShortDays::WORKED, RulesetFormMapper::fromForm($shortForm)->shortDays);
