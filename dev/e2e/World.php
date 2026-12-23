@@ -27,6 +27,7 @@ final class World
     private const PREFIX = 'e2e_';
     private const CUSTOMER = 'E2E Filmproduktion';
     private const ZONE = 'Europe/Berlin';
+    private const LOCKDOWN = 'timesheet.rules.lockdown_';
 
     /** @var array<string, int> */
     private array $users = [];
@@ -91,6 +92,24 @@ final class World
     {
         $this->run('DELETE FROM kimai2_customers WHERE name = ?', [self::CUSTOMER]);
         $this->run('DELETE FROM kimai2_users WHERE username LIKE ?', [self::PREFIX . '%']);
+        $this->run('DELETE FROM kimai2_configuration WHERE name LIKE ?', [self::LOCKDOWN . '%']);
+        $this->settingsChanged();
+    }
+
+    /** Kimai's lockdown for all of March 2026. $grace: how long after it entries stay open, e.g. "+50 years". */
+    public function lockMarch(string $grace = ''): void
+    {
+        $settings = ['period_start' => '2026-03-01 00:00:00', 'period_end' => '2026-03-31 23:59:59', 'grace_period' => $grace];
+        foreach ($settings as $name => $value) {
+            $this->run('REPLACE INTO kimai2_configuration (name, value) VALUES (?, ?)', [self::LOCKDOWN . $name, $value]);
+        }
+        $this->settingsChanged();
+    }
+
+    // Kimai caches its settings for a day (App\Configuration\ConfigurationService).
+    private function settingsChanged(): void
+    {
+        $this->kernel->getContainer()->get('cache.app')->deleteItem('configurations');
     }
 
     /** @return int id of the new entry, as Kimai would store it at 20 EUR an hour */

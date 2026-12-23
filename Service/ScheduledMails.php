@@ -2,6 +2,8 @@
 
 namespace KimaiPlugin\DrehzettelBundle\Service;
 
+use KimaiPlugin\DrehzettelBundle\Domain\Period;
+use KimaiPlugin\DrehzettelBundle\Entity\Engagement;
 use KimaiPlugin\DrehzettelBundle\Entity\MailRecipient;
 use KimaiPlugin\DrehzettelBundle\Enum\MailStatus;
 use KimaiPlugin\DrehzettelBundle\Repository\MailRecipientRepository;
@@ -13,7 +15,7 @@ use Psr\Log\LoggerInterface;
  *   cron: bin/console drehzettel:mail:due ──┐
  *   web request end (ScheduledMailSubscriber)├──► sendDue() ──► claim slot ──► PDF + mail
  *
- * A period without film days is skipped, one after the engagement's end is no event at all. A failed send is retried by the next run,
+ * A period without film or AZV days is skipped, one after the engagement's end is no event at all. A failed send is retried by the next run,
  * for at most a day after its send time. Each outcome goes to the MailHistory.
  */
 class ScheduledMails
@@ -26,6 +28,7 @@ class ScheduledMails
         private readonly PdfExporter $pdf,
         private readonly TimesheetMailer $mailer,
         private readonly DayInputBuilder $days,
+        private readonly AzvDays $azvDays,
         private readonly MailHistory $history,
         private readonly LoggerInterface $logger,
     ) {
@@ -67,7 +70,7 @@ class ScheduledMails
 
         // Everything after the claim: an error must release the send time and not stop the other mails.
         try {
-            if ($this->days->build($engagement, $period->from, $period->endExclusive()) === []) {
+            if ($this->isEmpty($engagement, $period)) {
                 $this->logger->info('Drehzettel: automatic mail of engagement {id} skipped, no entries from {from} to {to}', ['id' => $engagement->getId(), 'from' => $period->from->format('Y-m-d'), 'to' => $period->to->format('Y-m-d')]);
                 $this->history->automatic($engagement, $slot, $period, $settings->getEmail(), MailStatus::SKIPPED);
 
@@ -91,5 +94,12 @@ class ScheduledMails
         $this->logger->info('Drehzettel: automatic mail of engagement {id} sent to {to} for {from} to {until}', ['id' => $engagement->getId(), 'to' => $settings->getEmail(), 'from' => $period->from->format('Y-m-d'), 'until' => $period->to->format('Y-m-d')]);
 
         return true;
+    }
+
+    // Neither a day with an entry nor a taken AZV day.
+    private function isEmpty(Engagement $engagement, Period $period): bool
+    {
+        return $this->days->build($engagement, $period->from, $period->endExclusive()) === []
+            && $this->azvDays->dates($engagement, $period->from, $period->endExclusive()) === [];
     }
 }

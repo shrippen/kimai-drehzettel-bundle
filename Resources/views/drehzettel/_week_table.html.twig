@@ -45,9 +45,9 @@
     {% for seconds in v.sums.tiers %}
         {% set surcharge_details = surcharge_details|merge([{label: _self.percent(v.tiers[loop.index0]), value: seconds|duration, tier: min(loop.index, 3)}]) %}
     {% endfor %}
-    {# AZV credit up to this week (TV FFS TZ 6), as details of the work time tile. #}
+    {# AZV credit left after this week (TV FFS TZ 6), as details of the work time tile. #}
     {% set work_details = v.azv is null ? [] : [
-        {label: 'drehzettel.azv.short'|trans, value: v.azv.seconds|duration ~ ' · ' ~ 'drehzettel.azv.days'|trans({'%count%': v.azv.days})},
+        {label: 'drehzettel.azv.short'|trans, value: v.azv.seconds|duration ~ ' · ' ~ (v.azv.seconds < 0 ? 'drehzettel.azv.ahead'|trans : 'drehzettel.azv.days'|trans({'%count%': v.azv.days}))},
     ] %}
     {% set tiles = [
         {label: 'drehzettel.pdf.work'|trans, value: v.sums.work|duration, highlight: not v.has_pay, details: work_details},
@@ -89,12 +89,21 @@
                     <tr>
                         <td class="py-3"></td>
                         <td class="py-3" colspan="{{ 5 + tier_count + (v.has_pay ? 1 : 0) }}">
-                            <span class="fw-medium me-3">{{ row.date|day_name(true) }} <span class="kpu-num">{{ row.date|date_short }}</span></span>
-                            {% if row.left_out %}
+                            <div class="d-flex flex-wrap gap-2 align-items-center">
+                            <span class="fw-medium me-1">{{ row.date|day_name(true) }} <span class="kpu-num">{{ row.date|date_short }}</span></span>
+                            {% if row.azv_day %}
+                                <span class="badge bg-secondary-lt" title="{{ 'drehzettel.azv.day_help'|trans }}">{{ 'drehzettel.azv.day'|trans }}</span>
+                                <button type="submit" class="btn btn-sm btn-ghost-secondary" form="dz-azv-form" name="give_back" value="{{ row.key }}">{{ 'drehzettel.azv.give_back'|trans }}</button>
+                                {% if row.pay is not null %}<span class="ms-auto kpu-num">{{ row.pay|money(currency) }}</span>{% endif %}
+                            {% elseif row.left_out %}
                                 <span class="badge bg-secondary-lt" title="{{ 'drehzettel.week.left_out_help'|trans }}">{{ 'drehzettel.week.left_out'|trans }}</span>
                             {% else %}
                                 {{ kit.status_badge('open', 'drehzettel.week.no_entry'|trans) }}
                             {% endif %}
+                            {% if row.azv_allowed and not row.azv_day %}
+                                <button type="submit" class="btn btn-sm btn-ghost-secondary" form="dz-azv-form" name="take" value="{{ row.key }}" title="{{ 'drehzettel.azv.day_help'|trans }}">{{ icon('create', true) }} {{ 'drehzettel.azv.day'|trans }}</button>
+                            {% endif %}
+                            </div>
                         </td>
                     </tr>
                 {% else %}
@@ -180,13 +189,27 @@
             </tfoot>
         </table>
     </div>
-    {% if v.weekly is not null %}
-        <div class="card-footer text-secondary small" data-dz-live="weekly">
-            {%- set parts = [] -%}
-            {%- for part in v.weekly -%}
-                {%- set parts = parts|merge(['drehzettel.pdf.weekly_part'|trans({'%time%': part.seconds|duration, '%percent%': part.percent|amount ~ ' %'})]) -%}
-            {%- endfor -%}
-            {{ 'drehzettel.pdf.weekly_overtime'|trans({'%parts%': parts|join(', ')}) }}
+    {% if v.weekly is not null or v.has_pay or v.account %}
+        <div class="card-footer dz-week-foot text-secondary small" data-dz-live="weekly">
+            {%- if v.weekly is not null -%}
+                {%- set parts = [] -%}
+                {%- for part in v.weekly -%}
+                    {%- set parts = parts|merge(['drehzettel.pdf.weekly_part'|trans({'%time%': part.seconds|duration, '%percent%': part.percent|amount ~ ' %'})]) -%}
+                {%- endfor -%}
+                <div>{{ 'drehzettel.pdf.weekly_overtime'|trans({'%parts%': parts|join(', ')}) }}</div>
+            {%- endif -%}
+            {%- if v.sums.short > 0 -%}
+                <div>{{ 'drehzettel.week.short_counted'|trans({'%time%': v.sums.short|duration}) }}</div>
+            {%- endif -%}
+            {%- if v.filled -%}
+                <div title="{{ 'drehzettel.week.filled_help'|trans }}">{{ 'drehzettel.week.filled'|trans({'%time%': v.filled.seconds|duration, '%amount%': v.filled.pay|money(currency)}) }}</div>
+            {%- endif -%}
+            {%- if v.account -%}
+                <div title="{{ 'drehzettel.account.title'|trans }}">{{ 'drehzettel.account.week_line'|trans({
+                    '%balance%': v.account.seconds|duration ~ ' h' ~ (v.account.value is null ? '' : ' = ' ~ v.account.value|money(currency)),
+                    '%week%': v.account.week|duration ~ ' h',
+                }) }} {{ 'drehzettel.account.included'|trans }}</div>
+            {%- endif -%}
         </div>
     {% endif %}
 </div>

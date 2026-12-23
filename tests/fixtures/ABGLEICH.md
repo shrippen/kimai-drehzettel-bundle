@@ -21,7 +21,7 @@ Drei bis fünf reichen, wenn jeder dieser Fälle einmal vorkommt:
 | Feld | Inhalt |
 |---|---|
 | `name` | frei, z. B. „Woche 1“; kein Titel, keine Firma |
-| `ruleset` | `tv_ffs_2024` oder `quarter_hour` |
+| `ruleset` | `tv_ffs_2024`, `tv_ffs_2024_reduced` (80 %) oder `quarter_hour` |
 | `weekly_gage` oder `daily_gage` | die Gage, siehe unten |
 | `catering_deduction` | Abzug je Catering-Tag, wenn es einen gibt |
 | `days` | `date`, `begin`, `end`, `break` (Minuten); nur wo es zutrifft `catering`, `travel` mit `true`, `extra_pay` |

@@ -20,6 +20,15 @@ final class Checks
     public static string $case = '';
 }
 
+/** Text of the first element with the XPath. */
+function textAt(string $html, string $path): string
+{
+    $page = new DOMDocument();
+    @$page->loadHTML('<?xml encoding="utf-8"?>' . $html);
+
+    return trim((string) (new DOMXPath($page))->query($path)->item(0)?->textContent);
+}
+
 function same(mixed $expected, mixed $actual, string $what): void
 {
     Checks::$done++;

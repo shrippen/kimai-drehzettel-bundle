@@ -11,6 +11,7 @@ use KimaiPlugin\DrehzettelBundle\Service\DayInputBuilder;
 use KimaiPlugin\DrehzettelBundle\Service\EngagementService;
 use KimaiPlugin\DrehzettelBundle\Service\EngagementTotals;
 use KimaiPlugin\DrehzettelBundle\Service\FilmWeekService;
+use KimaiPlugin\DrehzettelBundle\Service\TimeAccountService;
 
 // Totals of the overview: 11 h on each given day, counted up to this week's Sunday or the last day.
 $engagements = new class extends EngagementService {
@@ -45,7 +46,8 @@ $totals = static function (?string $validTo, string $validFrom, string ...$days)
             return array_values(array_filter($this->all, static fn (DayInput $i): bool => $i->begin >= $from && $i->begin < $to));
         }
     };
-    $sums = (new EngagementTotals(new FilmWeekService($inputs, weekCalc(), dayCalc(), $engagements), $engagements, $logger))->current($engagement);
+    $weeks = new FilmWeekService($inputs, weekCalc(), dayCalc(), $engagements, azvDays());
+    $sums = (new EngagementTotals($weeks, $engagements, new TimeAccountService($weeks, $engagements), $logger))->current($engagement)->sums;
 
     return [$sums->days, $sums->work, $sums->cents > 0];
 };
@@ -88,5 +90,6 @@ $monday = new class extends DayInputBuilder {
     }
 };
 $rules = RulesetCodec::toArray(Rulesets::tvFfs2024());
-$all = (new EngagementTotals(new FilmWeekService($monday, weekCalc(), dayCalc(), $engagements), $engagements, $logger))->all([$one(1, ['weeklyGageHours' => 0] + $rules), $one(2, $rules)]);
-check('totals: one that cannot be calculated', [null, 11 * 60, ['Division by zero']], [$all[1], $all[2]?->work, $logger->lines]);
+$weeks = new FilmWeekService($monday, weekCalc(), dayCalc(), $engagements, azvDays());
+$all = (new EngagementTotals($weeks, $engagements, new TimeAccountService($weeks, $engagements), $logger))->all([$one(1, ['weeklyGageHours' => 0] + $rules), $one(2, $rules)]);
+check('totals: one that cannot be calculated', [null, 11 * 60, ['The rules name a gage for 0 hours.']], [$all[1], $all[2]?->sums->work, $logger->lines]);

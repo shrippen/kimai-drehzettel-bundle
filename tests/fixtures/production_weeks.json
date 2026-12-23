@@ -31,7 +31,7 @@
   },
   {
    "name": "Seven days of 8 hours",
-   "source": "TZ 5.4.3.4: 16 h of days 6 and 7, 5 h at 25 %, 11 h at 50 %; TZ 5.6.4: Saturday 25 %; TZ 5.6.3 with 5.7.3: Sunday 75 % of the daily gage 300. 56 h x 30 + 37.50 + 165 + 60 + 225",
+   "source": "TZ 5.4.3.4: 16 h of days 6 and 7, 5 h at 25 %, 11 h at 50 %; TZ 5.6.4: Saturday 25 %; TZ 5.6.3 with 5.7.3: Sunday 75 % of the daily gage 300. TZ 5.3.1: days 1 to 5 pay the full gage. 1500 + 16 h x 30 + 37.50 + 165 + 60 + 225",
    "ruleset": "tv_ffs_2024",
    "weekly_gage": 1500,
    "days": [
@@ -43,7 +43,7 @@
     {"date": "2026-03-07", "begin": "08:00", "end": "16:45", "break": 45},
     {"date": "2026-03-08", "begin": "08:00", "end": "16:45", "break": 45}
    ],
-   "expected": {"work": "56:00", "weekly_overtime": {"25 %": "5:00", "50 %": "11:00"}, "pay": 2167.5}
+   "expected": {"work": "56:00", "weekly_overtime": {"25 %": "5:00", "50 %": "11:00"}, "pay": 2467.5}
   },
   {
    "name": "Holiday on the fifth day",

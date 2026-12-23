@@ -11,6 +11,7 @@ use KimaiPlugin\DrehzettelBundle\Domain\ApiInfo;
 use KimaiPlugin\DrehzettelBundle\Domain\ApiJson;
 use KimaiPlugin\DrehzettelBundle\Domain\ApiQuery;
 use KimaiPlugin\DrehzettelBundle\Domain\FilmDayPatch;
+use KimaiPlugin\DrehzettelBundle\Domain\InvalidRules;
 use KimaiPlugin\DrehzettelBundle\Entity\Engagement;
 use KimaiPlugin\DrehzettelBundle\Entity\FilmDay;
 use KimaiPlugin\DrehzettelBundle\Service\AzvService;
@@ -80,7 +81,7 @@ final class DrehzettelApiController extends AbstractController
 
     #[Route(methods: ['GET'], path: '/v1/engagement-status', name: 'drehzettel_api_engagement_status')]
     #[OA\Response(response: 200, description: 'Whether project(+activity)+user+date fall inside an active engagement, and its toggle default for a client-side "film day" UI switch. No engagement is {active: false}, not a 404.')]
-    #[OA\Response(response: 400, description: 'code missing_project, invalid_project, invalid_user or invalid_date.')]
+    #[OA\Response(response: 400, description: 'code missing_project, invalid_project, invalid_user, invalid_activity or invalid_date.')]
     #[OA\Response(response: 403, description: 'code forbidden: another user without drehzettel_manage.')]
     #[OA\Response(response: 404, description: 'code unknown_project, unknown_user or unknown_activity.')]
     public function engagementStatus(Request $request): JsonResponse
@@ -131,7 +132,7 @@ final class DrehzettelApiController extends AbstractController
     }
 
     #[Route(methods: ['GET'], path: '/v1/engagements/{id}/azv', name: 'drehzettel_api_engagement_azv', requirements: ['id' => '\d+'])]
-    #[OA\Response(response: 200, description: 'AZV credit (TV FFS TZ 6) earned up to and including date (default: today): {engagementId, eligible, countsFrom, date, shootingDays, minutes, days, openMinutes, dayMinutes, blockDays}. 2.5 h after 5 shooting days, 0.5 h per further one, per block of 20 shooting days (= 600 minutes = one AZV day). Travel days and days without entry do not count; counting starts at the engagement start, not before 2025-05-01. Not eligible: eligible false, shootingDays 0. Credit only: AZV days taken are not deducted.')]
+    #[OA\Response(response: 200, description: 'AZV credit (TV FFS TZ 6) earned up to and including date (default: today): {engagementId, eligible, countsFrom, date, shootingDays, minutes, days, openMinutes, dayMinutes, blockDays, takenDays, balanceMinutes}. 2.5 h after 5 shooting days, 0.5 h per further one, per block of 20 shooting days (= 600 minutes = one AZV day). Travel days and days without entry do not count; counting starts at the engagement start, not before 2025-05-01. Not eligible: eligible false, shootingDays 0. minutes, days and openMinutes are what was earned; balanceMinutes is what AZV days taken (takenDays) leave of it, negative when taken ahead.')]
     #[OA\Response(response: 400, description: 'code invalid_date.')]
     #[OA\Response(response: 403, description: 'code forbidden: someone else\'s engagement without drehzettel_manage.')]
     #[OA\Response(response: 404, description: 'code unknown_engagement.')]
@@ -163,7 +164,7 @@ final class DrehzettelApiController extends AbstractController
     #[Route(methods: ['PUT'], path: '/v1/film-days/{date}', name: 'drehzettel_api_film_day_put', requirements: ['date' => '\d{4}-\d{2}-\d{2}'])]
     #[OA\Response(response: 200, description: 'Saves the film day fields for this date (upsert). Partial: only keys present in the body change, others keep their stored value. null resets breakMinutes/category/productionDay/note to the ruleset default, extraPayCents to 0 and shootingDayNumber to none. note is written to the description of the day\'s first Kimai entry (the others are cleared); without an entry on that date it is not stored and the answer has note null.')]
     #[OA\Response(response: 400, description: 'code invalid_json, or invalid_value for a field: breakMinutes 0-720, productionDay 1-7, extraPayCents integer 0-10000000, shootingDayNumber 1-999, note at most 500 characters, catering boolean, category/dayType one of the known values.')]
-    #[OA\Response(response: 403, description: 'code forbidden: another user without drehzettel_manage.')]
+    #[OA\Response(response: 403, description: 'code forbidden: another user without drehzettel_manage; note_locked: another note for an entry Kimai has locked (exported, lockdown period, locked project), nothing is saved.')]
     #[OA\Response(response: 404, description: 'code no_engagement, unknown_project, unknown_user or unknown_activity.')]
     public function filmDayPut(Request $request, string $date): JsonResponse
     {
@@ -181,6 +182,10 @@ final class DrehzettelApiController extends AbstractController
                 throw ApiError::badRequest(ApiError::INVALID_VALUE, $e->getMessage());
             }
 
+            if ($patch->hasNote() && $this->notes->refuses($engagement, ApiQuery::date($date, new \DateTimeImmutable()), $patch->noteText())) {
+                throw ApiError::noteLocked('The note is the description of an entry Kimai has locked (exported, lockdown period or locked project). Nothing was saved.');
+            }
+
             $day = $this->filmDayService->patch($engagement, ApiQuery::date($date, new \DateTimeImmutable()), $patch);
             if ($patch->hasNote()) {
                 $this->notes->write($engagement, ApiQuery::date($date, new \DateTimeImmutable()), $patch->noteText());
@@ -191,8 +196,9 @@ final class DrehzettelApiController extends AbstractController
     }
 
     #[Route(methods: ['GET'], path: '/v1/days/{date}/summary', name: 'drehzettel_api_day_summary', requirements: ['date' => '\d{4}-\d{2}-\d{2}'])]
-    #[OA\Response(response: 200, description: 'Calculated figures of the day, from its whole ISO week: work/break/night/under minutes, daily overtime per tier [{percent, minutes}], category surcharge (categoryPercent whole day; categoryShares [{percent, minutes}] pro rata for a day past midnight, TV FFS TZ 5.6.3; waivedCategory: sunday/holiday surcharge waived by a staggered shoot, TZ 5.6.3), week pool of weekly overtime, compliance warnings, payCents (day pay incl. extra pay, excl. weekly overtime; null without gage), shootingDayNumber (informational), azvMinutesToDate (AZV credit up to and including the date, TV FFS TZ 6; null when the engagement earns none). hasEntry false: no timesheet entry on that date, all figures 0/null.')]
+    #[OA\Response(response: 200, description: 'Calculated figures of the day, from its whole ISO week: work/break/night/under minutes, daily overtime per tier [{percent, minutes}], category surcharge (categoryPercent whole day; categoryShares [{percent, minutes}] pro rata for a day past midnight, TV FFS TZ 5.6.3; waivedCategory: sunday/holiday surcharge waived by a staggered shoot, TZ 5.6.3), week pool of weekly overtime, compliance warnings, payCents (day pay incl. extra pay, excl. weekly overtime and the hours a short week is filled up with to the weekly gage; null without gage). A short working day keeps its workMinutes; pay and weekly overtime count it as the ruleset\'s minimum day (TV FFS TZ 5.2.4: 8 h). shootingDayNumber (informational), azvMinutesToDate (AZV credit up to and including the date, TV FFS TZ 6; null when the engagement earns none), azvDay (an AZV day taken: no entry, payCents holds its pay). hasEntry false: no timesheet entry on that date, all other figures 0/null.')]
     #[OA\Response(response: 403, description: 'code forbidden: another user without drehzettel_manage.')]
+    #[OA\Response(response: 409, description: 'code invalid_rules: the engagement\'s rules name a gage for 0 hours.')]
     #[OA\Response(response: 404, description: 'code no_engagement, unknown_project, unknown_user or unknown_activity.')]
     public function daySummary(Request $request, string $date): JsonResponse
     {
@@ -214,6 +220,8 @@ final class DrehzettelApiController extends AbstractController
             return new JsonResponse($action());
         } catch (AccessDeniedException $e) {
             $error = ApiError::forbidden($e->getMessage());
+        } catch (InvalidRules $e) {
+            $error = ApiError::invalidRules($e->getMessage());
         } catch (ApiError $e) {
             $error = $e;
         }
@@ -279,11 +287,11 @@ final class DrehzettelApiController extends AbstractController
     /** Optional - clients that don't send it keep the pre-restriction, project-only check. */
     private function optionalActivity(Request $request): ?Activity
     {
-        $id = $request->query->get('activity');
-        if ($id === null || $id === '') {
+        $id = ApiQuery::activityId($request->query->get('activity'));
+        if ($id === null) {
             return null;
         }
-        $activity = $this->activities->find((int) $id);
+        $activity = $this->activities->find($id);
         if ($activity === null) {
             throw ApiError::notFound(ApiError::UNKNOWN_ACTIVITY, 'Unknown activity.');
         }

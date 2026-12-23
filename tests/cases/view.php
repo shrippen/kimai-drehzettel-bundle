@@ -2,6 +2,7 @@
 
 require_once dirname(__DIR__) . '/support.php';
 
+use KimaiPlugin\DrehzettelBundle\Domain\DayInput;
 use KimaiPlugin\DrehzettelBundle\Domain\Format;
 use KimaiPlugin\DrehzettelBundle\Domain\PdfOptions;
 use KimaiPlugin\DrehzettelBundle\Domain\Period;
@@ -97,6 +98,34 @@ $dayCents = array_map(static fn ($d): int => $d->amountCents, $splitWeek->days);
 check('view: split week has weekly pay', true, $splitWeek->weeklyCents > 0);
 check('view: split week march without weekly', [null, Format::money($dayCents[0] + $dayCents[1], 'de')], [$march['weeks'][0]['weekly'], $march['weeks'][0]['sums']['pay']]);
 check('view: split week april with weekly', [true, Format::money(array_sum(array_slice($dayCents, 2)) + $splitWeek->weeklyCents, 'de')], [$april['weeks'][0]['weekly'] !== null, $april['weeks'][0]['sums']['pay']]);
+
+// 5 x 8 h with a weekly gage: the line names the 10 h filled up, only where pay is shown.
+$fives = array_map(static fn (int $d): DayInput => shift("2026-03-0$d", '08:00', '16:45', 45), [2, 3, 4, 5, 6]);
+$fiveWeek = weekCalc()->calc($fives, $rules, new KimaiPlugin\DrehzettelBundle\Domain\PayTerms(KimaiPlugin\DrehzettelBundle\Enum\PayKind::WEEKLY, 150000));
+$filled = $builder->build($payMeta, $period, [$fiveWeek], $rules, new PdfOptions([PdfOption::PAY]))['weeks'][0];
+check('view: filled up to the weekly gage', ['drehzettel.week.filled(%time%=10:00,%amount%=300,00 €)', '1.500,00 €'], [$filled['weekly'], $filled['sums']['pay']]);
+check('view: not without pay', null, $builder->build($meta, $period, [$fiveWeek], $rules, new PdfOptions([]))['weeks'][0]['weekly']);
+
+// A short day: the line explains why 4 h pay 240.
+$shortWeek = weekCalc()->calc([shift('2026-03-02', '08:00', '12:00', 0)], $rules, new KimaiPlugin\DrehzettelBundle\Domain\PayTerms(KimaiPlugin\DrehzettelBundle\Enum\PayKind::WEEKLY, 150000));
+$short = $builder->build($payMeta, $period, [$shortWeek], $rules, new PdfOptions([PdfOption::PAY]))['weeks'][0];
+check('view: a short day', ['drehzettel.week.short_counted(%time%=04:00)', '240,00 €'], [$short['weekly'], $short['sums']['pay']]);
+// Without pay the line explains the weekly overtime, a daily gage pays its own minimum.
+$line = 'drehzettel.week.short_counted(%time%=04:00)';
+$weeklyOf = static fn (TimesheetMeta $m, PdfOption ...$o): ?string => $builder->build($m, $period, [$shortWeek], $rules, new PdfOptions($o))['weeks'][0]['weekly'];
+check('view: a short day without pay', [true, null], [str_ends_with($weeklyOf($meta, PdfOption::WEEKLY_OVERTIME) ?? '', $line), $weeklyOf($meta)]);
+
+// Time account: a line below the table, its value only where pay is shown.
+$account = new KimaiPlugin\DrehzettelBundle\Domain\AccountBalance(at('2026-03-08', '00:00'), 825, 41250);
+$line = static fn (TimesheetMeta $m, PdfOptions $o): ?string => $builder->build($m, $period, [$fiveWeek], $rules, $o, null, $account)['account'];
+check('view: time account', 'drehzettel.account.pdf_line(%date%=08.03.2026,%balance%=13:45 h = 412,50 €) drehzettel.account.included', $line($payMeta, new PdfOptions([PdfOption::PAY])));
+check('view: time account without pay', 'drehzettel.account.pdf_line(%date%=08.03.2026,%balance%=13:45 h) drehzettel.account.included', $line($meta, new PdfOptions([])));
+
+// AZV day: a row of its own with its pay, also in a week without work.
+$azvWeek = weekCalc()->calc([], $rules, new KimaiPlugin\DrehzettelBundle\Domain\PayTerms(KimaiPlugin\DrehzettelBundle\Enum\PayKind::WEEKLY, 150000), [at('2026-03-06', '00:00')]);
+$azvView = $builder->build($payMeta, Period::week(2026, 10, new DateTimeZone(date_default_timezone_get())), [$azvWeek], $rules, new PdfOptions([PdfOption::PAY]), new KimaiPlugin\DrehzettelBundle\Domain\AzvBalance(true, null, at('2026-03-08', '00:00'), 5, 1));
+check('view: azv day', [['2026-03-06', 'drehzettel.azv.day', '300,00 €'], '300,00 €'], [[$azvView['weeks'][0]['rows'][0]['key'], $azvView['weeks'][0]['rows'][0]['azv_day'], $azvView['weeks'][0]['rows'][0]['pay']], $azvView['weeks'][0]['sums']['pay']]);
+check('view: azv day taken ahead', [true, true], [str_starts_with($azvView['azv'], 'drehzettel.azv.pdf_line_taken('), str_contains($azvView['azv'], '%left%=-07:30')]);
 
 // Helpers.
 check('options round trip', ['break', 'pay'], PdfOptions::fromKeys(['break', 'pay', 'bogus'])->toKeys());

@@ -108,12 +108,12 @@ Exported reference timesheets were the source. The PDFs stay local (`reference/`
 
 - [x] Warnings: > 12 h/day, > 60 h/week, rest time < 11 h (11.5 h after a begun 12th hour), shown on the week page
 - [x] Mail the week's PDF to the production office, remembers the last address per engagement
-- [ ] Reduced weekly pay contract (80 %) — deferred. Hours 41-50, Monday to Friday, at 25 % and an
-      hour of 1/40 are settled.
-      Asked of the owner: days over 10 h (5.4.4.2 points to the daily tiers, A.1.2 says 25 % for all),
-      6th/7th day and Saturday, long days in a short week. Examples in
-      `research/tv-ffs-zeitkonto-und-folgetage.md`, last section. `Azv::byDefault()` has to know the
-      new ruleset's name.
+- [x] Reduced weekly pay contract (80 %), TZ 5.3.3/5.4.4: preset `Rulesets::tvFfs2024Reduced()`, no model change:
+      daily tiers after 8 h (25 %) and 11 h (50 %), weekly base 40 h (25 %), an hour is 1/40. The owner chose
+      (2026-12-22) daily tiers for days over 10 h, 25 % over 8 h also in short weeks and 25 % on the 6th/7th
+      day. The 12th hour is 50 % on those days too, a begun hour counts whole,
+      the 6th day gets 25 % also below 41 h, days under 8 h count 8 h. Examples in
+      `research/tv-ffs-zeitkonto-und-folgetage.md`, last section, and `tests/cases/reduced_gage.php`.
 - [x] Holiday plugin integration for public holidays. `DayInputBuilder` now asks a `HolidayLookupInterface`
       before falling back to the weekday; a film day override still always wins. Default implementation
       (`NullHolidayLookup`) says no to everything, so the plugin behaves exactly as before when no holiday
@@ -125,13 +125,14 @@ Exported reference timesheets were the source. The PDFs stay local (`reference/`
       Not covered by `php tests/run.php` (needs Kimai entities); checked manually with `kimai:reload` +
       `dev/check.php` + `drehzettel:pdf` on the dev instance without the holiday plugin installed. Still
       needs a manual check with the holiday plugin actually installed once that's convenient to set up.
-- [ ] Overtime time account, TV FFS Anlage Zeitkonto A.1.1 (hours > 50/week plus overtime surcharges as
-      time; dissolved after production in 8 h days at 1/50 weekly fee, A.1.3) — deferred. Examples in the source below. Asked of
-      the owner: display beside the pay, 6th day, 12th hour and days under 8 h.
-      Source `research/tv-ffs-zeitkonto-und-folgetage.md`.
+- [x] Overtime time account, TV FFS Anlage Zeitkonto: `Domain/TimeAccount`, `Service/TimeAccountService`. A second
+      view beside the pay, on the week page, in the overview and the PDF (owner, 2026-12-22); it is not stored and
+      never changes the pay. Days count at least 8 h, the 6th day after long ones starts at 50 h, below 50 h only
+      the surcharges go in. With a reduced gage an hour is worth 1/40.
+      Not modelled: dissolving it after production (A.1.3). Source `research/tv-ffs-zeitkonto-und-folgetage.md`.
 - [x] AZV credit, TV FFS TZ 6.1-6.7 (D-9, PO decision 2026-09-25): `Domain/Azv`, `Service/AzvService`.
       2.5 h after 5 shooting days, 0.5 h per further one, per block of 20 (= 10 h = one AZV day); credit
-      only, separate from the time account (TZ 6.2). Engagement flag `azv` (null = TV FFS 2024 and start
+      is separate from the time account (TZ 6.2). Engagement flag `azv` (null = TV FFS 2024 and start
       from 2025-05-01), editable in the engagement form. Week page (work tile), month PDF, overview, API
       `GET /v1/engagements/{id}/azv`, `azvMinutesToDate`, `azvEligible`, ping `azv`.
       Assumptions (tariff text is silent, PO/production to confirm):
@@ -144,13 +145,10 @@ Exported reference timesheets were the source. The PDFs stay local (`reference/`
       also when the flag is set by hand for a running production (TZ 6.7). The 2.5 h for days 21-25 are
       credited with day 26 per TZ 6.4 "ab dem 26. Drehtag" (D-14, 2026-09-25); the PA FAQ says "ab 25
       Drehtagen" (one day earlier, same total from day 26).
-- [ ] Taking AZV days (D-17: later) — how a day is entered, taken early and paid is
-      asked of the owner. TZ 6.3: a "freien und bezahlten Tag (in der Zeit von Montag bis
-      Freitag) zwischen dem 2. und 16. Drehtag", announced at least 5 days ahead by the employer; TZ 6.6:
-      travel productions may give it at the end; TZ 10.4/10.5: AZV days can be appended after the contract
-      end. Needs a day type "AZV-Tag" (no timesheet entry or a 0 h entry?), how it is paid under a weekly
-      gage (the week's gage keeps paying it, TZ 6.3 "bezahlt") and deduction of 600 min from the balance.
-      Leftover credit (< 10 h) is paid through the time account (PA FAQ), which does not exist yet either.
+- [x] Taking AZV days, TV FFS TZ 6.2/6.3 (owner, 2026-12-22): `Entity/AzvDay`, `Service/AzvDays`. A button on an
+      empty Monday to Friday of the week page, no Kimai entry; also ahead of the credit; pays 1/5 of the weekly gage
+      and changes no surcharge. Not modelled: AZV days appended after the contract end (TZ 6.6, 10.4, 10.5) and paying
+      leftover credit below 10 h (PA FAQ).
 - [x] Staggered shoot, TZ 5.6.3 S. 2 (D-15, 2026-09-25): `Domain/StaggeredShoot`. "Sofern es sich um einen
       Sonntag oder die Feiertage Heilige Drei Könige, Fronleichnam, Mariä Himmelfahrt oder Allerheiligen
       innerhalb der Phase des 1. bis 5. Produktionstages einer Kalenderwoche handelt (versetzter Dreh), wird
@@ -316,7 +314,7 @@ session, and `php tests/run.php` (261 checks, unaffected) — not just `php -l`.
 - Under-time (`Unterstunden`): assumed to be the work time missing to 8 h on a shooting day. The source's info text could not be read, and no sample sheet has a day under 8 h with that column.
 - Unverified against real PDFs (no example with these cases): weekly overtime above 50 h, 6th/7th day, Sunday/holiday pay, Saturday pay. Invented weeks worked out from the tariff text match (`tests/fixtures/production_weeks.json`); the owner compares settled weeks as `tests/fixtures/ABGLEICH.md` says. The "Quarter-Hour Ruleset" preset copies the reference source's settings, but assumes: 6th/7th day surcharges stack with Saturday/Sunday surcharges; Sunday/holiday use the day rate.
 - Half-cent ties: the reference source shows 578.125 as 578.12; the plugin rounds half up (578.13). Tests allow 1 cent there.
-- Daily gage pays at least a full day (7:15 h -> 400.00 EUR in the daily-gage example). Weekly gage pays worked time; TZ 5.3.1 reads as if it covers a five-day week up to 50 h (asked of the owner).
+- Daily gage pays at least a full day (7:15 h -> 400.00 EUR in the daily-gage example). Weekly gage pays worked time, a begun working day at least 8 h (TZ 5.2.4, `Enum/ShortDays`, owner 2026-12-22); from five working days on it is filled up to the gage's hours (TZ 5.3.1, owner 2026-12-22). The 12th hour of a day does not fill, a travel day is one of the five (owner), the 6th and 7th day come on top (TZ 5.4.3.1).
 - Timesheet entries of one date are merged into one span (earliest begin to latest end). Gaps between entries are not treated as break.
 - **UX question raised while reworking the week/rules pages (see `research/ux-flows-film-day-data.md`,
   2026-09-22) — decided and built (Phase 6, 2026-09-23; new-entry live re-check added Phase 6 follow-up

@@ -38,6 +38,7 @@ class PdfExporter
         private readonly Environment $twig,
         private readonly HtmlToPdfConverter $converter,
         private readonly AzvService $azv,
+        private readonly TimeAccountService $accounts,
     ) {
     }
 
@@ -71,7 +72,7 @@ class PdfExporter
             currency: $engagement->getCurrency(),
         );
 
-        return $this->views->build($meta, $period, $weeks, $rules, $options, $this->azv->balance($engagement, $period->endExclusive()));
+        return $this->views->build($meta, $period, $weeks, $rules, $options, $this->azv->balance($engagement, $period->endExclusive()), $this->accounts->balance($engagement, $period->endExclusive()));
     }
 
     // Timesheet_Surname_Project_20260615-20260618.pdf

@@ -6,10 +6,12 @@ final class Format
 {
     public const CURRENCY = 'EUR';
 
-    // 525 -> "08:45"
+    // 525 -> "08:45", -450 -> "-07:30"
     public static function hm(int $minutes): string
     {
-        return sprintf('%02d:%02d', intdiv($minutes, Units::MINUTES_PER_HOUR), $minutes % Units::MINUTES_PER_HOUR);
+        $time = abs($minutes);
+
+        return sprintf('%s%02d:%02d', $minutes < 0 ? '-' : '', intdiv($time, Units::MINUTES_PER_HOUR), $time % Units::MINUTES_PER_HOUR);
     }
 
     // The same calendar date for Twig's filters, which convert to the viewer's time zone:

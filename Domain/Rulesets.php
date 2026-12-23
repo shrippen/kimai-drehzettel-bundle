@@ -6,6 +6,7 @@ use KimaiPlugin\DrehzettelBundle\Enum\BreakRule;
 use KimaiPlugin\DrehzettelBundle\Enum\DayCategory;
 use KimaiPlugin\DrehzettelBundle\Enum\RoundingMode;
 use KimaiPlugin\DrehzettelBundle\Enum\RoundingUnit;
+use KimaiPlugin\DrehzettelBundle\Enum\ShortDays;
 use KimaiPlugin\DrehzettelBundle\Enum\SurchargeBasis;
 
 final class Rulesets
@@ -13,6 +14,12 @@ final class Rulesets
     private const NIGHT_FROM = 22 * Units::MINUTES_PER_HOUR;
     private const NIGHT_TO = 6 * Units::MINUTES_PER_HOUR;
     private const HOUR = Units::MINUTES_PER_HOUR;
+
+    // A preset of the tariff, by the name an engagement keeps.
+    public static function isTvFfs(string $name): bool
+    {
+        return \in_array($name, [self::tvFfs2024()->name, self::tvFfs2024Reduced()->name], true);
+    }
 
     // TV FFS of 12.10.2024, TZ 5.3 to 5.8.
     public static function tvFfs2024(): Ruleset
@@ -38,6 +45,44 @@ final class Rulesets
             ],
             sixthDayBasisPoints: null,
             seventhDayBasisPoints: null,
+            shortDays: ShortDays::MINIMUM,
+        );
+    }
+
+    /**
+     * Reduced weekly gage, 80 % of the full one (TZ 5.3.3), as entered in the engagement.
+     *
+     * TZ 5.4.4.1: every hour over 8 a day is overtime, so is the 6th and 7th day.
+     * TZ 5.4.4.2: 25 % up to the 50th hour of the week, beyond that like TZ 5.4.3.2:
+     * the 11th hour of a day 25 %, from the 12th on 50 %. TZ 5.7.1: an hour is 1/40.
+     *
+     *   5 x 9 h, gage 1040   45 x 26.00 + 5 x 6.50 = 1202.50
+     *
+     * Where the clause leaves a choice the owner decided on 2026-12-22, see
+     * research/tv-ffs-zeitkonto-und-folgetage.md.
+     */
+    public static function tvFfs2024Reduced(): Ruleset
+    {
+        $full = self::tvFfs2024();
+
+        return new Ruleset(
+            name: 'TV FFS 2024 (80 %)',
+            defaultBreakMinutes: $full->defaultBreakMinutes,
+            breakRule: $full->breakRule,
+            freeBreakMinutes: $full->freeBreakMinutes,
+            workRounding: $full->workRounding,
+            surchargeRounding: $full->surchargeRounding,
+            dailyTiers: [new Tier(8 * self::HOUR, 2500), new Tier(11 * self::HOUR, 5000)],
+            weeklyTiers: [new Tier(40 * self::HOUR, 2500)],
+            weeklyGageHours: 40,
+            dailyGageHours: 8,
+            nightFromMinute: $full->nightFromMinute,
+            nightToMinute: $full->nightToMinute,
+            nightBasisPoints: $full->nightBasisPoints,
+            categorySurcharges: $full->categorySurcharges,
+            sixthDayBasisPoints: null,
+            seventhDayBasisPoints: null,
+            shortDays: $full->shortDays,
         );
     }
 

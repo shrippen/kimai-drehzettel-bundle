@@ -11,7 +11,7 @@ use KimaiPlugin\DrehzettelBundle\Enum\DayCategory;
 use KimaiPlugin\DrehzettelBundle\Enum\DayType;
 
 // Ruleset -> form -> ruleset changes nothing, for both presets.
-foreach ([Rulesets::tvFfs2024(), Rulesets::quarterHour()] as $rules) {
+foreach ([Rulesets::tvFfs2024(), Rulesets::tvFfs2024Reduced(), Rulesets::quarterHour()] as $rules) {
     $form = RulesetFormMapper::toForm($rules);
     $back = RulesetFormMapper::fromForm($form);
     check("form round trip {$rules->name}", RulesetCodec::toArray($rules), RulesetCodec::toArray($back));
@@ -81,3 +81,9 @@ $travelForm = RulesetFormMapper::toForm(Rulesets::tvFfs2024());
 check('form travel days default', 'excluded', $travelForm['travelDays']);
 $travelForm['travelDays'] = 'counted';
 check('form travel days counted', KimaiPlugin\DrehzettelBundle\Enum\TravelDays::COUNTED, RulesetFormMapper::fromForm($travelForm)->travelDays);
+
+// Short days option on the rules form.
+$shortForm = RulesetFormMapper::toForm(Rulesets::tvFfs2024());
+check('form short days default', 'minimum', $shortForm['shortDays']);
+$shortForm['shortDays'] = 'worked';
+check('form short days worked', KimaiPlugin\DrehzettelBundle\Enum\ShortDays::WORKED, RulesetFormMapper::fromForm($shortForm)->shortDays);

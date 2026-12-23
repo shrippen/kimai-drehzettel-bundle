@@ -43,10 +43,11 @@ final class ApiJson
     }
 
     /**
-     * GET /v1/engagements/{id}/azv: AZV credit earned up to a date (TV FFS TZ 6), not taken.
+     * GET /v1/engagements/{id}/azv: AZV credit earned up to a date (TV FFS TZ 6), and what AZV days taken leave of it.
      *
      *   {"eligible": true, "countsFrom": "2026-01-05", "date": "2026-02-09", "shootingDays": 26,
-     *    "minutes": 780, "days": 1, "openMinutes": 180, "dayMinutes": 600, "blockDays": 20}
+     *    "minutes": 780, "days": 1, "openMinutes": 180, "dayMinutes": 600, "blockDays": 20,
+     *    "takenDays": 1, "balanceMinutes": 180}   balanceMinutes < 0: taken ahead
      *
      * @return array<string, mixed>
      */
@@ -63,6 +64,8 @@ final class ApiJson
             'openMinutes' => $balance->openMinutes(),
             'dayMinutes' => Azv::DAY_MINUTES,
             'blockDays' => Azv::BLOCK_DAYS,
+            'takenDays' => $balance->takenDays,
+            'balanceMinutes' => $balance->remaining(),
         ];
     }
 

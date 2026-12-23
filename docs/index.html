@@ -67,11 +67,11 @@
   </div>
   <div class="feat" data-tier="red">
     <h3 lang="en">Right in the Kimai form</h3><h3 lang="de">Direkt im Kimai-Formular</h3>
-    <p lang="en">Begin and end come from your normal Kimai entries. When a project has an engagement, the entry form gets a film day switch with break, catering, category and extra pay.</p><p lang="de">Beginn und Ende kommen aus deinen normalen Kimai-Einträgen. Hat ein Projekt ein Engagement, bekommt das Eintragsformular einen Drehtag-Schalter mit Pause, Catering, Kategorie und Zusatzgage.</p>
+    <p lang="en">Begin and end come from your normal Kimai entries. When a project has an engagement, the entry form gets a film day switch with break, catering, day type and note.</p><p lang="de">Beginn und Ende kommen aus deinen normalen Kimai-Einträgen. Hat ein Projekt ein Engagement, bekommt das Eintragsformular einen Drehtag-Schalter mit Pause, Catering, Tagestyp und Anmerkung.</p>
   </div>
   <div class="feat" data-tier="yellow">
-    <h3 lang="en">Week and month</h3><h3 lang="de">Woche und Monat</h3>
-    <p lang="en">One page per week: edit break, catering, day type, category, extra pay and note per day, and see work time, surcharges and pay update as you type. The month adds the weeks up.</p><p lang="de">Eine Seite pro Woche: Pause, Catering, Tagestyp, Kategorie, Zusatzgage und Anmerkung pro Tag bearbeiten und sehen, wie sich Arbeitszeit, Zuschläge und Gage beim Tippen ändern. Der Monat fasst die Wochen zusammen.</p>
+    <h3 lang="en">Week view</h3><h3 lang="de">Wochenansicht</h3>
+    <p lang="en">One page per week: edit break, catering, day type, category, extra pay and note per day, and see work time, surcharges and pay update as you type.</p><p lang="de">Eine Seite pro Woche: Pause, Catering, Tagestyp, Kategorie, Zusatzgage und Anmerkung pro Tag bearbeiten und sehen, wie sich Arbeitszeit, Zuschläge und Gage beim Tippen ändern.</p>
   </div>
   <div class="feat" data-tier="blue">
     <h3 lang="en">PDF and mail</h3><h3 lang="de">PDF und Mail</h3>
@@ -98,43 +98,13 @@
 <section class="section" id="install"><h2 lang="en">Install</h2><h2 lang="de">Installation</h2><ol class="steps" lang="en"><li>Clone the plugin into <code>var/plugins/DrehzettelBundle</code>; the folder name must stay <code>DrehzettelBundle</code> and contain <code>DrehzettelBundle.php</code>.</li><li>Run <code>bin/console kimai:reload -n</code> and <code>bin/console kimai:bundle:drehzettel:install</code>. In the official Docker image use the full path <code>/opt/kimai/bin/console</code> with <code>docker exec</code>.</li><li>Check that Kimai lists the plugin: <code>bin/console kimai:plugins</code>.</li><li>Give your role the <code>drehzettel</code> permission (and <code>drehzettel_manage</code> to set up rulesets and engagements), then create an engagement for your film project under <strong>Drehzettel</strong>.</li></ol><ol class="steps" lang="de"><li>Klone das Plugin nach <code>var/plugins/DrehzettelBundle</code>; der Ordnername muss <code>DrehzettelBundle</code> bleiben und <code>DrehzettelBundle.php</code> enthalten.</li><li>Führe <code>bin/console kimai:reload -n</code> und <code>bin/console kimai:bundle:drehzettel:install</code> aus. Im offiziellen Docker-Image nutzt du mit <code>docker exec</code> den vollen Pfad <code>/opt/kimai/bin/console</code>.</li><li>Prüfe, ob Kimai das Plugin auflistet: <code>bin/console kimai:plugins</code>.</li><li>Gib deiner Rolle die Berechtigung <code>drehzettel</code> (und <code>drehzettel_manage</code>, um Regelwerke und Engagements anzulegen) und lege dann unter <strong>Drehzettel</strong> ein Engagement für dein Filmprojekt an.</li></ol></section>
 <section class="section" id="compat">
   <h2 lang="en">Compatibility</h2><h2 lang="de">Kompatibilität</h2>
-  <ul lang="en"><li><strong>Requires Kimai ≥ 2.67</strong> (PHP ≥ 8.1)</li><li>Runs next to other plugins; it writes to timesheets only when you save a note or turn a film day off, and adds its own tables, prefixed <code>kimai2_ext_drehzettel_</code></li><li>Rules are the German TV FFS by default, but every value is editable, so other schemes can be modelled</li></ul><ul lang="de"><li><strong>Benötigt Kimai ≥ 2.67</strong> (PHP ≥ 8.1)</li><li>Läuft neben anderen Plugins; es schreibt nur in Zeiteinträge, wenn du eine Notiz speicherst oder einen Drehtag abschaltest, und legt eigene Tabellen mit dem Präfix <code>kimai2_ext_drehzettel_</code> an</li><li>Die Regeln sind standardmäßig der deutsche TV FFS, aber jeder Wert ist änderbar, andere Modelle lassen sich also abbilden</li></ul>
+  <ul lang="en"><li><strong>Requires Kimai ≥ 2.67</strong> (PHP ≥ 8.1)</li><li>Runs next to other plugins; it only reads timesheets and adds its own tables, prefixed <code>kimai2_ext_drehzettel_</code></li><li>Rules are the German TV FFS by default, but every value is editable, so other schemes can be modelled</li></ul><ul lang="de"><li><strong>Benötigt Kimai ≥ 2.67</strong> (PHP ≥ 8.1)</li><li>Läuft neben anderen Plugins; es liest nur Zeiteinträge und legt eigene Tabellen mit dem Präfix <code>kimai2_ext_drehzettel_</code> an</li><li>Die Regeln sind standardmäßig der deutsche TV FFS, aber jeder Wert ist änderbar, andere Modelle lassen sich also abbilden</li></ul>
 </section>
 <section class="section" id="faq"><h2 lang="en">Questions</h2><h2 lang="de">Fragen</h2><div class="faq"><details><summary><span lang="en">Is the result binding for my pay?</span><span lang="de">Ist das Ergebnis für meine Gage verbindlich?</span></summary><div><p lang="en">No. Drehzettel is a calculator and a timesheet generator, not payroll or legal advice. The defaults follow the TV FFS text, but your contract decides. Check the numbers before you hand the sheet in.</p><p lang="de">Nein. Drehzettel ist ein Rechner und Zettelgenerator, keine Lohnabrechnung und keine Rechtsberatung. Die Standardwerte folgen dem TV-FFS-Text, aber dein Vertrag entscheidet. Prüfe die Zahlen, bevor du den Zettel abgibst.</p></div></details><details><summary><span lang="en">Why not keep using the timesheet app?</span><span lang="de">Warum nicht bei der Stundenzettel-App bleiben?</span></summary><div><p lang="en">Then you track twice: once in Kimai for your freelance work and once in the app for the production. With Drehzettel the shooting day is tracked once, in Kimai, and the sheet comes from the same data.</p><p lang="de">Dann erfasst du doppelt: einmal in Kimai für die freiberufliche Arbeit und einmal in der App für die Produktion. Mit Drehzettel wird der Drehtag einmal in Kimai erfasst, und der Zettel kommt aus denselben Daten.</p></div></details><details><summary><span lang="en">Can two people on one film have different terms?</span><span lang="de">Können zwei Personen im selben Film unterschiedliche Bedingungen haben?</span></summary><div><p lang="en">Yes. Rules and pay belong to the engagement, which ties one user to one project. Each person gets a copy of a ruleset and can change it without affecting anyone else.</p><p lang="de">Ja. Regeln und Gage gehören zum Engagement, das eine Person mit einem Projekt verbindet. Jede Person bekommt eine Kopie eines Regelwerks und kann sie ändern, ohne andere zu beeinflussen.</p></div></details><details><summary><span lang="en">Does it touch my freelance billing?</span><span lang="de">Berührt es meine freiberufliche Abrechnung?</span></summary><div><p lang="en">No. Projects without an engagement are ignored. Mark film projects as not billable so they stay out of your invoices and billing overviews.</p><p lang="de">Nein. Projekte ohne Engagement werden ignoriert. Markiere Filmprojekte als nicht abrechenbar, damit sie nicht in deinen Rechnungen und Abrechnungsübersichten landen.</p></div></details></div></section>
 <section class="section" id="changes">
   <h2 lang="en">Changes</h2><h2 lang="de">Änderungen</h2>
   <p lang="en">What each release brought, newest first. Every release adds an entry here and the same notes on the release page.</p><p lang="de">Was jede Version gebracht hat, die neueste zuerst. Jede Version bekommt hier einen Eintrag und dieselben Notizen auf der Release-Seite.</p>
   <ol class="changelog">
-    <li class="release" id="v0.4.0">
-      <div class="release-head"><b class="release-version">0.4.0</b><time datetime="2026-12-22"><span lang="en">22 Dec 2026</span><span lang="de">22. Dez. 2026</span></time></div>
-      <div class="release-body">
-        <p class="release-lead"><span lang="en">The month next to the week, hours and pay so far for every engagement, a week page that fits a phone, and notes that leave Kimai's amounts alone.</span><span lang="de">Der Monat neben der Woche, Stunden und Gage bis heute je Engagement, eine Wochenseite, die aufs Handy passt, und Notizen, die Kimais Beträge in Ruhe lassen.</span></p>
-        <div class="release-group" data-kind="new"><h3><span lang="en">New</span><span lang="de">Neu</span></h3><ul>
-          <li><span lang="en">Month page: the switch "Week | Month" shows the month's figures and one row per calendar week, to check against the production's monthly settlement. Weekly overtime counts in the month of the week's last working day, as in the month PDF.</span><span lang="de">Monatsseite: Der Umschalter „Woche | Monat“ zeigt die Zahlen des Monats und eine Zeile je Kalenderwoche, zum Abgleich mit der Monatsabrechnung der Produktion. Wochenmehrarbeit zählt im Monat des letzten Arbeitstags der Woche, wie im Monats-PDF.</span></li>
-          <li><span lang="en">The overview shows hours, surcharges and pay so far for each engagement.</span><span lang="de">Die Übersicht zeigt je Engagement Stunden, Zuschläge und Gage bis heute.</span></li>
-          <li><span lang="en">Hint for system administrators when a newer version exists. Their browser fetches <code>https://shrippen.github.io/versions.json</code> for it; turn it off under System &gt; Settings &gt; Drehzettel.</span><span lang="de">Hinweis für System-Admins, wenn es eine neuere Version gibt. Ihr Browser ruft dafür <code>https://shrippen.github.io/versions.json</code> ab; abschaltbar unter System &gt; Einstellungen &gt; Drehzettel.</span></li>
-        </ul></div>
-        <div class="release-group" data-kind="improved"><h3><span lang="en">Improved</span><span lang="de">Verbessert</span></h3><ul>
-          <li><span lang="en">Week page: more room per day, fields in a row below the day with "Save" and "Cancel", and no sideways scrolling on a phone or laptop.</span><span lang="de">Wochenseite: mehr Platz je Tag, Eingabefelder in einer Zeile unter dem Tag mit „Speichern“ und „Abbrechen“, kein seitliches Scrollen auf Handy und Laptop.</span></li>
-          <li><span lang="en">The browser asks before unsaved input on the week page is lost.</span><span lang="de">Der Browser fragt nach, bevor ungespeicherte Eingaben der Wochenseite verloren gehen.</span></li>
-          <li><span lang="en">Signature page: in dark mode a signature with a transparent background shows without a white box.</span><span lang="de">Unterschrift: im dunklen Design erscheint eine Unterschrift mit durchsichtigem Hintergrund ohne weißen Kasten.</span></li>
-          <li><span lang="en">An unknown activity gets the API error code <code>unknown_activity</code> instead of a general 404 page.</span><span lang="de">Eine unbekannte Tätigkeit bekommt in der API den Fehlercode <code>unknown_activity</code> statt einer allgemeinen 404-Seite.</span></li>
-        </ul></div>
-        <div class="release-group" data-kind="fixed"><h3><span lang="en">Fixed</span><span lang="de">Behoben</span></h3><ul>
-          <li><span lang="en">Saving a day's note made Kimai calculate the entry anew and could change an amount or a duration that was imported or set by hand. Times and amounts now stay as they are.</span><span lang="de">Beim Speichern einer Tagesnotiz rechnete Kimai den Eintrag neu und konnte einen importierten oder von Hand gesetzten Betrag oder eine Dauer ändern. Zeiten und Beträge bleiben jetzt, wie sie sind.</span></li>
-          <li><span lang="en">The switch "Film day" in Kimai's entry form had no effect. Turned off, the entry now counts nowhere: not in week, month, PDF, mail, AZV or API.</span><span lang="de">Der Schalter „Drehtag“ in Kimais Eintragsformular hatte keine Wirkung. Ist er aus, zählt der Eintrag jetzt nirgends: nicht in Woche, Monat, PDF, Mail, AZV und API.</span></li>
-          <li><span lang="en">One engagement that cannot be calculated no longer stops the automatic mails of all others.</span><span lang="de">Ein Engagement, das sich nicht berechnen lässt, hält die automatischen Mails der anderen nicht mehr auf.</span></li>
-          <li><span lang="en">After an engagement's end no more mails are logged as "skipped".</span><span lang="de">Nach dem Ende eines Engagements werden keine Mails mehr als „übersprungen“ protokolliert.</span></li>
-          <li><span lang="en">Customers without a currency: gage and pay show EUR instead of no currency or "XXX".</span><span lang="de">Kunden ohne Währung: Gage und Beträge zeigen EUR statt keiner Währung oder „XXX“.</span></li>
-        </ul></div>
-        <div class="release-group" data-kind="note"><h3><span lang="en">Note</span><span lang="de">Hinweis</span></h3><ul>
-          <li><span lang="en">The day's note has 500 characters everywhere; the week page took 10,000 before. Longer descriptions already in Kimai stay whole until you edit the note.</span><span lang="de">Die Tagesnotiz hat überall 500 Zeichen; die Wochenseite nahm vorher 10.000. Längere Beschreibungen, die schon in Kimai stehen, bleiben ganz, bis du die Notiz bearbeitest.</span></li>
-          <li><span lang="en">Entries whose film day switch was turned off before 0.4.0 still count: it was not stored. Turn it off once more.</span><span lang="de">Einträge, deren Schalter „Drehtag“ vor 0.4.0 ausgeschaltet wurde, zählen weiter, denn das wurde nicht gespeichert. Bitte noch einmal ausschalten.</span></li>
-          <li><span lang="en">No new tables: after updating, <code>bin/console kimai:reload -n</code> is enough.</span><span lang="de">Keine neuen Tabellen: Nach dem Update genügt <code>bin/console kimai:reload -n</code>.</span></li>
-        </ul></div>
-        <a class="release-notes" href="https://github.com/shrippen/kimai-drehzettel-bundle/compare/v0.3.0...v0.4.0"><span lang="en">All changes since 0.3.0 →</span><span lang="de">Alle Änderungen seit 0.3.0 →</span></a>
-      </div>
-    </li>
     <li class="release" id="v0.3.0">
       <div class="release-head"><b class="release-version">0.3.0</b><time datetime="2026-10-29"><span lang="en">29 Oct 2026</span><span lang="de">29. Okt. 2026</span></time></div>
       <div class="release-body">
@@ -197,8 +167,6 @@
         <a class="release-notes" href="https://github.com/shrippen/kimai-drehzettel-bundle/compare/v0.1.0...v0.2.0"><span lang="en">All changes since 0.1.0 →</span><span lang="de">Alle Änderungen seit 0.1.0 →</span></a>
       </div>
     </li>
-  </ol>
-  <details class="changelog-more"><summary><span lang="en">Older releases</span><span lang="de">Ältere Versionen</span></summary><ol class="changelog">
     <li class="release" id="v0.1.0">
       <div class="release-head"><b class="release-version">0.1.0</b><time datetime="2026-09-24"><span lang="en">24 Sep 2026</span><span lang="de">24. Sep. 2026</span></time></div>
       <div class="release-body">
@@ -219,7 +187,7 @@
         <a class="release-notes" href="https://github.com/shrippen/kimai-drehzettel-bundle/commits/v0.1.0"><span lang="en">All changes in 0.1.0 →</span><span lang="de">Alle Änderungen in 0.1.0 →</span></a>
       </div>
     </li>
-  </ol></details>
+  </ol>
 </section>
 </main>
 
@@ -234,7 +202,7 @@
       <div><h4><span lang="en">Source</span><span lang="de">Quelltext</span></h4><a href="https://github.com/shrippen/kimai-drehzettel-bundle">GitHub</a><a href="https://github.com/shrippen/kimai-drehzettel-bundle/issues">Issues</a><a href="https://github.com/shrippen/kimai-drehzettel-bundle/releases">Releases</a></div>
     </nav>
   </div>
-  <div class="foot-meta"><p>GPL-3.0-or-later · shrippen · <a href="#changes">v0.4.0</a></p></div>
+  <div class="foot-meta"><p>GPL-3.0-or-later · shrippen · <a href="#changes">v0.3.0</a></p></div>
 </footer>
 
 </body>

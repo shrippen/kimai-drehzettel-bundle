@@ -19,6 +19,8 @@
         .dz-week-table .dz-edit-toggle .icon { margin: 0; }
         /* Note under the day's badges: two lines at most, full text in the title. */
         .dz-week-table .dz-note { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        /* Neither weekly overtime nor filled up: the live preview may still put a line in. */
+        .dz-week-foot:empty { display: none; }
     </style>
 {% endblock %}
 
@@ -187,5 +189,9 @@
         <div id="dz-week-live">
             {% include '@Drehzettel/drehzettel/_week_table.html.twig' %}
         </div>
+    </form>
+    {# Buttons "AZV day" of the empty days. A form of its own: they save nothing typed above. #}
+    <form method="post" id="dz-azv-form" action="{{ path('drehzettel_week_azv', {id: e.id, year: v.year, week: v.week}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('drehzettel_week') }}">
     </form>
 {% endblock %}

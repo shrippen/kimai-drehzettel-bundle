@@ -47,7 +47,19 @@ class PayCalculator
         return $this->weighted(0, $shares, $terms, $rules);
     }
 
-    // A daily gage pays at least a full day, a weekly gage pays worked time.
+    // Time at the hourly rate, without surcharges.
+    public function timeCents(int $minutes, PayTerms $terms, Ruleset $rules): int
+    {
+        return $this->weighted($minutes, [], $terms, $rules);
+    }
+
+    // A free and paid day: 1/5 of the weekly gage, or the daily gage.
+    public function freeDayCents(PayTerms $terms): int
+    {
+        return $this->dayRateCents(Units::BASIS_POINTS, $terms);
+    }
+
+    // A daily gage pays at least a full day, a weekly gage worked time (WeekCalculator fills a full week).
     private function paidMinutes(int $workMinutes, PayTerms $terms, Ruleset $rules): int
     {
         if ($terms->kind === PayKind::WEEKLY) {
@@ -62,14 +74,13 @@ class PayCalculator
      */
     private function weighted(int $baseMinutes, array $shares, PayTerms $terms, Ruleset $rules): int
     {
-        $hours = $terms->kind === PayKind::WEEKLY ? $rules->weeklyGageHours : $rules->dailyGageHours;
         $weighted = $baseMinutes * Units::BASIS_POINTS;
         foreach ($shares as $share) {
             $weighted += $share->minutes * $share->basisPoints;
         }
 
         $numerator = $terms->gageCents * $weighted;
-        $denominator = $hours * Units::MINUTES_PER_HOUR * Units::BASIS_POINTS;
+        $denominator = $rules->gageHours($terms->kind) * Units::MINUTES_PER_HOUR * Units::BASIS_POINTS;
 
         return $this->halfUp($numerator, $denominator);
     }

@@ -28,6 +28,8 @@ check('api project array', 'invalid_project', apiParse(fn () => ApiQuery::projec
 // User: absent means the token owner.
 check('api user absent', null, apiParse(fn () => ApiQuery::userId(null)));
 check('api user', 3, apiParse(fn () => ApiQuery::userId('3')));
+check('api activity', [null, null, 12], [apiParse(fn () => ApiQuery::activityId(null)), apiParse(fn () => ApiQuery::activityId('')), apiParse(fn () => ApiQuery::activityId('12'))]);
+check('api activity bad', 'invalid_activity', apiParse(fn () => ApiQuery::activityId('12abc'))[1]['code']);
 check('api user bad', 'invalid_user', apiParse(fn () => ApiQuery::userId('-3'))[1]['code']);
 
 // Date: missing takes the default, overflow and garbage are 400.

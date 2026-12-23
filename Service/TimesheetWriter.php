@@ -8,4 +8,7 @@ use App\Entity\Timesheet;
 interface TimesheetWriter
 {
     public function update(Timesheet $timesheet): void;
+
+    // False for an entry Kimai has locked (see EntryLock).
+    public function mayUpdate(Timesheet $timesheet): bool;
 }

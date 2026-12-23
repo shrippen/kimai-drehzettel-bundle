@@ -680,7 +680,7 @@
       </trans-unit>
       <trans-unit id="dz.azv.title" resname="drehzettel.azv.title">
         <source>drehzettel.azv.title</source>
-        <target>AZV credit per TV FFS TZ 6 up to today: earned, AZV days taken not deducted</target>
+        <target>AZV credit per TV FFS TZ 6 up to today, less AZV days taken</target>
       </trans-unit>
       <trans-unit id="dz.azv.days" resname="drehzettel.azv.days">
         <source>drehzettel.azv.days</source>
@@ -692,11 +692,11 @@
       </trans-unit>
       <trans-unit id="dz.azv.eligible_help" resname="drehzettel.azv.eligible_help">
         <source>drehzettel.azv.eligible_help</source>
-        <target>Default: on for TV FFS 2024 starting from 2025-05-01 (TZ 6.7). 2.5 h after 5 shooting days, then 0.5 h per shooting day, per 20 shooting days; 10 h = one AZV day. Travel days do not count.</target>
+        <target>Default: on for the TV FFS 2024 rulesets starting from 2025-05-01 (TZ 6.7). 2.5 h after 5 shooting days, then 0.5 h per shooting day, per 20 shooting days; 10 h = one AZV day. Travel days do not count.</target>
       </trans-unit>
       <trans-unit id="dz.azv.pdf_line" resname="drehzettel.azv.pdf_line">
         <source>drehzettel.azv.pdf_line</source>
-        <target>AZV credit (TV FFS TZ 6) up to %date%: %hours% h from %shooting% shooting day(s), i.e. %days% of 10 h. AZV days taken are not deducted.</target>
+        <target>AZV credit (TV FFS TZ 6) up to %date%: %hours% h from %shooting% shooting day(s), i.e. %days% of 10 h.</target>
       </trans-unit>
       <trans-unit id="dz.rules.travel_days" resname="drehzettel.rules.travel_days">
         <source>drehzettel.rules.travel_days</source>
@@ -704,7 +704,7 @@
       </trans-unit>
       <trans-unit id="dz.rules.travel_days_help" resname="drehzettel.rules.travel_days_help">
         <source>drehzettel.rules.travel_days_help</source>
-        <target>TV FFS TZ 12.1: travel time is paid like normal working time without surcharges, so a travel day is no working day for the 6th/7th day and the 50-hour week. Counting it is a deviating agreement.</target>
+        <target>TV FFS TZ 12.1: travel time is paid like normal working time without surcharges, so a travel day is no working day for the 6th/7th day and weekly overtime. Counting it is a deviating agreement.</target>
       </trans-unit>
       <trans-unit id="dz.rules.travel_days.excluded" resname="drehzettel.rules.travel_days.excluded">
         <source>drehzettel.rules.travel_days.excluded</source>
@@ -772,7 +772,7 @@
       </trans-unit>
       <trans-unit id="dz.mail.rhythm_help" resname="drehzettel.mail.rhythm_help">
         <source>drehzettel.mail.rhythm_help</source>
-        <target>Weekly: the week of the day before (Monday morning = last week). Monthly: the previous month. Nothing is sent for a period without film days.</target>
+        <target>Weekly: the week of the day before (Monday morning = last week). Monthly: the previous month. Nothing is sent for a period without film or AZV days.</target>
       </trans-unit>
       <trans-unit id="dz.mail.weekday" resname="drehzettel.mail.weekday">
         <source>drehzettel.mail.weekday</source>
@@ -902,6 +902,90 @@ Best regards
       <trans-unit id="dz.settings.update_check_help" resname="drehzettel.settings.update_check_help">
         <source>drehzettel.settings.update_check_help</source>
         <target>Shows system administrators a hint on the overview when a newer release exists. Their browser fetches https://shrippen.github.io/versions.json for it and keeps the answer for a day.</target>
+      </trans-unit>
+      <trans-unit id="dz.week.filled" resname="drehzettel.week.filled">
+        <source>drehzettel.week.filled</source>
+        <target>Filled up to the full weekly gage: %time% h, %amount%</target>
+      </trans-unit>
+      <trans-unit id="dz.week.filled_help" resname="drehzettel.week.filled_help">
+        <source>drehzettel.week.filled_help</source>
+        <target>The weekly gage covers a week of five working or travel days, also with fewer hours (TV FFS TZ 5.3.1).</target>
+      </trans-unit>
+      <trans-unit id="dz.account.short" resname="drehzettel.account.short">
+        <source>drehzettel.account.short</source>
+        <target>Time account</target>
+      </trans-unit>
+      <trans-unit id="dz.account.title" resname="drehzettel.account.title">
+        <source>drehzettel.account.title</source>
+        <target>TV FFS, annex Zeitkonto: hours over 50 a week (reduced gage: 40) and overtime surcharges as time. Does not change the pay.</target>
+      </trans-unit>
+      <trans-unit id="dz.account.week_line" resname="drehzettel.account.week_line">
+        <source>drehzettel.account.week_line</source>
+        <target>Time account: %balance%, %week% of it from this week.</target>
+      </trans-unit>
+      <trans-unit id="dz.account.pdf_line" resname="drehzettel.account.pdf_line">
+        <source>drehzettel.account.pdf_line</source>
+        <target>Time account (TV FFS, annex Zeitkonto) up to %date%: %balance%.</target>
+      </trans-unit>
+      <trans-unit id="dz.account.included" resname="drehzettel.account.included">
+        <source>drehzettel.account.included</source>
+        <target>Included in the pay.</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.day" resname="drehzettel.azv.day">
+        <source>drehzettel.azv.day</source>
+        <target>AZV day</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.day_help" resname="drehzettel.azv.day_help">
+        <source>drehzettel.azv.day_help</source>
+        <target>Free and paid day (TV FFS TZ 6.3): 1/5 of the weekly gage, 10 h less credit</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.give_back" resname="drehzettel.azv.give_back">
+        <source>drehzettel.azv.give_back</source>
+        <target>Give back</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.ahead" resname="drehzettel.azv.ahead">
+        <source>drehzettel.azv.ahead</source>
+        <target>ahead</target>
+      </trans-unit>
+      <trans-unit id="dz.azv.pdf_line_taken" resname="drehzettel.azv.pdf_line_taken">
+        <source>drehzettel.azv.pdf_line_taken</source>
+        <target>AZV credit (TV FFS TZ 6) up to %date%: %left% h. Earned %hours% h from %shooting% shooting day(s), taken %days%.</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.short_days" resname="drehzettel.rules.short_days">
+        <source>drehzettel.rules.short_days</source>
+        <target>Days below the minimum day</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.short_days_help" resname="drehzettel.rules.short_days_help">
+        <source>drehzettel.rules.short_days_help</source>
+        <target>TV FFS TZ 5.2.4: a begun working day counts at least 8 hours, for pay and overtime.</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.short_days.minimum" resname="drehzettel.rules.short_days.minimum">
+        <source>drehzettel.rules.short_days.minimum</source>
+        <target>Pay the minimum day (tariff, TZ 5.2.4)</target>
+      </trans-unit>
+      <trans-unit id="dz.rules.short_days.worked" resname="drehzettel.rules.short_days.worked">
+        <source>drehzettel.rules.short_days.worked</source>
+        <target>Pay the time worked</target>
+      </trans-unit>
+      <trans-unit id="dz.week.short_counted" resname="drehzettel.week.short_counted">
+        <source>drehzettel.week.short_counted</source>
+        <target>Short days count as the minimum day (TV FFS TZ 5.2.4): %time% h more</target>
+      </trans-unit>
+      <trans-unit id="dz.note.locked" resname="drehzettel.note.locked">
+        <source>drehzettel.note.locked</source>
+        <target>Locked: Kimai no longer lets you change this entry (exported, lockdown period or locked project).</target>
+      </trans-unit>
+      <trans-unit id="dz.note.refused" resname="drehzettel.note.refused">
+        <source>drehzettel.note.refused</source>
+        <target>Note not saved: Kimai no longer lets you change the entry.</target>
+      </trans-unit>
+      <trans-unit id="dz.invalid_rules.title" resname="drehzettel.invalid_rules.title">
+        <source>drehzettel.invalid_rules.title</source>
+        <target>The rules cannot be calculated</target>
+      </trans-unit>
+      <trans-unit id="dz.invalid_rules" resname="drehzettel.invalid_rules">
+        <source>drehzettel.invalid_rules</source>
+        <target>The rules of this engagement name a gage for 0 hours, so there is no hourly rate. Enter the weekly gage hours or daily gage hours in its rules.</target>
       </trans-unit>
     </body>
   </file>

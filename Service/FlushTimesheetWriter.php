@@ -16,4 +16,9 @@ class FlushTimesheetWriter implements TimesheetWriter
     {
         $this->em->flush();
     }
+
+    public function mayUpdate(Timesheet $timesheet): bool
+    {
+        return true;
+    }
 }

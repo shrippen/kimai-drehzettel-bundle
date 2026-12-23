@@ -2,10 +2,14 @@
 
 require_once dirname(__DIR__) . '/support.php';
 
+use KimaiPlugin\DrehzettelBundle\Domain\DayInput;
 use KimaiPlugin\DrehzettelBundle\Domain\PayTerms;
+use KimaiPlugin\DrehzettelBundle\Domain\RulesetCodec;
 use KimaiPlugin\DrehzettelBundle\Domain\Rulesets;
 use KimaiPlugin\DrehzettelBundle\Enum\DayCategory;
+use KimaiPlugin\DrehzettelBundle\Enum\DayType;
 use KimaiPlugin\DrehzettelBundle\Enum\PayKind;
+use KimaiPlugin\DrehzettelBundle\Enum\ShortDays;
 
 $tv = Rulesets::tvFfs2024();
 $app = Rulesets::quarterHour();
@@ -44,6 +48,64 @@ check('daily overtime not in weekly base', 0, $r->weeklyPoolMinutes);
 $terms = new PayTerms(PayKind::WEEKLY, 158100, 0);
 $r = weekCalc()->calc([...$week, $saturday], $tv, $terms);
 check('tv weekly cents', 8696, $r->weeklyCents);
+
+// TZ 5.3.1: the weekly gage covers a five-day week with up to 50 h. Gage 1500, an hour is 30.
+$gage = new PayTerms(PayKind::WEEKLY, 150000);
+$hours = static function (array $perDay, DayType $first = DayType::WORKDAY): array {
+    $days = [];
+    foreach ($perDay as $i => $worked) {
+        $begin = new DateTimeImmutable('2025-06-16 08:00 +' . $i . ' days');
+        $category = $i === 5 ? DayCategory::SATURDAY : DayCategory::WORKDAY;
+        $days[] = new DayInput($begin, $begin->modify("+$worked hours"), $category, breakMinutes: 0, type: $i === 0 ? $first : DayType::WORKDAY);
+    }
+
+    return $days;
+};
+$full = static function (array $days, ?PayTerms $terms = null) use ($tv, $gage): array {
+    $r = weekCalc()->calc($days, $tv, $terms ?? $gage);
+
+    return [$r->fillMinutes, $r->totalCents];
+};
+// 40 h worked, 10 h filled up.
+check('full gage: 5 x 8 h', [600, 150000], $full($hours([8, 8, 8, 8, 8])));
+check('full gage: 5 x 10 h', [0, 150000], $full($hours([10, 10, 10, 10, 10])));
+check('full gage: four days pay worked time', [0, 96000], $full($hours([8, 8, 8, 8])));
+// "Die 12. Tagesarbeitsstunde ist mit Minderstunden [...] nicht verrechenbar": 11 + 4 x 8 = 43, 7 h
+// filled up. 51 x 30 + 25 % and 50 % of an hour.
+check('full gage: the 12th hour comes on top', [420, 155250], $full($hours([12, 8, 8, 8, 8])));
+// TZ 5.4.3.1: the 6th day is paid on top. 1500 + 8 x 30 + 5 h at 25 %, 3 h at 50 % + Saturday 8 h at 25 %.
+check('full gage: the 6th day comes on top', [600, 188250], $full($hours([8, 8, 8, 8, 8, 8])));
+// Friday entered as 6th day by hand: still five days worked, the surcharge comes on top.
+$sixth = $hours([8, 8, 8, 8]);
+$sixth[] = new DayInput(new DateTimeImmutable('2025-06-20 08:00'), new DateTimeImmutable('2025-06-20 16:00'), breakMinutes: 0, productionDay: 6);
+check('full gage: a day number set by hand keeps it', [600, 158250], $full($sixth));
+// A travel day is one of the five (owner), its hours are paid like work (TZ 12.1): 40 h + 10 h.
+check('full gage: a travel day is one of the five', [600, 150000], $full($hours([8, 8, 8, 8, 8], DayType::TRAVEL)));
+// Not needed as the fifth day it comes on top: 5 x 8 h filled up, 5 h of travel, Saturday 8 h at 25 %.
+check('full gage: travel beside five working days', [600, 171000], $full($hours([5, 8, 8, 8, 8, 8], DayType::TRAVEL)));
+
+// TZ 5.2.4: a begun day counts 8 h, for pay and overtime. 1500 + 8 x 30 + 5 h at 25 %, 3 h at 50 %;
+// the Saturday surcharge stays on the 4 h worked.
+check('short day: the 6th day', [0, 185250], $full($hours([10, 10, 10, 10, 10, 4])));
+check('short day: two days', [0, 54000], $full($hours([10, 4])));
+check('short day: inside a full week', [120, 150000], $full($hours([10, 10, 10, 10, 4])));
+// The 12th hour rule is about working hours: 12 h of travel + 32 h + 6 h filled up.
+check('full gage: a long travel day', [360, 150000], $full($hours([12, 8, 8, 8, 8], DayType::TRAVEL)));
+check('short day: travel time stays', [0, 42000], $full($hours([4, 10], DayType::TRAVEL)));
+check('short day: an entry without time', [0, 30000], $full($hours([10, 0])));
+// "Jeder angefangene Arbeitstag": also one the break takes up, here 30 min and the standard break of 45.
+$aborted = shift('2025-06-16', '08:00', '08:30');
+check('short day: shorter than its break', [0, 24000], $full([$aborted]));
+check('short day: a sixth day shorter than its break', [0, 182250], $full([...$hours([10, 10, 10, 10, 10]), shift('2025-06-21', '08:00', '08:30')]));
+$aborted = weekCalc()->calc([$aborted], $tv, $gage)->days[0];
+check('short day: figures of a day shorter than its break', [0, 480, 480], [$aborted->workMinutes, $aborted->underMinutes, $aborted->paidMinutes]);
+// Shown as before: 4 h worked, 4 h missing.
+$short = weekCalc()->calc($hours([4]), $tv, $gage)->days[0];
+check('short day: figures', [240, 240, 480], [$short->workMinutes, $short->underMinutes, $short->paidMinutes]);
+// Stored rules without the option: TV FFS copies follow the tariff, own rulesets keep their amounts.
+$stored = RulesetCodec::toArray($tv);
+unset($stored['shortDays']);
+check('short day: stored rules', [ShortDays::MINIMUM, ShortDays::WORKED], [RulesetCodec::fromArray($stored)->shortDays, RulesetCodec::fromArray(['name' => 'Eigenes'] + $stored)->shortDays]);
 
 // Errors.
 try {

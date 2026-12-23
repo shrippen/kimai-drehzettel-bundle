@@ -7,7 +7,9 @@ use KimaiPlugin\DrehzettelBundle\Domain\PdfOptions;
 use KimaiPlugin\DrehzettelBundle\Domain\Period;
 use KimaiPlugin\DrehzettelBundle\Entity\Engagement;
 use KimaiPlugin\DrehzettelBundle\Repository\EngagementRepository;
+use KimaiPlugin\DrehzettelBundle\Service\AzvDays;
 use KimaiPlugin\DrehzettelBundle\Service\EngagementAccess;
+use KimaiPlugin\DrehzettelBundle\Service\DayNotes;
 use KimaiPlugin\DrehzettelBundle\Service\FilmDayService;
 use KimaiPlugin\DrehzettelBundle\Service\MonthPageBuilder;
 use KimaiPlugin\DrehzettelBundle\Service\PageSetups;
@@ -38,6 +40,8 @@ class WeekController extends AbstractController
         private readonly FilmDayService $filmDays,
         private readonly PdfExporter $pdfExporter,
         private readonly PageSetups $pages,
+        private readonly AzvDays $azvDays,
+        private readonly DayNotes $notes,
     ) {
     }
 
@@ -83,16 +87,47 @@ class WeekController extends AbstractController
 
         $period = Period::week($year, $week, $engagement->getUser()->getDateTimezone());
         $days = (array) $request->request->all('day');
+        $refused = false;
         foreach ($days as $dateKey => $fields) {
             $date = $period->day((string) $dateKey);
             if ($date === null) {
                 continue; // only accept dates of this week
             }
             $draft = $this->filmDays->draft($engagement, $date, (array) $fields);
+            $refused = $this->notes->refuses($engagement, $date, $draft->note) || $refused;
             $this->filmDays->save($engagement, $date, $draft->breakMinutes, $draft->catering, $draft->category, $draft->type, $draft->productionDay, $draft->note, $draft->extraPayCents, $draft->shootingDayNumber);
         }
 
         $this->flashSuccess('action.update.success');
+        if ($refused) {
+            // Locked since the page was opened: everything else is saved.
+            $this->addFlash('warning', $this->pages->trans('drehzettel.note.refused'));
+        }
+
+        return $this->redirectToRoute('drehzettel_week', ['id' => $id, 'year' => $year, 'week' => $week]);
+    }
+
+    // Buttons of an empty day: "take" or "give_back" holds its date.
+    #[Route(path: '/week/{year}/{week}/azv', name: 'drehzettel_week_azv', requirements: ['year' => '\d+', 'week' => '\d+'], methods: ['POST'])]
+    public function azvDay(Request $request, int $id, int $year, int $week): Response
+    {
+        $engagement = $this->findEngagement($id);
+        $period = Period::week($year, $week, $engagement->getUser()->getDateTimezone());
+        $take = $period->day($request->request->getString('take'));
+        $giveBack = $period->day($request->request->getString('give_back'));
+
+        $done = false;
+        if ($this->isCsrfTokenValid(self::CSRF_ID, $request->request->get('_token'))) {
+            if ($take !== null) {
+                $done = $this->azvDays->take($engagement, $take);
+            }
+            if ($giveBack !== null) {
+                $this->azvDays->giveBack($engagement, $giveBack);
+                $done = true;
+            }
+        }
+
+        $done ? $this->flashSuccess('action.update.success') : $this->flashError('action.update.error');
 
         return $this->redirectToRoute('drehzettel_week', ['id' => $id, 'year' => $year, 'week' => $week]);
     }
