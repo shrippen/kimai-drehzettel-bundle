@@ -11,13 +11,13 @@ go to Kante first. Kante does **not** apply to the pages inside Kimai.
 
 ## Inside Kimai
 
-The pages inside Kimai follow the shared UI guidelines of [kimai-plugin-ui](https://github.com/shrippen/Kante/tree/main/kimai/kit) ([GUIDELINES.md](https://github.com/shrippen/Kante/blob/main/kimai/kit/GUIDELINES.md), [CHECKLIST.md](https://github.com/shrippen/Kante/blob/main/kimai/kit/CHECKLIST.md)). The kit lives in `Resources/views/_kit/` and `Resources/translations/kpu.*.xlf`; update it only with `kimai/kit/bin/sync.sh` from the Kante repo. The look comes from [Knust](https://github.com/shrippen/Kante/tree/main/kimai/knust). Status of the migration: `UI-TODO.md`.
+The pages inside Kimai follow the shared UI guidelines of [kimai-plugin-ui](https://github.com/shrippen/Kante/tree/main/kimai/kit) ([GUIDELINES.md](https://github.com/shrippen/Kante/blob/main/kimai/kit/GUIDELINES.md), [CHECKLIST.md](https://github.com/shrippen/Kante/blob/main/kimai/kit/CHECKLIST.md)). The kit lives in `Resources/views/_kit/` and `Resources/translations/kpu.*.xlf`; update it only with `kimai/kit/bin/sync.sh` from the Kante repo. The look comes from [Knust](https://github.com/shrippen/Kante/tree/main/kimai/knust).
 
 ## Timesheet PDF
 
 - A4 landscape, DejaVu Sans (ships with mPDF), black on white. Prints and faxes cleanly.
 - No brand colors in the PDF. Production offices receive it, not the plugin's audience.
-- Every column is optional (see `roadmap.md`). Layout must stay readable with any subset.
+- Every column is optional. Layout must stay readable with any subset.
 - Footer states the rounding rules used, so the production can verify the numbers.
 - Signature lines: production management left-hand slot, crew member right-hand slot.
 

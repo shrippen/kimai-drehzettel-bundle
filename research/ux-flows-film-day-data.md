@@ -1,8 +1,7 @@
 # UX question: where does per-day film data live, and where is it edited?
 
 Raised 2026-09-22 while reworking the week and ruleset-rules pages. Not a decision, a discussion
-starting point for the next session that touches this UI. See `roadmap.md` → Open for the pointer
-back here. Graphical version of the state and the three candidate flows (CSS flowcharts plus UI
+starting point for the next session that touches this UI. Decided, see the sections below. Graphical version of the state and the three candidate flows (CSS flowcharts plus UI
 mockups, self-contained, no CDN): `research/ux-flows-film-day-data.html`.
 
 ## Where the data actually lives today
@@ -75,11 +74,11 @@ flowchart LR
 ```
 
 Pros: no second place to remember to fill in; the crew member (or whoever books the entry) sets
-break/catering/day type/category exactly where they already are. Matches the roadmap's own framing
+break/catering/day type/category exactly where they already are. Matches the plugin's own framing
 ("One continuous shooting day = one Kimai timesheet entry"). Cons: needs a Kimai form-extension
 integration (`FormExtensionInterface` on Kimai's `TimesheetEditType`), which is a real architectural
-commitment - the plugin currently stays fully additive/inert without an engagement (`roadmap.md`
-Concept section); wiring into Kimai's own form changes that. Also: engagement/ruleset lookup has to
+commitment - the plugin currently stays fully additive/inert without an engagement (concept:
+`entscheidungen.md`); wiring into Kimai's own form changes that. Also: engagement/ruleset lookup has to
 happen at entry-creation time, which needs the project to already have an active engagement for that
 user - fine for the common case, unclear for edge cases (entry created before an engagement exists,
 or backdated).
@@ -88,7 +87,7 @@ or backdated).
 
 - Whether film day data should be editable in bulk (e.g. "same break for the whole week") regardless
   of which of the above wins.
-- How this interacts with the still-open holiday-plugin-installed check (`roadmap.md`): once a
+- How this interacts with the still-open holiday-plugin-installed check (issue on Gitea): once a
   holiday is auto-detected, does the category override even need to be a manual field most weeks, or
   only a rare correction?
 - Mobile/on-set entry: is any of this realistically filled in on a phone during a shoot, or always
@@ -136,7 +135,7 @@ Four candidate placements — **not yet answered:**
   `TimesheetUpdatePostEvent` expose just the `Timesheet`. With `mapped: false` film fields, saving
   must happen on the form itself (`POST_SUBMIT`, only when the form has no errors), then look up the
   engagement via `EngagementService::active(user, project, date)` — which already exists. No active
-  engagement → skip the film day, the plugin stays inert (roadmap Concept). Alternative with more
+  engagement → skip the film day, the plugin stays inert (plugin concept). Alternative with more
   Kimai-native rendering/storage: `TimesheetMetaDefinitionEvent` for meta fields; film day stays the
   source for the week view either way.
 - **The filter sits at exactly one place**: `Repository/TimesheetRangeRepository::findClosed()`
@@ -163,7 +162,7 @@ Four candidate placements — **not yet answered:**
 
 ### Freelance/Projekt-Filter: kein Filter nötig
 
-`roadmap.md`'s Concept-Diagramm sagt es bereits: das Film-Projekt ist "not billable, no freelance
+Das Konzept sagt es bereits: das Film-Projekt ist "not billable, no freelance
 client". Freelance-Arbeit läuft also strukturell nie auf demselben Projekt wie ein Engagement — es
 gibt keinen Fall, in dem Timesheet-Einträge desselben Projekts teils Film, teils Freelance sind. Ein
 Filter in `TimesheetRangeRepository::findClosed()` ist damit unnötig; eine reine Sichtbarkeitsregel
@@ -187,7 +186,7 @@ gepflegt wird, rechnen Kimais Kernfunktionen mit einer falschen (meist 0-minüti
 Drehtagen — ein stiller Fehler außerhalb des Plugins.
 
 Entschieden: `FilmDay.breakMinutes` bleibt die einzige Eingabe (Ruleset-Default, pro Tag
-überschreibbar, wie in Zeile 20 des Roadmap-Konzepts beschrieben). Das native `break`-Feld wird im
+überschreibbar, wie im Plugin-Konzept beschrieben). Das native `break`-Feld wird im
 Formular ausgeblendet, sobald die Film-Day-Felder sichtbar sind, aber beim Speichern
 (`POST_SUBMIT`-Handler der Form-Extension) programmatisch mit dem `FilmDay.breakMinutes`-Wert
 befüllt, damit Kimais Kern konsistent bleibt.

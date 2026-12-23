@@ -211,7 +211,7 @@ dev/e2e.sh                                          # tests inside that Kimai
 node dev/e2e/browser.cjs                            # browser tests (Playwright, headless)
 ```
 
-See [`roadmap.md`](roadmap.md) for the dev workflow, phases and open questions, [`Design.md`](Design.md) for the visual identity. Pages inside Kimai follow the [kimai-plugin-ui guidelines](https://github.com/shrippen/Kante/blob/main/kimai/kit/GUIDELINES.md).
+After a change to services or config run `kimai:reload`; always `docker compose exec --user www-data`, else root-owned cache files cause 500s. Open work: issues on Gitea. Decisions: [`research/entscheidungen.md`](research/entscheidungen.md), visual identity: [`Design.md`](Design.md). Pages inside Kimai follow the [kimai-plugin-ui guidelines](https://github.com/shrippen/Kante/blob/main/kimai/kit/GUIDELINES.md).
 
 ## License
 

@@ -1,6 +1,6 @@
 # TV FFS: Zeitkonto, AZV-Tag, 6./7. Tag, Ausgleichstage, Ruhezeit – Quellenprüfung
 
-Stand der Recherche: 2026-09-25 (alle Abrufe an diesem Tag). Anlass: `roadmap.md` (Phase 5, Zeile „Time account (AZV day)“) nennt
+Stand der Recherche: 2026-09-25 (alle Abrufe an diesem Tag). Anlass: Die damalige Roadmap (Zeile „Time account (AZV day)“) nannte
 „2.5 h + 30 min per consecutive shooting day (TV FFS §6)“ ohne Quelle. Baut auf `research/timesheet-app-analyse.md` auf
 (TZ 5.x dort schon zusammengefasst) und wiederholt nur, was für die Fragen hier nötig ist.
 
@@ -208,8 +208,8 @@ Neu geprüft (Q1, Q3 erneut gelesen):
 - **[Fakt]** TZ 6.3: AZV-Tag „frei und bezahlt“, Mo–Fr, zwischen 2. und 16. Drehtag, 5 Tage Vorlauf;
   TZ 6.6: bei Reiseproduktionen am Ende; TZ 10.4/10.5: AZV-Tage können angehängt werden.
   **[PA-Auslegung]** Q3 S. 8: AZV-Tag ist „Ruhezeit“, auf einem Feiertag kein Zuschlag. Nehmen/Abziehen ist
-  im Plugin noch nicht modelliert (roadmap).
-- **[Fakt]** TZ 5.6.3 (versetzter Dreh) bleibt offen, Wortlaut und Grund in `roadmap.md`.
+  im Plugin noch nicht modelliert.
+- **[Fakt]** TZ 5.6.3 (versetzter Dreh) war hier offen; umgesetzt mit D-15, siehe `README.md`.
 
 ## Nachtrag 2026-09-25: PO-Entscheidungen D-11 bis D-17 und Umsetzung
 
@@ -234,7 +234,7 @@ Neu geprüft (Q1, Q3 erneut gelesen):
   0–4 Uhr gar kein Sonntagszuschlag, danach nur ab 0 Uhr — weicht vom Wortlaut „zeitanteilig“ ab.
   **[Interpretation]** Pause wird anteilig auf beide Kalendertage verteilt; Samstag (TZ 5.6.4) immer
   zeitanteilig; zwei Ganztagszuschläge (Sonntag in einen Feiertag) → nur der höhere.
-- **D-17** AZV-Tage nehmen: später (roadmap).
+- **D-17** AZV-Tage nehmen: später.
 
 ## Nachtrag 2026-12-22: Verminderte Wochengage, Zeitkonto, AZV-Tage nehmen
 
