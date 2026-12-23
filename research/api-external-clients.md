@@ -38,7 +38,7 @@ kein Zusatzaufwand für den Client).
 
 - **`GET /api/drehzettel/ping`** — Discovery. Liefert `{installed: true, version: "x.y.z"}`. Zweck:
   externe Clients müssen vor jedem anderen Aufruf wissen, ob das Plugin auf dieser Kimai-Instanz
-  überhaupt installiert ist (das Plugin ist laut `roadmap.md` explizit optional/inert ohne
+  überhaupt installiert ist (das Plugin ist laut `entscheidungen.md` explizit optional/inert ohne
   Engagement — und schlicht nicht vorhanden auf Installationen ohne das Bundle). Ein 404 hier heißt
   "nicht installiert"; Ergebnis sollte clientseitig pro Instanz gecacht werden.
 
@@ -121,7 +121,7 @@ Endpunkte damit final:
 - `PUT /api/drehzettel/v1/film-days/{date}?project=&user=&activity=`
 
 **2026-09-24 ergänzt**: `activity` (Kimai Activity-Id) ist optional. Eine Engagement kann sich seit
-Phase 6 follow-up 8 (`roadmap.md`) auf bestimmte Tätigkeiten beschränken (`Engagement::activityIds`)
+dem 2026-09-24 auf bestimmte Tätigkeiten beschränken (`Engagement::activityIds`)
 — z. B. damit eine private „Anfahrt"-Tätigkeit auf demselben Projekt nicht als Drehtag erkannt wird.
 Wird `activity` mitgeschickt, prüft der Controller zusätzlich `Engagement::appliesToActivity()`.
 Fehlt der Parameter, bleibt das alte, rein projektbasierte Verhalten erhalten (kein Bruch für
@@ -158,5 +158,5 @@ eher ein Drawer/Sheet (Konzept B) als ein Tab-Wechsel, da der Dialog dort schon 
 - [x] Die zwei Endpunkte (`engagement-status`, `film-days`) im Plugin implementieren, inkl. `ping`.
 - [x] Plasmai-seitige Erweiterung (separates Projekt) — 2026-09-24: `contents/code/drehzettelApi.js`
   (Client mit `ping`-Cache pro URL, `engagementStatus`, `filmDayGet`/`filmDayPut`) plus
-  `contents/ui/FilmDayFields.qml`, eingehängt in `ManualEntryView.qml`. Details siehe
-  `roadmap.md` Phase 6 in diesem Repo.
+  `contents/ui/FilmDayFields.qml`, eingehängt in `ManualEntryView.qml`. API-Beschreibung im `README.md` dieses
+  Repos.
