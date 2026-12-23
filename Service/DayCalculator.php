@@ -169,14 +169,18 @@ class DayCalculator
         $shares = [];
         $waived = null;
         foreach ($this->calendarParts($day, $gross, $work) as [$category, $date, $minutes]) {
+            // Within one calendar day a begun one is enough, a part past midnight needs working time.
+            if ($split && $minutes === 0) {
+                continue;
+            }
+
             if (StaggeredShoot::waives($category, $date, $dayNumber)) {
                 $waived = $category;
                 continue;
             }
 
             $surcharge = $rules->surchargeFor($category);
-            // Within one calendar day a begun one is enough, a part past midnight needs working time.
-            if ($surcharge === null || ($split && $minutes === 0)) {
+            if ($surcharge === null) {
                 continue;
             }
 

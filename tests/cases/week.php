@@ -109,6 +109,9 @@ check('short holiday: an entry without time', [0, 0], $full([new DayInput(at('20
 // Past midnight the surcharge is pro rata up to 4 h (TZ 5.6.3 S. 3): of no working time nothing. 8 x 30 + the night at 25 %, 30 min rounded up to 1 h.
 $night = new DayInput(at('2025-05-01', '23:45'), at('2025-05-02', '00:15'), DayCategory::HOLIDAY, nextCategory: DayCategory::WORKDAY);
 check('short holiday: past midnight pro rata', [0, 24750], $full([$night]));
+// No working time on the Sunday: nothing to waive for a staggered shoot either.
+$intoSunday = new DayInput(at('2025-06-21', '23:45'), at('2025-06-22', '00:15'), DayCategory::SATURDAY, nextCategory: DayCategory::SUNDAY);
+check('short holiday: no waived Sunday without work', null, weekCalc()->calc([$intoSunday], $tv, $gage)->days[0]->waivedCategory);
 // Rounded to the nearest quarter both ends are midnight: no presence left to split.
 $nearest = RulesetCodec::toArray($tv);
 $nearest['workRounding'] = ['unit' => 15, 'mode' => 'nearest'];
