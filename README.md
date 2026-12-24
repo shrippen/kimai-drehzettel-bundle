@@ -20,7 +20,7 @@ Landing page: <https://shrippen.github.io/kimai-drehzettel-bundle/>
 
 ## Install
 
-Needs Kimai 2.67 or newer and PHP 8.1 or newer. Public holidays come from the [Holiday plugin](https://github.com/shrippen/kimai-holiday-bundle), if installed; without it, set the day's category by hand.
+Needs Kimai 2.67 or newer and PHP 8.1 or newer. Public holidays come from the [Holiday plugin](https://github.com/shrippen/kimai-holiday-bundle), if installed and the user has a public-holiday group there; otherwise set the day's category by hand.
 
 ```
 git clone https://github.com/shrippen/kimai-drehzettel-bundle.git var/plugins/DrehzettelBundle
