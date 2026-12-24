@@ -20,7 +20,7 @@ Landing page: <https://shrippen.github.io/kimai-drehzettel-bundle/>
 
 ## Install
 
-Needs Kimai 2.67 or newer and PHP 8.1 or newer.
+Needs Kimai 2.67 or newer and PHP 8.1 or newer. Public holidays come from the [Holiday plugin](https://github.com/shrippen/kimai-holiday-bundle), if installed and the user has a public-holiday group there; otherwise set the day's category by hand.
 
 ```
 git clone https://github.com/shrippen/kimai-drehzettel-bundle.git var/plugins/DrehzettelBundle
@@ -28,7 +28,7 @@ bin/console kimai:reload -n
 bin/console kimai:bundle:drehzettel:install
 ```
 
-The folder name must stay `DrehzettelBundle`. In the official Docker image use `/opt/kimai/bin/console` with `docker exec`.
+The folder name must stay `DrehzettelBundle`. In the official Docker image use `/opt/kimai/bin/console` with `docker exec -u www-data` (cache files written as root cause errors 500).
 
 ## Use
 
@@ -42,7 +42,7 @@ Everything is in Kimai's menu under **Drehzettel**. Every user sees their own en
 6. **Signature:** upload once, it is printed on every PDF of your own engagements.
 7. **Week PDF**, **Month PDF** or **Mail week PDF** from the week page's actions; the month PDF also from the month page.
 
-On the command line, `bin/console drehzettel:week USER PROJECT-ID YEAR WEEK` prints a calculated week.
+On the command line, `bin/console drehzettel:week USER PROJECT-ID YEAR WEEK` prints a calculated week. `bin/console drehzettel:pdf USER PROJECT-ID --week=2025-21` (or `--month=2025-05`, `--from`/`--to`) writes the timesheet PDF to a file.
 
 ## Update
 
@@ -211,7 +211,7 @@ dev/e2e.sh                                          # tests inside that Kimai
 node dev/e2e/browser.cjs                            # browser tests (Playwright, headless)
 ```
 
-After a change to services or config run `kimai:reload`; always `docker compose exec --user www-data`, else root-owned cache files cause 500s. Open work: issues on Gitea. Decisions: [`research/entscheidungen.md`](research/entscheidungen.md), visual identity: [`Design.md`](Design.md). Pages inside Kimai follow the [kimai-plugin-ui guidelines](https://github.com/shrippen/Kante/blob/main/kimai/kit/GUIDELINES.md).
+After a change to services or config run `kimai:reload`; always `docker compose exec --user www-data`, else root-owned cache files cause 500s. Structure: [`ARCHITECTURE.md`](ARCHITECTURE.md). Open work: issues on Gitea. Decisions: [`research/entscheidungen.md`](research/entscheidungen.md), visual identity: [`Design.md`](Design.md). Pages inside Kimai follow the [kimai-plugin-ui guidelines](https://github.com/shrippen/Kante/blob/main/kimai/kit/GUIDELINES.md).
 
 ## License
 
